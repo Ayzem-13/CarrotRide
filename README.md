@@ -25,7 +25,7 @@ reste séparée de l'affichage et des entrées clavier.
 
 ### Fonctionnalités
 
-- [ ] Fenêtre Raylib et boucle de jeu
+- [x] Fenêtre Raylib et boucle de jeu
 - [ ] Personnage (rectangle) qui avance automatiquement
 - [ ] Jetpack (Espace pour monter) et gravité
 - [ ] Obstacles fixes du niveau (formes simples)
@@ -57,8 +57,11 @@ reste séparée de l'affichage et des entrées clavier.
 - Clang + libc++ (testé avec [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)) ou MSVC, pour `import std;`
 - Ninja 
 
-Catch2 (v3.7.0) est téléchargé automatiquement par CMake pour les tests.
-Raylib sera ajouté de la même façon (FetchContent) à l'étape « fenêtre et boucle de jeu ».
+Catch2 (v3.7.0) et Raylib (6.2) sont téléchargés automatiquement par CMake (FetchContent).
+
+Raylib est une bibliothèque C, sans module C++ : son en-tête est inclus une seule fois,
+dans `src/graphics/raylib.ixx`, qui l'expose sous forme de module. Le reste du projet fait
+uniquement `import raylib;` (même principe que le module `std`).
 
 ## Compilation et exécution
 
@@ -85,14 +88,20 @@ CarrotRide/
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
-│   └── catch2.cmake      # Récupération de Catch2
+│   ├── catch2.cmake      # Récupération de Catch2
+│   └── raylib.cmake      # Récupération de Raylib
 ├── src/
 │   ├── main.cpp          # Point d'entrée
-│   └── *.ixx             # Modules C++
+│   ├── application.ixx   # Boucle principale : clavier → règles → dessin
+│   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
+│   │   └── config.ixx    # Tous les paramètres du jeu (constantes)
+│   └── graphics/         # Tout ce qui touche à Raylib
+│       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
+│       └── window.ixx    # Fenêtre et image dessinée (RAII)
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
 ```
 
-Les fichiers `src/*.cpp`, `src/*.ixx` et `tests/*.cpp` sont détectés automatiquement.
-Pour un sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
+Les fichiers de `src/`, `src/core/`, `src/graphics/` et `tests/` sont détectés automatiquement.
+Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
 

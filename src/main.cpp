@@ -1,7 +1,16 @@
-import exo1;
+import std;
+import carrotRide.application;
 
-int main() {
-    // Exécution de l'application via son constructeur
-    exo1::Application{};
+int main()
+{
+    try
+    {
+        carrotRide::Application{};
+    }
+    catch (const std::exception& error)
+    {
+        std::println(std::cerr, "CarrotRide : {}", error.what());
+        return 1;
+    }
     return 0;
 }
