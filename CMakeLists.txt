@@ -22,6 +22,7 @@ endif()
 # Pour "import std"
 include(cmake/std.cmake)
 include(cmake/compile_options.cmake)
+include(cmake/raylib.cmake)
 
 # Répertoire contenant les sources des exercices
 set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -32,9 +33,13 @@ set(TESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 # Note : en cas d'ajout de sous répertoire, mettre ci-dessous
 file(GLOB SRC_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/*.cpp"
+        "${SRC_DIR}/core/*.cpp"
+        "${SRC_DIR}/graphics/*.cpp"
 )
 file(GLOB MODULE_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/*.ixx"
+        "${SRC_DIR}/core/*.ixx"
+        "${SRC_DIR}/graphics/*.ixx"
 )
 file(GLOB TEST_FILES CONFIGURE_DEPENDS
         "${TESTS_DIR}/*.cpp"
@@ -53,6 +58,7 @@ target_sources(${PROJECT_NAME}
         ${MODULE_FILES}
 )
 compile_options(${PROJECT_NAME})
+target_link_libraries(${PROJECT_NAME} raylib)
 
 # Exécutable et liste des fichiers sources des tests unitaires
 add_executable(tests ${TEST_SRC_FILES})
@@ -65,7 +71,7 @@ target_sources(tests
 
 # bibliothèque pour les tests unitaires
 include(cmake/catch2.cmake)
-target_link_libraries(tests PRIVATE Catch2::Catch2WithMain std-cxx-modules)
+target_link_libraries(tests PRIVATE Catch2::Catch2WithMain std-cxx-modules raylib)
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
