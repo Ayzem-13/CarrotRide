@@ -12,6 +12,11 @@ export namespace carrotRide::config
         inline const std::string title{"CarrotRide"};
     }
 
+    namespace game
+    {
+        inline constexpr std::chrono::milliseconds timeStep{5};
+    }
+
     namespace player
     {
         inline constexpr float size{50.0f};
