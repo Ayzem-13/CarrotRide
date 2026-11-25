@@ -16,8 +16,10 @@ export namespace carrotRide::config
     {
         inline constexpr float size{50.0f};
         inline constexpr float startX{200.0f};
+        inline constexpr float ceilingY{0.0f};
         inline constexpr float floorY{static_cast<float>(window::height) - size};
         inline constexpr float startY{floorY / 2.0f};
         inline constexpr float gravity{1800.0f};
+        inline constexpr float jetpackThrust{3600.0f};
     }
 }

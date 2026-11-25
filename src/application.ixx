@@ -21,7 +21,8 @@ export namespace carrotRide
 
             while (window.IsOpen())
             {
-                player.Update(window.FrameTime());
+                const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
+                player.Update(window.FrameTime(), jetpack);
 
                 const auto frame = Frame{raylib::rayWhite};
                 raylib::DrawRectangleV(

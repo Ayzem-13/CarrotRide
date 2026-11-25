@@ -1,20 +1,31 @@
 export module carrotRide.player;
 
+import std;
 import carrotRide.config;
 
 export namespace carrotRide
 {
+    enum class Jetpack
+    {
+        OFF,
+        ON
+    };
+
     class Player
     {
     public:
-        void Update(const float deltaTime)
+        void Update(const float deltaTime, const Jetpack jetpack)
         {
-            y += velocityY * deltaTime + config::player::gravity * deltaTime * deltaTime / 2.0f;
-            velocityY += config::player::gravity * deltaTime;
+            const auto acceleration = jetpack == Jetpack::ON
+                                          ? config::player::gravity - config::player::jetpackThrust
+                                          : config::player::gravity;
 
-            if (y >= config::player::floorY)
+            y += velocityY * deltaTime + acceleration * deltaTime * deltaTime / 2.0f;
+            velocityY += acceleration * deltaTime;
+
+            if (y <= config::player::ceilingY || y >= config::player::floorY)
             {
-                y = config::player::floorY;
+                y = std::clamp(y, config::player::ceilingY, config::player::floorY);
                 velocityY = 0.0f;
             }
         }

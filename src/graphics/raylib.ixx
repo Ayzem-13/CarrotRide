@@ -15,6 +15,8 @@ export namespace raylib
     using ::WindowShouldClose;
     using ::SetTargetFPS;
     using ::GetFrameTime;
+    using ::IsKeyDown;
+    using ::KEY_SPACE;
 
     using ::BeginDrawing;
     using ::EndDrawing;
