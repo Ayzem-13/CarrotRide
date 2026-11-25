@@ -14,6 +14,9 @@ export namespace carrotRide
     class Window
     {
     public:
+        bool IsOpen() const { return !raylib::WindowShouldClose(); }
+        float FrameTime() const { return raylib::GetFrameTime(); }
+
         Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}
         {
             raylib::InitWindow(width, height, this->title.c_str());
@@ -30,8 +33,6 @@ export namespace carrotRide
         Window& operator=(const Window&) = delete;
         Window(Window&&) = delete;
         Window& operator=(Window&&) = delete;
-
-        bool IsOpen() const { return !raylib::WindowShouldClose(); }
 
     private:
         std::string title;

@@ -94,7 +94,8 @@ CarrotRide/
 │   ├── main.cpp          # Point d'entrée
 │   ├── application.ixx   # Boucle principale : clavier → règles → dessin
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   └── config.ixx    # Tous les paramètres du jeu (constantes)
+│   │   ├── config.ixx    # Tous les paramètres du jeu (constantes)
+│   │   └── player.ixx    # Personnage : position, vitesse, gravité
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       └── window.ixx    # Fenêtre et image dessinée (RAII)

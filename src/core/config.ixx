@@ -14,8 +14,10 @@ export namespace carrotRide::config
 
     namespace player
     {
-        inline constexpr int size{50};
-        inline constexpr int startX{200};
-        inline constexpr int startY{(window::height - size) / 2};
+        inline constexpr float size{50.0f};
+        inline constexpr float startX{200.0f};
+        inline constexpr float floorY{static_cast<float>(window::height) - size};
+        inline constexpr float startY{floorY / 2.0f};
+        inline constexpr float gravity{1800.0f};
     }
 }

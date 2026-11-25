@@ -2,6 +2,7 @@ export module carrotRide.application;
 
 import raylib;
 import carrotRide.config;
+import carrotRide.player;
 import carrotRide.window;
 
 export namespace carrotRide
@@ -16,12 +17,16 @@ export namespace carrotRide
                 config::window::title, config::window::targetFps
             };
 
+            auto player = Player{};
+
             while (window.IsOpen())
             {
+                player.Update(window.FrameTime());
+
                 const auto frame = Frame{raylib::rayWhite};
-                raylib::DrawRectangle(
-                    config::player::startX, config::player::startY,
-                    config::player::size, config::player::size,
+                raylib::DrawRectangleV(
+                    raylib::Vector2{.x = player.GetX(), .y = player.GetY()},
+                    raylib::Vector2{.x = config::player::size, .y = config::player::size},
                     raylib::orange);
             }
         }
