@@ -8,26 +8,17 @@ export namespace carrotRide
     class WindowCreationError : public std::exception
     {
     public:
-        const char* what() const noexcept override { return "La fenetre du jeu n'a pas pu etre creee"; }
+        const char* what() const noexcept override;
     };
 
     class Window
     {
     public:
-        bool IsOpen() const { return !raylib::WindowShouldClose(); }
-        bool IsSpaceDown() const { return raylib::IsKeyDown(raylib::KEY_SPACE); }
+        bool IsOpen() const;
+        bool IsSpaceDown() const;
 
-        Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}
-        {
-            raylib::InitWindow(width, height, this->title.c_str());
-            if (!raylib::IsWindowReady())
-            {
-                throw WindowCreationError{};
-            }
-            raylib::SetTargetFPS(targetFps);
-        }
-
-        ~Window() { raylib::CloseWindow(); }
+        Window(int width, int height, const std::string& title, int targetFps);
+        ~Window();
 
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
@@ -41,13 +32,8 @@ export namespace carrotRide
     class Frame
     {
     public:
-        explicit Frame(const raylib::Color background)
-        {
-            raylib::BeginDrawing();
-            raylib::ClearBackground(background);
-        }
-
-        ~Frame() { raylib::EndDrawing(); }
+        explicit Frame(raylib::Color background);
+        ~Frame();
 
         Frame(const Frame&) = delete;
         Frame& operator=(const Frame&) = delete;

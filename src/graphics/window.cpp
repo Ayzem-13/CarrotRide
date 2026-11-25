@@ -1,0 +1,48 @@
+module carrotRide.window;
+
+import std;
+import raylib;
+
+namespace carrotRide
+{
+    const char* WindowCreationError::what() const noexcept
+    {
+        return "La fenetre du jeu n'a pas pu etre creee";
+    }
+
+    bool Window::IsOpen() const
+    {
+        return !raylib::WindowShouldClose();
+    }
+
+    bool Window::IsSpaceDown() const
+    {
+        return raylib::IsKeyDown(raylib::KEY_SPACE);
+    }
+
+    Window::Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}
+    {
+        raylib::InitWindow(width, height, this->title.c_str());
+        if (!raylib::IsWindowReady())
+        {
+            throw WindowCreationError{};
+        }
+        raylib::SetTargetFPS(targetFps);
+    }
+
+    Window::~Window()
+    {
+        raylib::CloseWindow();
+    }
+
+    Frame::Frame(const raylib::Color background)
+    {
+        raylib::BeginDrawing();
+        raylib::ClearBackground(background);
+    }
+
+    Frame::~Frame()
+    {
+        raylib::EndDrawing();
+    }
+}

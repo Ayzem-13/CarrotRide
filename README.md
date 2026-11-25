@@ -93,16 +93,23 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée
 │   ├── application.ixx   # Boucle principale : clavier → règles → dessin
+│   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les paramètres du jeu (constantes)
 │   │   ├── game.ixx      # Partie en cours, avancée par pas de temps fixes
-│   │   └── player.ixx    # Personnage : position, vitesse, gravité, jetpack
+│   │   ├── game.cpp
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack
+│   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       └── window.ixx    # Fenêtre et image dessinée (RAII)
+│       ├── window.ixx    # Fenêtre et image dessinée (RAII)
+│       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
 ```
+
+Chaque classe suit la compilation séparée du cours : le `.ixx` déclare la classe, le `.cpp` contient le code.
+`config.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
 
 Les fichiers de `src/`, `src/core/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
