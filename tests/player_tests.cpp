@@ -5,6 +5,13 @@ import carrotRide.player;
 
 using namespace carrotRide;
 
+TEST_CASE("Course", "[Player]")
+{
+    auto player = Player{};
+    player.Update(2.0f, Jetpack::OFF);
+    REQUIRE(player.GetX() == config::player::startX + 2.0f * config::player::runSpeed);
+}
+
 TEST_CASE("Sol", "[Player]")
 {
     auto player = Player{};

@@ -29,6 +29,7 @@ namespace carrotRide
 
             const auto& player = game.GetPlayer();
             const auto frame = Frame{raylib::rayWhite};
+            const auto camera = Camera{player.GetX(), config::player::startX};
             for (const auto& obstacle : level::obstacles)
             {
                 raylib::DrawRectangleV(

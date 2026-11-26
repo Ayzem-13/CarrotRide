@@ -26,11 +26,11 @@ reste séparée de l'affichage et des entrées clavier.
 ### Fonctionnalités
 
 - [x] Fenêtre Raylib et boucle de jeu
-- [ ] Personnage (rectangle) qui avance automatiquement
+- [x] Personnage (rectangle) qui avance automatiquement
 - [x] Jetpack (Espace pour monter) et gravité
 - [x] Obstacles fixes du niveau (formes simples)
 - [ ] Collisions : toucher un obstacle fait perdre
-- [ ] Caméra qui suit le personnage (défilement horizontal)
+- [x] Caméra qui suit le personnage (défilement horizontal)
 - [ ] Victoire en atteignant la fin du niveau
 - [ ] Recommencer après une défaite
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
@@ -103,7 +103,7 @@ CarrotRide/
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── window.ixx    # Fenêtre et image dessinée (RAII)
+│       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2

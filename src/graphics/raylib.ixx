@@ -8,6 +8,7 @@ export namespace raylib
 {
     using ::Color;
     using ::Vector2;
+    using ::Camera2D;
 
     using ::InitWindow;
     using ::CloseWindow;
@@ -20,6 +21,8 @@ export namespace raylib
     using ::BeginDrawing;
     using ::EndDrawing;
     using ::ClearBackground;
+    using ::BeginMode2D;
+    using ::EndMode2D;
     using ::DrawRectangleV;
 
     constexpr Color rayWhite{.r = 245, .g = 245, .b = 245, .a = 255};

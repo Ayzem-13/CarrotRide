@@ -9,8 +9,8 @@ TEST_CASE("Obstacles", "[Level]")
 {
     for (const auto& obstacle : level::obstacles)
     {
-        REQUIRE(obstacle.y >= config::player::ceilingY);
-        REQUIRE(obstacle.y + obstacle.height <= config::player::floorY + config::player::size);
+        REQUIRE(obstacle.y >= 0.0f);
+        REQUIRE(obstacle.y + obstacle.height <= config::world::height);
         REQUIRE(obstacle.x > config::player::startX + config::player::size);
     }
 }

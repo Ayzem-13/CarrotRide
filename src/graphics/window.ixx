@@ -40,4 +40,16 @@ export namespace carrotRide
         Frame(Frame&&) = delete;
         Frame& operator=(Frame&&) = delete;
     };
+
+    class Camera
+    {
+    public:
+        Camera(float targetX, float screenX);
+        ~Camera();
+
+        Camera(const Camera&) = delete;
+        Camera& operator=(const Camera&) = delete;
+        Camera(Camera&&) = delete;
+        Camera& operator=(Camera&&) = delete;
+    };
 }

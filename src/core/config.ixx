@@ -17,14 +17,20 @@ export namespace carrotRide::config
         constexpr std::chrono::milliseconds timeStep{5};
     }
 
+    namespace world
+    {
+        constexpr float height{720.0f};
+    }
+
     namespace player
     {
         constexpr float size{50.0f};
         constexpr float startX{200.0f};
         constexpr float ceilingY{0.0f};
-        constexpr float floorY{static_cast<float>(window::height) - size};
+        constexpr float floorY{world::height - size};
         constexpr float startY{floorY / 2.0f};
         constexpr float gravity{1800.0f};
         constexpr float jetpackThrust{3600.0f};
+        constexpr float runSpeed{400.0f};
     }
 }

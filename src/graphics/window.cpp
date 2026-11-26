@@ -45,4 +45,19 @@ namespace carrotRide
     {
         raylib::EndDrawing();
     }
+
+    Camera::Camera(const float targetX, const float screenX)
+    {
+        raylib::BeginMode2D(raylib::Camera2D{
+            .offset = raylib::Vector2{.x = screenX, .y = 0.0f},
+            .target = raylib::Vector2{.x = targetX, .y = 0.0f},
+            .rotation = 0.0f,
+            .zoom = 1.0f
+        });
+    }
+
+    Camera::~Camera()
+    {
+        raylib::EndMode2D();
+    }
 }

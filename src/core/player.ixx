@@ -15,10 +15,11 @@ export namespace carrotRide
     public:
         void Update(float deltaTime, Jetpack jetpack);
 
-        inline float GetX() const { return config::player::startX; }
+        inline float GetX() const { return x; }
         inline float GetY() const { return y; }
 
     private:
+        float x{config::player::startX};
         float y{config::player::startY};
         float velocityY{0.0f};
     };
