@@ -2,6 +2,7 @@ module carrotRide.player;
 
 import std;
 import carrotRide.config;
+import carrotRide.level;
 
 namespace carrotRide
 {
@@ -20,5 +21,11 @@ namespace carrotRide
             y = std::clamp(y, config::player::ceilingY, config::player::floorY);
             velocityY = 0.0f;
         }
+    }
+
+    bool Player::Touches(const Obstacle& obstacle) const
+    {
+        return x < obstacle.x + obstacle.width && obstacle.x < x + config::player::size
+            && y < obstacle.y + obstacle.height && obstacle.y < y + config::player::size;
     }
 }

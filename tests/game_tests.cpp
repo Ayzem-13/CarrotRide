@@ -2,6 +2,7 @@
 
 import std;
 import carrotRide.game;
+import carrotRide.level;
 import carrotRide.player;
 
 using namespace carrotRide;
@@ -29,4 +30,19 @@ TEST_CASE("FPS", "[Game]")
     const auto at100Fps = FinalY(std::chrono::milliseconds{10});
     REQUIRE(FinalY(std::chrono::milliseconds{50}) == at100Fps);
     REQUIRE(FinalY(std::chrono::milliseconds{500}) == at100Fps);
+}
+
+TEST_CASE("En jeu", "[Game]")
+{
+    auto game = Game{};
+    game.Update(std::chrono::seconds{1}, Jetpack::OFF);
+    REQUIRE(game.GetState() == GameState::PLAYING);
+}
+
+TEST_CASE("Collision", "[Game]")
+{
+    auto game = Game{};
+    game.Update(std::chrono::seconds{2}, Jetpack::OFF);
+    REQUIRE(game.GetState() == GameState::LOST);
+    REQUIRE(game.GetPlayer().GetX() < level::obstacles.front().x);
 }

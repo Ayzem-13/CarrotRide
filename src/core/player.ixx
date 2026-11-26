@@ -1,6 +1,7 @@
 export module carrotRide.player;
 
 import carrotRide.config;
+import carrotRide.level;
 
 export namespace carrotRide
 {
@@ -14,6 +15,7 @@ export namespace carrotRide
     {
     public:
         void Update(float deltaTime, Jetpack jetpack);
+        bool Touches(const Obstacle& obstacle) const;
 
         inline float GetX() const { return x; }
         inline float GetY() const { return y; }

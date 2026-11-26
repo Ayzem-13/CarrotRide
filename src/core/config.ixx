@@ -6,9 +6,9 @@ export namespace carrotRide::config
 {
     namespace window
     {
-        constexpr int width{1280};
-        constexpr int height{720};
-        constexpr int targetFps{60};
+        constexpr unsigned int width{1280};
+        constexpr unsigned int height{720};
+        constexpr unsigned int targetFps{60};
         const std::string title{"CarrotRide"};
     }
 

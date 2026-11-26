@@ -29,7 +29,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Personnage (rectangle) qui avance automatiquement
 - [x] Jetpack (Espace pour monter) et gravité
 - [x] Obstacles fixes du niveau (formes simples)
-- [ ] Collisions : toucher un obstacle fait perdre
+- [x] Collisions : toucher un obstacle fait perdre
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [ ] Victoire en atteignant la fin du niveau
 - [ ] Recommencer après une défaite
@@ -96,7 +96,7 @@ CarrotRide/
 │   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les paramètres du jeu (constantes)
-│   │   ├── game.ixx      # Partie en cours, avancée par pas de temps fixes
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état
 │   │   ├── game.cpp
 │   │   ├── level.ixx     # Niveau fixe : la liste des obstacles
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack
