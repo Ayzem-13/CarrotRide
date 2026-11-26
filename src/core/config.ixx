@@ -37,6 +37,11 @@ export namespace carrotRide::config
     namespace message
     {
         const std::string lost{"Perdu !"};
-        constexpr int fontSize{80};
+        constexpr int lostY{280};
+        constexpr int lostFontSize{80};
+        
+        const std::string restart{"Appuie sur Entrée pour rejouer"};
+        constexpr int restartY{380};
+        constexpr int restartFontSize{30};
     }
 }

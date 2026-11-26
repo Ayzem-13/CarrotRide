@@ -20,6 +20,11 @@ namespace carrotRide
         return raylib::IsKeyDown(raylib::KEY_SPACE);
     }
 
+    bool Window::IsEnterPressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_ENTER);
+    }
+
     Window::Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}
     {
         raylib::InitWindow(width, height, this->title.c_str());
@@ -41,10 +46,10 @@ namespace carrotRide
         raylib::DrawRectangleV(raylib::Vector2{.x = x, .y = y}, raylib::Vector2{.x = width, .y = height}, color);
     }
 
-    void Frame::DrawCenteredText(const std::string& text, const int fontSize, const raylib::Color color) const
+    void Frame::DrawCenteredText(const std::string& text, const int y, const int fontSize,
+                                 const raylib::Color color) const
     {
         const auto x = (raylib::GetScreenWidth() - raylib::MeasureText(text.c_str(), fontSize)) / 2;
-        const auto y = (raylib::GetScreenHeight() - fontSize) / 2;
         raylib::DrawText(text.c_str(), x, y, fontSize, color);
     }
 

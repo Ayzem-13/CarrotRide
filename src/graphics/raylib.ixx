@@ -16,9 +16,10 @@ export namespace raylib
     using ::WindowShouldClose;
     using ::SetTargetFPS;
     using ::GetScreenWidth;
-    using ::GetScreenHeight;
     using ::IsKeyDown;
+    using ::IsKeyPressed;
     using ::KEY_SPACE;
+    using ::KEY_ENTER;
 
     using ::BeginDrawing;
     using ::EndDrawing;

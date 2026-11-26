@@ -32,7 +32,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Collisions : toucher un obstacle fait perdre
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [ ] Victoire en atteignant la fin du niveau
-- [ ] Recommencer après une défaite
+- [x] Recommencer après une défaite
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation

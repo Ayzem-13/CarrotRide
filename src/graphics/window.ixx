@@ -16,6 +16,7 @@ export namespace carrotRide
     public:
         bool IsOpen() const;
         bool IsSpaceDown() const;
+        bool IsEnterPressed() const;
 
         Window(int width, int height, const std::string& title, int targetFps);
         ~Window();
@@ -33,7 +34,7 @@ export namespace carrotRide
     {
     public:
         void DrawRectangle(float x, float y, float width, float height, raylib::Color color) const;
-        void DrawCenteredText(const std::string& text, int fontSize, raylib::Color color) const;
+        void DrawCenteredText(const std::string& text, int y, int fontSize, raylib::Color color) const;
 
         explicit Frame(raylib::Color background);
         ~Frame();

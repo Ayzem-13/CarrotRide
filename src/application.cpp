@@ -22,6 +22,11 @@ namespace carrotRide
 
         while (window.IsOpen())
         {
+            if (game.GetState() == GameState::LOST && window.IsEnterPressed())
+            {
+                game = Game{};
+            }
+
             const auto currentTime = std::chrono::steady_clock::now();
             const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
             game.Update(currentTime - previousTime, jetpack);
@@ -40,7 +45,10 @@ namespace carrotRide
             }
             if (game.GetState() == GameState::LOST)
             {
-                frame.DrawCenteredText(config::message::lost, config::message::fontSize, raylib::red);
+                frame.DrawCenteredText(config::message::lost, config::message::lostY, config::message::lostFontSize,
+                                       raylib::red);
+                frame.DrawCenteredText(config::message::restart, config::message::restartY,
+                                       config::message::restartFontSize, raylib::darkGray);
             }
         }
     }
