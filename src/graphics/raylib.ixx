@@ -15,6 +15,8 @@ export namespace raylib
     using ::IsWindowReady;
     using ::WindowShouldClose;
     using ::SetTargetFPS;
+    using ::GetScreenWidth;
+    using ::GetScreenHeight;
     using ::IsKeyDown;
     using ::KEY_SPACE;
 
@@ -24,8 +26,11 @@ export namespace raylib
     using ::BeginMode2D;
     using ::EndMode2D;
     using ::DrawRectangleV;
+    using ::DrawText;
+    using ::MeasureText;
 
     constexpr Color rayWhite{.r = 245, .g = 245, .b = 245, .a = 255};
     constexpr Color orange{.r = 255, .g = 161, .b = 0, .a = 255};
     constexpr Color darkGray{.r = 80, .g = 80, .b = 80, .a = 255};
+    constexpr Color red{.r = 230, .g = 41, .b = 55, .a = 255};
 }

@@ -33,4 +33,10 @@ export namespace carrotRide::config
         constexpr float jetpackThrust{3600.0f};
         constexpr float runSpeed{400.0f};
     }
+
+    namespace message
+    {
+        const std::string lost{"Perdu !"};
+        constexpr int fontSize{80};
+    }
 }

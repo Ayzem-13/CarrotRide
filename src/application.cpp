@@ -29,13 +29,19 @@ namespace carrotRide
 
             const auto& player = game.GetPlayer();
             const auto frame = Frame{raylib::rayWhite};
-            const auto camera = Camera{player.GetX(), config::player::startX};
-            for (const auto& obstacle : level::obstacles)
             {
-                frame.DrawRectangle(obstacle.x, obstacle.y, obstacle.width, obstacle.height, raylib::darkGray);
+                const auto camera = Camera{player.GetX(), config::player::startX};
+                for (const auto& obstacle : level::obstacles)
+                {
+                    frame.DrawRectangle(obstacle.x, obstacle.y, obstacle.width, obstacle.height, raylib::darkGray);
+                }
+                frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,
+                                    raylib::orange);
             }
-            frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,
-                                raylib::orange);
+            if (game.GetState() == GameState::LOST)
+            {
+                frame.DrawCenteredText(config::message::lost, config::message::fontSize, raylib::red);
+            }
         }
     }
 }

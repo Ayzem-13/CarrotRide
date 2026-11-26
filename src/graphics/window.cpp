@@ -41,6 +41,13 @@ namespace carrotRide
         raylib::DrawRectangleV(raylib::Vector2{.x = x, .y = y}, raylib::Vector2{.x = width, .y = height}, color);
     }
 
+    void Frame::DrawCenteredText(const std::string& text, const int fontSize, const raylib::Color color) const
+    {
+        const auto x = (raylib::GetScreenWidth() - raylib::MeasureText(text.c_str(), fontSize)) / 2;
+        const auto y = (raylib::GetScreenHeight() - fontSize) / 2;
+        raylib::DrawText(text.c_str(), x, y, fontSize, color);
+    }
+
     Frame::Frame(const raylib::Color background)
     {
         raylib::BeginDrawing();
