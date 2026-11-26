@@ -22,7 +22,7 @@ export namespace carrotRide
 
     private:
         float x{config::player::startX};
-        float y{config::player::startY};
+        float y{config::player::floorY};
         float velocityY{0.0f};
     };
 }

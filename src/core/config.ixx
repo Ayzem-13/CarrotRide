@@ -20,15 +20,15 @@ export namespace carrotRide::config
     namespace world
     {
         constexpr float height{720.0f};
+        constexpr float wallThickness{40.0f};
     }
 
     namespace player
     {
         constexpr float size{50.0f};
         constexpr float startX{200.0f};
-        constexpr float ceilingY{0.0f};
-        constexpr float floorY{world::height - size};
-        constexpr float startY{floorY / 2.0f};
+        constexpr float ceilingY{world::wallThickness};
+        constexpr float floorY{world::height - world::wallThickness - size};
         constexpr float gravity{1800.0f};
         constexpr float jetpackThrust{3600.0f};
         constexpr float runSpeed{400.0f};

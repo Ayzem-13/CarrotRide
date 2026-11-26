@@ -6,6 +6,11 @@ import carrotRide.player;
 
 using namespace carrotRide;
 
+TEST_CASE("Depart au sol", "[Player]")
+{
+    REQUIRE(Player{}.GetY() == config::player::floorY);
+}
+
 TEST_CASE("Course", "[Player]")
 {
     auto player = Player{};
@@ -24,7 +29,7 @@ TEST_CASE("Jetpack", "[Player]")
 {
     auto player = Player{};
     player.Update(0.1f, Jetpack::ON);
-    REQUIRE(player.GetY() < config::player::startY);
+    REQUIRE(player.GetY() < config::player::floorY);
 }
 
 TEST_CASE("Plafond", "[Player]")
@@ -45,7 +50,10 @@ TEST_CASE("Chute apres le plafond", "[Player]")
 TEST_CASE("Contact", "[Player]")
 {
     const auto player = Player{};
-    REQUIRE(player.Touches(Obstacle{.x = 220.0f, .y = 300.0f, .width = 60.0f, .height = 100.0f}));
-    REQUIRE_FALSE(player.Touches(Obstacle{.x = 250.0f, .y = 300.0f, .width = 60.0f, .height = 100.0f}));
-    REQUIRE_FALSE(player.Touches(Obstacle{.x = 220.0f, .y = 385.0f, .width = 60.0f, .height = 100.0f}));
+    const auto x = player.GetX();
+    const auto y = player.GetY();
+    const auto size = config::player::size;
+    REQUIRE(player.Touches(Obstacle{.x = x + 20.0f, .y = y - 35.0f, .width = 60.0f, .height = 100.0f}));
+    REQUIRE_FALSE(player.Touches(Obstacle{.x = x + size, .y = y - 35.0f, .width = 60.0f, .height = 100.0f}));
+    REQUIRE_FALSE(player.Touches(Obstacle{.x = x + 20.0f, .y = y + size, .width = 60.0f, .height = 100.0f}));
 }

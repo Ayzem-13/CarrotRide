@@ -28,6 +28,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Fenêtre Raylib et boucle de jeu
 - [x] Personnage (rectangle) qui avance automatiquement
 - [x] Jetpack (Espace pour monter) et gravité
+- [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Obstacles fixes du niveau (formes simples)
 - [x] Collisions : toucher un obstacle fait perdre
 - [x] Caméra qui suit le personnage (défilement horizontal)
