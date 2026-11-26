@@ -24,4 +24,5 @@ export namespace raylib
 
     inline constexpr Color rayWhite{.r = 245, .g = 245, .b = 245, .a = 255};
     inline constexpr Color orange{.r = 255, .g = 161, .b = 0, .a = 255};
+    inline constexpr Color darkGray{.r = 80, .g = 80, .b = 80, .a = 255};
 }

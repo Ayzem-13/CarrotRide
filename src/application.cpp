@@ -4,6 +4,7 @@ import std;
 import raylib;
 import carrotRide.config;
 import carrotRide.game;
+import carrotRide.level;
 import carrotRide.player;
 import carrotRide.window;
 
@@ -28,6 +29,13 @@ namespace carrotRide
 
             const auto& player = game.GetPlayer();
             const auto frame = Frame{raylib::rayWhite};
+            for (const auto& obstacle : level::obstacles)
+            {
+                raylib::DrawRectangleV(
+                    raylib::Vector2{.x = obstacle.x, .y = obstacle.y},
+                    raylib::Vector2{.x = obstacle.width, .y = obstacle.height},
+                    raylib::darkGray);
+            }
             raylib::DrawRectangleV(
                 raylib::Vector2{.x = player.GetX(), .y = player.GetY()},
                 raylib::Vector2{.x = config::player::size, .y = config::player::size},
