@@ -32,15 +32,10 @@ namespace carrotRide
             const auto camera = Camera{player.GetX(), config::player::startX};
             for (const auto& obstacle : level::obstacles)
             {
-                raylib::DrawRectangleV(
-                    raylib::Vector2{.x = obstacle.x, .y = obstacle.y},
-                    raylib::Vector2{.x = obstacle.width, .y = obstacle.height},
-                    raylib::darkGray);
+                frame.DrawRectangle(obstacle.x, obstacle.y, obstacle.width, obstacle.height, raylib::darkGray);
             }
-            raylib::DrawRectangleV(
-                raylib::Vector2{.x = player.GetX(), .y = player.GetY()},
-                raylib::Vector2{.x = config::player::size, .y = config::player::size},
-                raylib::orange);
+            frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,
+                                raylib::orange);
         }
     }
 }

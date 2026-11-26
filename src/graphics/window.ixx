@@ -32,6 +32,8 @@ export namespace carrotRide
     class Frame
     {
     public:
+        void DrawRectangle(float x, float y, float width, float height, raylib::Color color) const;
+
         explicit Frame(raylib::Color background);
         ~Frame();
 

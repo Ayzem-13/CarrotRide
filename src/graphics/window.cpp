@@ -35,6 +35,12 @@ namespace carrotRide
         raylib::CloseWindow();
     }
 
+    void Frame::DrawRectangle(const float x, const float y, const float width, const float height,
+                              const raylib::Color color) const
+    {
+        raylib::DrawRectangleV(raylib::Vector2{.x = x, .y = y}, raylib::Vector2{.x = width, .y = height}, color);
+    }
+
     Frame::Frame(const raylib::Color background)
     {
         raylib::BeginDrawing();
