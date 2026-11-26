@@ -14,7 +14,7 @@ export namespace carrotRide
 
     namespace level
     {
-        inline constexpr std::array obstacles{
+        constexpr std::array obstacles{
             Obstacle{.x = 700.0f, .y = 470.0f, .width = 60.0f, .height = 250.0f},
             Obstacle{.x = 1100.0f, .y = 0.0f, .width = 60.0f, .height = 280.0f},
             Obstacle{.x = 1600.0f, .y = 250.0f, .width = 60.0f, .height = 220.0f},
