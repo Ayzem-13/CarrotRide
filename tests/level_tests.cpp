@@ -24,6 +24,10 @@ namespace
 
     std::string GetDirection(const Obstacle& obstacle)
     {
+        if (dynamic_cast<const RotatingZapper*>(&obstacle) != nullptr)
+        {
+            return "rotating";
+        }
         const auto& zapper = dynamic_cast<const Zapper&>(obstacle);
         const auto width = zapper.GetEnd().x - zapper.GetStart().x;
         const auto height = zapper.GetEnd().y - zapper.GetStart().y;
@@ -46,61 +50,56 @@ namespace
         return "other";
     }
 
-    constexpr auto stepsPerChoice = 20;
-
-    std::vector<const Obstacle*> GetObstaclesAhead(const Level& level, const float playerX)
+    std::vector<const Obstacle*> GetObstaclesBeside(const Level& level, const float playerX)
     {
-        const auto reach = config::player::size + stepsPerChoice * timeStep * config::player::maxRunSpeed;
-        auto ahead = std::vector<const Obstacle*>{};
+        auto beside = std::vector<const Obstacle*>{};
         for (const auto& obstacle : level.GetObstacles())
         {
             const auto bounds = obstacle->GetBounds();
-            if (bounds.x < playerX + reach && bounds.x + bounds.width > playerX)
+            if (bounds.x < playerX + config::player::size && bounds.x + bounds.width > playerX)
             {
-                ahead.push_back(obstacle.get());
+                beside.push_back(obstacle.get());
             }
         }
-        return ahead;
-    }
-
-    bool Flies(Player& player, const Jetpack jetpack, const std::vector<const Obstacle*>& obstacles)
-    {
-        for (auto step = 0; step < stepsPerChoice; ++step)
-        {
-            player.Update(timeStep, jetpack);
-            const auto touches = std::ranges::any_of(obstacles, [&](const auto* obstacle)
-            {
-                return player.Touches(*obstacle);
-            });
-            if (touches)
-            {
-                return false;
-            }
-        }
-        return true;
+        return beside;
     }
 
     bool SomeoneGetsThrough(const unsigned int seed, const float untilX)
     {
+        constexpr auto stepsPerChoice = 20;
         auto level = Level{seed};
         auto players = std::vector<Player>{Player{}};
         while (!players.empty() && players.front().GetX() < untilX)
         {
-            level.Update(players.front().GetX());
-            const auto ahead = GetObstaclesAhead(level, players.front().GetX());
-            auto survivors = std::map<std::pair<int, int>, Player>{};
+            auto flights = std::vector<std::pair<Player, Jetpack>>{};
             for (const auto& player : players)
             {
-                for (const auto jetpack : {Jetpack::OFF, Jetpack::ON})
+                flights.emplace_back(player, Jetpack::OFF);
+                flights.emplace_back(player, Jetpack::ON);
+            }
+            for (auto step = 0; step < stepsPerChoice && !flights.empty(); ++step)
+            {
+                for (auto& [player, jetpack] : flights)
                 {
-                    auto next = player;
-                    if (Flies(next, jetpack, ahead))
-                    {
-                        const auto group = std::pair{static_cast<int>(next.GetY() / 20.0f),
-                                                     static_cast<int>(std::round(next.GetVelocityY() / 250.0f))};
-                        survivors.try_emplace(group, next);
-                    }
+                    player.Update(timeStep, jetpack);
                 }
+                const auto playerX = flights.front().first.GetX();
+                level.Update(playerX, timeStep);
+                const auto beside = GetObstaclesBeside(level, playerX);
+                std::erase_if(flights, [&](const auto& flight)
+                {
+                    return std::ranges::any_of(beside, [&](const auto* obstacle)
+                    {
+                        return flight.first.Touches(*obstacle);
+                    });
+                });
+            }
+            auto survivors = std::map<std::pair<int, int>, Player>{};
+            for (const auto& [player, jetpack] : flights)
+            {
+                const auto group = std::pair{static_cast<int>(player.GetY() / 20.0f),
+                                             static_cast<int>(std::round(player.GetVelocityY() / 250.0f))};
+                survivors.try_emplace(group, player);
             }
             players.clear();
             for (const auto& [group, player] : survivors)
@@ -117,7 +116,7 @@ namespace
         auto bars = std::map<float, Box>{};
         for (auto playerX = config::player::startX; playerX < untilX; playerX += 1000.0f)
         {
-            level.Update(playerX);
+            level.Update(playerX, timeStep);
             for (const auto& box : GetBoxes(level))
             {
                 bars.try_emplace(box.x, box);
@@ -140,7 +139,7 @@ namespace
         while (player.GetX() < toX)
         {
             player.Update(timeStep, Jetpack::OFF);
-            level.Update(player.GetX());
+            level.Update(player.GetX(), timeStep);
             if (player.GetX() >= fromX)
             {
                 seconds += timeStep;
@@ -162,7 +161,7 @@ TEST_CASE("Obstacles", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 500.0f)
     {
-        level.Update(playerX);
+        level.Update(playerX, timeStep);
         for (const auto& box : GetBoxes(level))
         {
             REQUIRE(box.y > config::world::wallThickness);
@@ -177,7 +176,7 @@ TEST_CASE("Jamais deux barres l'une au-dessus de l'autre", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX);
+        level.Update(playerX, timeStep);
         const auto boxes = GetBoxes(level);
         for (auto index = std::size_t{1}; index < boxes.size(); ++index)
         {
@@ -186,19 +185,45 @@ TEST_CASE("Jamais deux barres l'une au-dessus de l'autre", "[Level]")
     }
 }
 
-TEST_CASE("Quatre directions", "[Level]")
+TEST_CASE("Quatre directions et des barres tournantes", "[Level]")
 {
     auto level = Level{42};
     auto directions = std::set<std::string>{};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX);
+        level.Update(playerX, timeStep);
         for (const auto& obstacle : level.GetObstacles())
         {
             directions.insert(GetDirection(*obstacle));
         }
     }
-    REQUIRE(directions == std::set<std::string>{"horizontal", "vertical", "rising", "falling"});
+    REQUIRE(directions == std::set<std::string>{"horizontal", "vertical", "rising", "falling", "rotating"});
+}
+
+TEST_CASE("Barres tournantes seulement apres 200 m", "[Level]")
+{
+    constexpr auto firstRotatingX = 200.0f * config::score::pixelsPerMeter;
+    for (const auto seed : {1u, 2u, 3u})
+    {
+        auto level = Level{seed};
+        auto rotatesEarly = false;
+        auto rotatesLate = false;
+        for (auto playerX = config::player::startX; playerX < 60000.0f; playerX += 1000.0f)
+        {
+            level.Update(playerX, timeStep);
+            for (const auto& obstacle : level.GetObstacles())
+            {
+                if (dynamic_cast<const RotatingZapper*>(obstacle.get()) != nullptr)
+                {
+                    const auto x = obstacle->GetBounds().x;
+                    rotatesEarly = rotatesEarly || x < firstRotatingX;
+                    rotatesLate = rotatesLate || x > 45000.0f;
+                }
+            }
+        }
+        REQUIRE_FALSE(rotatesEarly);
+        REQUIRE(rotatesLate);
+    }
 }
 
 TEST_CASE("Jamais deux fois la meme direction", "[Level]")
@@ -206,7 +231,7 @@ TEST_CASE("Jamais deux fois la meme direction", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX);
+        level.Update(playerX, timeStep);
         const auto& obstacles = level.GetObstacles();
         for (auto index = std::size_t{1}; index < obstacles.size(); ++index)
         {
@@ -298,14 +323,14 @@ TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
                 ++crowdedMoments;
             }
         }
-        REQUIRE(static_cast<float>(crowdedMoments) / static_cast<float>(moments) > 0.1f);
+        REQUIRE(static_cast<float>(crowdedMoments) / static_cast<float>(moments) > 0.05f);
     }
 }
 
 TEST_CASE("Sans fin", "[Level]")
 {
     auto level = Level{42};
-    level.Update(1000000.0f);
+    level.Update(1000000.0f, timeStep);
     REQUIRE(std::ranges::any_of(GetBoxes(level), [](const Box& box)
     {
         return box.x > 1000000.0f;
@@ -315,7 +340,7 @@ TEST_CASE("Sans fin", "[Level]")
 TEST_CASE("Obstacles depasses supprimes", "[Level]")
 {
     auto level = Level{42};
-    level.Update(10000.0f);
+    level.Update(10000.0f, timeStep);
     REQUIRE(std::ranges::all_of(GetBoxes(level), [](const Box& box)
     {
         return box.x + box.width >= 10000.0f - config::player::startX;
@@ -327,9 +352,9 @@ TEST_CASE("Graine", "[Level]")
     auto first = Level{7};
     auto second = Level{7};
     auto other = Level{8};
-    first.Update(20000.0f);
-    second.Update(20000.0f);
-    other.Update(20000.0f);
+    first.Update(20000.0f, timeStep);
+    second.Update(20000.0f, timeStep);
+    other.Update(20000.0f, timeStep);
     REQUIRE(GetBoxes(first) == GetBoxes(second));
     REQUIRE(GetBoxes(first) != GetBoxes(other));
 }

@@ -26,6 +26,11 @@ namespace
     {
         return Zapper{Point{.x = 0.0f, .y = 0.0f}, Point{.x = 300.0f, .y = 300.0f}, 30.0f};
     }
+
+    RotatingZapper Turning(const float angularSpeed)
+    {
+        return RotatingZapper{Point{.x = -100.0f, .y = 0.0f}, Point{.x = 100.0f, .y = 0.0f}, 30.0f, angularSpeed};
+    }
 }
 
 TEST_CASE("Barre horizontale", "[Obstacle]")
@@ -90,4 +95,41 @@ TEST_CASE("Boite englobante", "[Obstacle]")
     REQUIRE(diagonal.y == Catch::Approx(-overhang));
     REQUIRE(diagonal.width == Catch::Approx(300.0f + 2.0f * overhang));
     REQUIRE(diagonal.height == Catch::Approx(300.0f + 2.0f * overhang));
+}
+
+TEST_CASE("Barre tournante", "[Obstacle]")
+{
+    auto bar = Turning(std::numbers::pi_v<float> / 2.0f);
+    REQUIRE_FALSE(bar.Touches(Square(-25.0f, 60.0f)));
+    bar.Update(1.0f);
+    REQUIRE(bar.GetStart().x == Catch::Approx(0.0f).margin(0.01f));
+    REQUIRE(bar.GetStart().y == Catch::Approx(-100.0f));
+    REQUIRE(bar.GetEnd().x == Catch::Approx(0.0f).margin(0.01f));
+    REQUIRE(bar.GetEnd().y == Catch::Approx(100.0f));
+    REQUIRE(bar.Touches(Square(-25.0f, 60.0f)));
+}
+
+TEST_CASE("Boite balayee par une barre tournante", "[Obstacle]")
+{
+    auto bar = Turning(1.0f);
+    const auto swept = bar.GetBounds();
+    for (auto step = 0; step < 64; ++step)
+    {
+        bar.Update(0.1f);
+        const auto own = Zapper{bar.GetStart(), bar.GetEnd(), bar.GetThickness()}.GetBounds();
+        REQUIRE(bar.GetBounds() == swept);
+        REQUIRE(own.x >= swept.x);
+        REQUIRE(own.y >= swept.y);
+        REQUIRE(own.x + own.width <= swept.x + swept.width);
+        REQUIRE(own.y + own.height <= swept.y + swept.height);
+    }
+}
+
+TEST_CASE("Barre tournante en biais", "[Obstacle]")
+{
+    auto bar = Turning(std::numbers::pi_v<float> / 4.0f);
+    bar.Update(1.0f);
+    REQUIRE(bar.Touches(Square(40.0f, 40.0f)));
+    REQUIRE_FALSE(bar.Touches(Square(85.0f, 50.0f)));
+    REQUIRE_FALSE(bar.Touches(Square(50.0f, 85.0f)));
 }

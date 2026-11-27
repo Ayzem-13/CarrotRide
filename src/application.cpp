@@ -53,6 +53,11 @@ namespace carrotRide
                         frame.DrawLine(start.x, start.y, end.x, end.y, zapper->GetThickness(), raylib::gold);
                         frame.DrawCircle(start.x, start.y, radius, raylib::darkGray);
                         frame.DrawCircle(end.x, end.y, radius, raylib::darkGray);
+                        if (const auto* rotating = dynamic_cast<const RotatingZapper*>(zapper))
+                        {
+                            const auto center = rotating->GetCenter();
+                            frame.DrawCircle(center.x, center.y, radius, raylib::darkGray);
+                        }
                     }
                 }
                 frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,

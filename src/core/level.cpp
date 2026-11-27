@@ -37,6 +37,10 @@ namespace carrotRide
         constexpr int maxBurstsBetweenCalms{5};
         constexpr int maxFrames{2};
         constexpr Ramp frameChance{.easy = 0.0f, .hard = 0.3f};
+        constexpr float rotatingFromX{10000.0f};
+        constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
+        constexpr float maxRotatingLength{200.0f};
+        constexpr float rotationSpeed{2.0f};
         constexpr float difficultyDistance{40000.0f};
     }
 
@@ -47,6 +51,7 @@ namespace carrotRide
         switch (direction)
         {
             case Direction::HORIZONTAL:
+            case Direction::ROTATING:
                 return Point{.x = half, .y = 0.0f};
             case Direction::VERTICAL:
                 return Point{.x = 0.0f, .y = half};
@@ -55,13 +60,6 @@ namespace carrotRide
             case Direction::FALLING:
                 return Point{.x = diagonal, .y = diagonal};
         }
-    }
-
-    std::unique_ptr<Obstacle> MakeBar(const Direction direction, const float length, const Point middle)
-    {
-        const auto halfBar = GetHalfBar(direction, length);
-        return std::make_unique<Zapper>(Point{.x = middle.x - halfBar.x, .y = middle.y - halfBar.y},
-                                        Point{.x = middle.x + halfBar.x, .y = middle.y + halfBar.y}, barThickness);
     }
 
     float GetSeconds(const Pause pause, const float difficulty)
@@ -77,11 +75,15 @@ namespace carrotRide
         }
     }
 
-    void Level::Update(const float playerX)
+    void Level::Update(const float playerX, const float deltaTime)
     {
         while (endX < playerX + lookAhead)
         {
             AddObstacle();
+        }
+        for (const auto& obstacle : obstacles)
+        {
+            obstacle->Update(deltaTime);
         }
         std::erase_if(obstacles, [&](const auto& obstacle)
         {
@@ -98,13 +100,12 @@ namespace carrotRide
     {
         const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
         const auto pause = NextPause(difficulty);
-        const auto warmUp = pause == Pause::CALM;
-        auto length = std::uniform_real_distribution{minLength, warmUp ? maxLength.easy : maxLength.At(difficulty)};
+        const auto plan = PlanBar(pause, difficulty);
+        auto length = std::uniform_real_distribution{minLength, plan.longest};
 
-        const auto direction = ChooseDirection(lastDirection, lastDirection);
         const auto barLength = length(random);
-        const auto shape = MakeBar(direction, barLength, Point{})->GetBounds();
-        const auto top = ChooseTop(shape.height, warmUp ? 0.0f : aimChance.At(difficulty));
+        const auto shape = MakeBar(plan.direction, barLength, Point{})->GetBounds();
+        const auto top = ChooseTop(shape.height, plan.chanceToAim);
         const auto newLaneY = ChooseLane(top, shape.height);
 
         const auto freeTime = TimeToShift(std::abs(newLaneY - laneY)) + GetSeconds(pause, difficulty);
@@ -119,11 +120,11 @@ namespace carrotRide
                 .width = left - endX,
                 .height = std::abs(newLaneY - laneY) + config::player::size + 2.0f * laneSlack
             };
-            AddFrame(route, direction, difficulty);
+            AddFrame(route, plan.direction, difficulty);
         }
-        obstacles.push_back(MakeBar(direction, barLength,
+        obstacles.push_back(MakeBar(plan.direction, barLength,
                                     Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f}));
-        lastDirection = direction;
+        lastDirection = plan.direction;
         laneY = newLaneY;
         endX = left + shape.width;
     }
@@ -158,6 +159,43 @@ namespace carrotRide
                 previous = direction;
             }
         }
+    }
+
+    std::unique_ptr<Obstacle> Level::MakeBar(const Direction direction, const float length, const Point middle)
+    {
+        const auto halfBar = GetHalfBar(direction, length);
+        const auto start = Point{.x = middle.x - halfBar.x, .y = middle.y - halfBar.y};
+        const auto end = Point{.x = middle.x + halfBar.x, .y = middle.y + halfBar.y};
+        if (direction == Direction::ROTATING)
+        {
+            auto clockwise = std::bernoulli_distribution{0.5};
+            const auto angularSpeed = clockwise(random) ? rotationSpeed : -rotationSpeed;
+            return std::make_unique<RotatingZapper>(start, end, barThickness, angularSpeed);
+        }
+        return std::make_unique<Zapper>(start, end, barThickness);
+    }
+
+    BarPlan Level::PlanBar(const Pause pause, const float difficulty)
+    {
+        if (pause == Pause::CALM)
+        {
+            return BarPlan{
+                .direction = ChooseDirection(lastDirection, lastDirection),
+                .longest = maxLength.easy,
+                .chanceToAim = 0.0f
+            };
+        }
+        const auto canRotate = endX > rotatingFromX && lastDirection != Direction::ROTATING;
+        auto rotates = std::bernoulli_distribution{canRotate ? rotatingChance.At(difficulty) : 0.0f};
+        if (rotates(random))
+        {
+            return BarPlan{.direction = Direction::ROTATING, .longest = maxRotatingLength, .chanceToAim = 1.0f};
+        }
+        return BarPlan{
+            .direction = ChooseDirection(lastDirection, lastDirection),
+            .longest = maxLength.At(difficulty),
+            .chanceToAim = aimChance.At(difficulty)
+        };
     }
 
     Direction Level::ChooseDirection(const Direction before, const Direction after)

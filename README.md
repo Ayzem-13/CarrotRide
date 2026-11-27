@@ -18,7 +18,9 @@ sont jamais l'une au-dessus de l'autre, donc pas de « portes » à la Flappy Bi
 Toutes les trois à cinq rafales, un calme laisse souffler (plus long en fin de partie), puis une
 barre d'échauffement, courte et contre un mur, annonce la reprise. La partie commence elle aussi
 par un calme.
-Plus on avance, plus elles sont longues et fréquentes, et la course **accélère** jusqu'à
+Après 200 m arrivent aussi des barres tournantes, plus courtes, qui pivotent autour de leur centre :
+le chemin caché contourne tout le disque qu'elles balaient.
+Plus on avance, plus les barres sont longues et fréquentes, et la course **accélère** jusqu'à
 une vitesse maximale.
 La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
@@ -44,7 +46,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
 - [x] Collisions : toucher une barre fait perdre
-- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`
+- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
 - [x] Distance parcourue (compteur en mètres)
@@ -56,6 +58,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Barres par rafales puis une pause, rafales de plus en plus longues
 - [x] Barres d'encadrement : dans une rafale, des barres en plus bordent le trajet sans le couper
 - [x] Calmes réguliers : longue pause toutes les trois à cinq rafales, puis une barre d'échauffement
+- [x] Barres tournantes après 200 m, de plus en plus fréquentes
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation
@@ -123,7 +126,7 @@ CarrotRide/
 │   │   ├── game.cpp
 │   │   ├── level.ixx     # Niveau sans fin : barres au hasard, de plus en plus difficiles
 │   │   ├── level.cpp     # … et ses réglages, chacun une rampe `Ramp{.easy, .hard}`
-│   │   ├── obstacle.ixx  # Obstacles : classe abstraite `Obstacle`, barre électrique `Zapper`
+│   │   ├── obstacle.ixx  # Obstacles : classe abstraite `Obstacle`, `Zapper` fixe et `RotatingZapper` qui tourne
 │   │   ├── obstacle.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack, temps pour changer de hauteur
 │   │   └── player.cpp

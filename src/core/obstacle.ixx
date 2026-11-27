@@ -23,6 +23,7 @@ export namespace carrotRide
     class Obstacle
     {
     public:
+        virtual void Update(float deltaTime) = 0;
         virtual bool Touches(const Box& box) const = 0;
         virtual Box GetBounds() const = 0;
 
@@ -32,6 +33,7 @@ export namespace carrotRide
     class Zapper : public Obstacle
     {
     public:
+        void Update(float deltaTime) override;
         bool Touches(const Box& box) const override;
         Box GetBounds() const override;
 
@@ -41,9 +43,26 @@ export namespace carrotRide
 
         Zapper(Point start, Point end, float thickness);
 
-    private:
+    protected:
         Point start;
         Point end;
         float thickness;
+    };
+
+    class RotatingZapper : public Zapper
+    {
+    public:
+        void Update(float deltaTime) override;
+        Box GetBounds() const override;
+
+        inline Point GetCenter() const { return center; }
+
+        RotatingZapper(Point start, Point end, float thickness, float angularSpeed);
+
+    private:
+        Point center;
+        float halfLength;
+        float angle;
+        float angularSpeed;
     };
 }
