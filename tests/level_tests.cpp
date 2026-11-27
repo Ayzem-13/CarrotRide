@@ -46,13 +46,29 @@ namespace
         return "other";
     }
 
-    bool Flies(Player& player, const Jetpack jetpack, const Level& level)
+    constexpr auto stepsPerChoice = 20;
+
+    std::vector<const Obstacle*> GetObstaclesAhead(const Level& level, const float playerX)
     {
-        constexpr auto stepsPerChoice = 20;
+        const auto reach = config::player::size + stepsPerChoice * timeStep * config::player::maxRunSpeed;
+        auto ahead = std::vector<const Obstacle*>{};
+        for (const auto& obstacle : level.GetObstacles())
+        {
+            const auto bounds = obstacle->GetBounds();
+            if (bounds.x < playerX + reach && bounds.x + bounds.width > playerX)
+            {
+                ahead.push_back(obstacle.get());
+            }
+        }
+        return ahead;
+    }
+
+    bool Flies(Player& player, const Jetpack jetpack, const std::vector<const Obstacle*>& obstacles)
+    {
         for (auto step = 0; step < stepsPerChoice; ++step)
         {
             player.Update(timeStep, jetpack);
-            const auto touches = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
+            const auto touches = std::ranges::any_of(obstacles, [&](const auto* obstacle)
             {
                 return player.Touches(*obstacle);
             });
@@ -71,13 +87,14 @@ namespace
         while (!players.empty() && players.front().GetX() < untilX)
         {
             level.Update(players.front().GetX());
+            const auto ahead = GetObstaclesAhead(level, players.front().GetX());
             auto survivors = std::map<std::pair<int, int>, Player>{};
             for (const auto& player : players)
             {
                 for (const auto jetpack : {Jetpack::OFF, Jetpack::ON})
                 {
                     auto next = player;
-                    if (Flies(next, jetpack, level))
+                    if (Flies(next, jetpack, ahead))
                     {
                         const auto group = std::pair{static_cast<int>(next.GetY() / 20.0f),
                                                      static_cast<int>(std::round(next.GetVelocityY() / 250.0f))};
@@ -234,6 +251,54 @@ TEST_CASE("Rafales et pauses", "[Level]")
         REQUIRE(std::ranges::min(emptySeconds) < 0.6f);
         REQUIRE(std::ranges::max(emptySeconds) > 1.1f);
         REQUIRE(threeOnScreen);
+    }
+}
+
+TEST_CASE("Calmes reguliers jusqu'a la fin", "[Level]")
+{
+    constexpr auto fromX = 30000.0f;
+    constexpr auto toX = 65000.0f;
+    for (const auto seed : {1u, 2u, 3u})
+    {
+        const auto bars = GetBarsUntil(seed, toX + 5000.0f);
+        auto lastCalmX = fromX;
+        auto longestWithoutCalm = 0.0f;
+        for (auto index = std::size_t{1}; index < bars.size(); ++index)
+        {
+            const auto end = bars[index - 1].x + bars[index - 1].width;
+            const auto emptySeconds = (bars[index].x - end - config::player::size) / RunSpeedAt(bars[index].x);
+            if (end > fromX && end < toX && emptySeconds > 2.0f)
+            {
+                longestWithoutCalm = std::max(longestWithoutCalm, (end - lastCalmX) / RunSpeedAt(end));
+                lastCalmX = end;
+            }
+        }
+        longestWithoutCalm = std::max(longestWithoutCalm, (toX - lastCalmX) / config::player::maxRunSpeed);
+        REQUIRE(longestWithoutCalm < 30.0f);
+    }
+}
+
+TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
+{
+    constexpr auto visibleAhead = static_cast<float>(config::window::width) - config::player::startX;
+    for (const auto seed : {1u, 2u, 3u})
+    {
+        const auto bars = GetBarsUntil(seed, 90000.0f);
+        auto moments = 0;
+        auto crowdedMoments = 0;
+        for (auto playerX = 45000.0f; playerX < 85000.0f; playerX += 10.0f)
+        {
+            const auto inView = std::ranges::count_if(bars, [&](const Box& bar)
+            {
+                return bar.x + bar.width > playerX && bar.x < playerX + visibleAhead;
+            });
+            ++moments;
+            if (inView >= 3)
+            {
+                ++crowdedMoments;
+            }
+        }
+        REQUIRE(static_cast<float>(crowdedMoments) / static_cast<float>(moments) > 0.1f);
     }
 }
 

@@ -20,7 +20,6 @@ namespace carrotRide
             }
         };
 
-        constexpr float calmStart{500.0f};
         constexpr float lookAhead{2560.0f};
         constexpr float barThickness{30.0f};
         constexpr float wallMargin{10.0f};
@@ -33,6 +32,11 @@ namespace carrotRide
         constexpr Ramp longestBurst{.easy = 2.0f, .hard = 5.0f};
         constexpr Ramp burstPause{.easy = 0.15f, .hard = 0.05f};
         constexpr Ramp rest{.easy = 0.7f, .hard = 0.5f};
+        constexpr Ramp calm{.easy = 1.5f, .hard = 2.5f};
+        constexpr int minBurstsBetweenCalms{3};
+        constexpr int maxBurstsBetweenCalms{5};
+        constexpr int maxFrames{2};
+        constexpr Ramp frameChance{.easy = 0.0f, .hard = 0.3f};
         constexpr float difficultyDistance{40000.0f};
     }
 
@@ -53,6 +57,26 @@ namespace carrotRide
         }
     }
 
+    std::unique_ptr<Obstacle> MakeBar(const Direction direction, const float length, const Point middle)
+    {
+        const auto halfBar = GetHalfBar(direction, length);
+        return std::make_unique<Zapper>(Point{.x = middle.x - halfBar.x, .y = middle.y - halfBar.y},
+                                        Point{.x = middle.x + halfBar.x, .y = middle.y + halfBar.y}, barThickness);
+    }
+
+    float GetSeconds(const Pause pause, const float difficulty)
+    {
+        switch (pause)
+        {
+            case Pause::SHORT:
+                return burstPause.At(difficulty);
+            case Pause::REST:
+                return rest.At(difficulty);
+            case Pause::CALM:
+                return calm.At(difficulty);
+        }
+    }
+
     void Level::Update(const float playerX)
     {
         while (endX < playerX + lookAhead)
@@ -66,39 +90,92 @@ namespace carrotRide
         });
     }
 
-    Level::Level(const unsigned int seed) : random{seed}, endX{config::player::startX + calmStart}
+    Level::Level(const unsigned int seed) : random{seed}, endX{config::player::startX}
     {
     }
 
     void Level::AddObstacle()
     {
         const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
+        const auto pause = NextPause(difficulty);
+        const auto warmUp = pause == Pause::CALM;
+        auto length = std::uniform_real_distribution{minLength, warmUp ? maxLength.easy : maxLength.At(difficulty)};
 
-        constexpr auto directionCount = 4;
-        auto turn = std::uniform_int_distribution{1, directionCount - 1};
-        auto length = std::uniform_real_distribution{minLength, maxLength.At(difficulty)};
-
-        lastDirection = static_cast<Direction>((static_cast<int>(lastDirection) + turn(random)) % directionCount);
-        const auto halfBar = GetHalfBar(lastDirection, length(random));
-        const auto shape = Zapper{Point{.x = -halfBar.x, .y = -halfBar.y}, halfBar, barThickness}.GetBounds();
-        const auto top = ChooseTop(shape.height, difficulty);
+        const auto direction = ChooseDirection(lastDirection, lastDirection);
+        const auto barLength = length(random);
+        const auto shape = MakeBar(direction, barLength, Point{})->GetBounds();
+        const auto top = ChooseTop(shape.height, warmUp ? 0.0f : aimChance.At(difficulty));
         const auto newLaneY = ChooseLane(top, shape.height);
 
-        const auto freeTime = TimeToShift(std::abs(newLaneY - laneY)) + NextPause(difficulty);
+        const auto freeTime = TimeToShift(std::abs(newLaneY - laneY)) + GetSeconds(pause, difficulty);
         const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
         const auto left = endX + config::player::size + freeTime * RunSpeedAt(farthestX);
 
-        const auto middle = Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f};
-        const auto start = Point{.x = middle.x - halfBar.x, .y = middle.y - halfBar.y};
-        const auto end = Point{.x = middle.x + halfBar.x, .y = middle.y + halfBar.y};
-        obstacles.push_back(std::make_unique<Zapper>(start, end, barThickness));
+        if (pause == Pause::SHORT)
+        {
+            const auto route = Box{
+                .x = endX,
+                .y = std::min(laneY, newLaneY) - laneSlack,
+                .width = left - endX,
+                .height = std::abs(newLaneY - laneY) + config::player::size + 2.0f * laneSlack
+            };
+            AddFrame(route, direction, difficulty);
+        }
+        obstacles.push_back(MakeBar(direction, barLength,
+                                    Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f}));
+        lastDirection = direction;
         laneY = newLaneY;
         endX = left + shape.width;
     }
 
-    float Level::ChooseTop(const float height, const float difficulty)
+    void Level::AddFrame(const Box& route, const Direction nextDirection, const float difficulty)
     {
-        auto aimed = std::bernoulli_distribution{aimChance.At(difficulty)};
+        auto frameCount = std::binomial_distribution{maxFrames, frameChance.At(difficulty)};
+        auto length = std::uniform_real_distribution{minLength, maxLength.At(difficulty)};
+
+        const auto count = frameCount(random);
+        const auto roomAbove = route.y - minY;
+        const auto roomBelow = maxY - (route.y + route.height);
+        auto previous = lastDirection;
+        for (auto slot = 0; slot < count; ++slot)
+        {
+            const auto slotWidth = route.width / static_cast<float>(count);
+            const auto direction = ChooseDirection(previous, nextDirection);
+            const auto barLength = length(random);
+            const auto shape = MakeBar(direction, barLength, Point{})->GetBounds();
+            const auto fitsAcross = shape.width + 2.0f * config::player::size <= slotWidth;
+            const auto fitsBeside = shape.height <= std::max(roomAbove, roomBelow);
+            if (fitsAcross && fitsBeside)
+            {
+                auto top = roomAbove > roomBelow
+                               ? std::uniform_real_distribution{minY, route.y - shape.height}
+                               : std::uniform_real_distribution{route.y + route.height, maxY - shape.height};
+                const auto middle = Point{
+                    .x = route.x + (static_cast<float>(slot) + 0.5f) * slotWidth,
+                    .y = top(random) + shape.height / 2.0f
+                };
+                obstacles.push_back(MakeBar(direction, barLength, middle));
+                previous = direction;
+            }
+        }
+    }
+
+    Direction Level::ChooseDirection(const Direction before, const Direction after)
+    {
+        auto anyDirection = std::uniform_int_distribution{
+            static_cast<int>(Direction::HORIZONTAL), static_cast<int>(Direction::FALLING)
+        };
+        auto direction = before;
+        while (direction == before || direction == after)
+        {
+            direction = static_cast<Direction>(anyDirection(random));
+        }
+        return direction;
+    }
+
+    float Level::ChooseTop(const float height, const float chanceToAim)
+    {
+        auto aimed = std::bernoulli_distribution{chanceToAim};
         if (aimed(random))
         {
             auto coveringLane = std::uniform_real_distribution{
@@ -129,15 +206,22 @@ namespace carrotRide
         return aboveFits ? above : below;
     }
 
-    float Level::NextPause(const float difficulty)
+    Pause Level::NextPause(const float difficulty)
     {
         if (barsLeftInBurst > 0)
         {
             --barsLeftInBurst;
-            return burstPause.At(difficulty);
+            return Pause::SHORT;
         }
         auto burstSize = std::uniform_int_distribution{1, static_cast<int>(std::round(longestBurst.At(difficulty)))};
         barsLeftInBurst = burstSize(random) - 1;
-        return rest.At(difficulty);
+        if (burstsLeftBeforeCalm > 0)
+        {
+            --burstsLeftBeforeCalm;
+            return Pause::REST;
+        }
+        auto burstsBeforeCalm = std::uniform_int_distribution{minBurstsBetweenCalms, maxBurstsBetweenCalms};
+        burstsLeftBeforeCalm = burstsBeforeCalm(random) - 1;
+        return Pause::CALM;
     }
 }

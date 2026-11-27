@@ -13,6 +13,13 @@ namespace carrotRide
         RISING,
         FALLING
     };
+
+    enum class Pause
+    {
+        SHORT,
+        REST,
+        CALM
+    };
 }
 
 export namespace carrotRide
@@ -28,9 +35,11 @@ export namespace carrotRide
 
     private:
         void AddObstacle();
-        float ChooseTop(float height, float difficulty);
+        void AddFrame(const Box& route, Direction nextDirection, float difficulty);
+        Direction ChooseDirection(Direction before, Direction after);
+        float ChooseTop(float height, float chanceToAim);
         float ChooseLane(float top, float height);
-        float NextPause(float difficulty);
+        Pause NextPause(float difficulty);
 
         std::mt19937 random;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};
@@ -38,5 +47,6 @@ export namespace carrotRide
         float endX;
         Direction lastDirection{Direction::HORIZONTAL};
         int barsLeftInBurst{0};
+        int burstsLeftBeforeCalm{0};
     };
 }

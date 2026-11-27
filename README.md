@@ -12,7 +12,13 @@ longueur et une position tirées au hasard. La plupart visent le trajet du joueu
 plafond ou au milieu sans rien faire fait perdre vite. Le niveau garde pourtant un chemin caché
 toujours franchissable : avant chaque barre, il laisse au joueur le temps de changer de hauteur.
 Les barres arrivent par rafales séparées par une courte pause : une ou deux au début, jusqu'à cinq
-à la fin. Plus on avance, plus elles sont longues et fréquentes, et la course **accélère** jusqu'à
+à la fin. Dans une rafale, d'autres barres encadrent le trajet caché, du côté où il reste le plus de
+place, sans jamais le couper : il y a souvent trois barres à l'écran en fin de partie. Deux barres ne
+sont jamais l'une au-dessus de l'autre, donc pas de « portes » à la Flappy Bird.
+Toutes les trois à cinq rafales, un calme laisse souffler (plus long en fin de partie), puis une
+barre d'échauffement, courte et contre un mur, annonce la reprise. La partie commence elle aussi
+par un calme.
+Plus on avance, plus elles sont longues et fréquentes, et la course **accélère** jusqu'à
 une vitesse maximale.
 La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
@@ -48,6 +54,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Jamais deux barres de suite dans la même direction
 - [x] Barres visées sur le trajet du joueur, toujours franchissables (chemin caché)
 - [x] Barres par rafales puis une pause, rafales de plus en plus longues
+- [x] Barres d'encadrement : dans une rafale, des barres en plus bordent le trajet sans le couper
+- [x] Calmes réguliers : longue pause toutes les trois à cinq rafales, puis une barre d'échauffement
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation
