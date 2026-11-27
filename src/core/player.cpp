@@ -33,4 +33,19 @@ namespace carrotRide
     {
         return Box{.x = x, .y = y, .width = config::player::size, .height = config::player::size};
     }
+
+    float TimeToShift(const float height)
+    {
+        constexpr auto acceleration = std::min(config::player::gravity,
+                                               config::player::jetpackThrust - config::player::gravity);
+        constexpr auto safetyFactor = 1.2f;
+        return 2.0f * std::sqrt(height / acceleration) * safetyFactor;
+    }
+
+    float RunSpeedAt(const float x)
+    {
+        const auto squaredSpeed = config::player::runSpeed * config::player::runSpeed
+                                  + 2.0f * config::player::runAcceleration * (x - config::player::startX);
+        return std::min(std::sqrt(squaredSpeed), config::player::maxRunSpeed);
+    }
 }

@@ -7,9 +7,13 @@ Projet réalisé dans le cadre du **TP2 – TP Noté** du module *C++ Moderne* (
 **CarrotRide** est un jeu 2D à défilement horizontal inspiré de *Jetpack Joyride* :
 le personnage court dans un couloir (sol et plafond), dans un **niveau unique et sans fin**,
 monte quand on maintient **Espace** (jetpack) et redescend par gravité quand on relâche.
-Des barres électriques, horizontales, verticales ou en diagonale, arrivent une à une avec une
-longueur, une hauteur et un espacement tirés au hasard. Plus on avance, plus elles sont longues et
-rapprochées, et la course **accélère** jusqu'à une vitesse maximale.
+Des barres électriques, horizontales, verticales ou en diagonale, flottent dans le couloir avec une
+longueur et une position tirées au hasard. La plupart visent le trajet du joueur : rester au sol, au
+plafond ou au milieu sans rien faire fait perdre vite. Le niveau garde pourtant un chemin caché
+toujours franchissable : avant chaque barre, il laisse au joueur le temps de changer de hauteur.
+Les barres arrivent par rafales séparées par une courte pause : une ou deux au début, jusqu'à cinq
+à la fin. Plus on avance, plus elles sont longues et fréquentes, et la course **accélère** jusqu'à
+une vitesse maximale.
 La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
 Le jeu est d'abord réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -42,6 +46,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
 - [x] Barres en diagonale (45°), montantes ou descendantes
 - [x] Jamais deux barres de suite dans la même direction
+- [x] Barres visées sur le trajet du joueur, toujours franchissables (chemin caché)
+- [x] Barres par rafales puis une pause, rafales de plus en plus longues
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation
@@ -104,14 +110,14 @@ CarrotRide/
 │   ├── application.ixx   # Boucle principale : clavier → règles → dessin
 │   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── config.ixx    # Tous les paramètres du jeu (constantes)
+│   │   ├── config.ixx    # Paramètres partagés par plusieurs modules (constantes)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état
 │   │   ├── game.cpp
 │   │   ├── level.ixx     # Niveau sans fin : barres au hasard, de plus en plus difficiles
-│   │   ├── level.cpp
+│   │   ├── level.cpp     # … et ses réglages, chacun une rampe `Ramp{.easy, .hard}`
 │   │   ├── obstacle.ixx  # Obstacles : classe abstraite `Obstacle`, barre électrique `Zapper`
 │   │   ├── obstacle.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
@@ -123,6 +129,8 @@ CarrotRide/
 
 Chaque classe suit la compilation séparée du cours : le `.ixx` déclare la classe, le `.cpp` contient le code.
 `config.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
+Une constante lue par un seul module vit dans le `.cpp` de ce module ; `config.ixx` ne garde que ce que
+plusieurs modules partagent.
 
 Les fichiers de `src/`, `src/core/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.

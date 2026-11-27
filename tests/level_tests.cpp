@@ -4,11 +4,14 @@ import std;
 import carrotRide.config;
 import carrotRide.level;
 import carrotRide.obstacle;
+import carrotRide.player;
 
 using namespace carrotRide;
 
 namespace
 {
+    constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
+
     std::vector<Box> GetBoxes(const Level& level)
     {
         auto boxes = std::vector<Box>{};
@@ -43,28 +46,97 @@ namespace
         return "other";
     }
 
-    bool HasPassage(const std::vector<Box>& boxes, const float x)
+    bool Flies(Player& player, const Jetpack jetpack, const Level& level)
     {
-        auto blocked = std::vector<std::pair<float, float>>{};
-        for (const auto& box : boxes)
+        constexpr auto stepsPerChoice = 20;
+        for (auto step = 0; step < stepsPerChoice; ++step)
         {
-            if (box.x < x + config::player::size && x < box.x + box.width)
+            player.Update(timeStep, jetpack);
+            const auto touches = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
-                blocked.emplace_back(box.y, box.y + box.height);
+                return player.Touches(*obstacle);
+            });
+            if (touches)
+            {
+                return false;
             }
         }
-        std::ranges::sort(blocked);
+        return true;
+    }
 
-        auto freeFrom = config::player::ceilingY;
-        for (const auto& [top, bottom] : blocked)
+    bool SomeoneGetsThrough(const unsigned int seed, const float untilX)
+    {
+        auto level = Level{seed};
+        auto players = std::vector<Player>{Player{}};
+        while (!players.empty() && players.front().GetX() < untilX)
         {
-            if (top - freeFrom >= config::player::size)
+            level.Update(players.front().GetX());
+            auto survivors = std::map<std::pair<int, int>, Player>{};
+            for (const auto& player : players)
             {
-                return true;
+                for (const auto jetpack : {Jetpack::OFF, Jetpack::ON})
+                {
+                    auto next = player;
+                    if (Flies(next, jetpack, level))
+                    {
+                        const auto group = std::pair{static_cast<int>(next.GetY() / 20.0f),
+                                                     static_cast<int>(std::round(next.GetVelocityY() / 250.0f))};
+                        survivors.try_emplace(group, next);
+                    }
+                }
             }
-            freeFrom = std::max(freeFrom, bottom);
+            players.clear();
+            for (const auto& [group, player] : survivors)
+            {
+                players.push_back(player);
+            }
         }
-        return config::player::floorY >= freeFrom;
+        return !players.empty();
+    }
+
+    std::vector<Box> GetBarsUntil(const unsigned int seed, const float untilX)
+    {
+        auto level = Level{seed};
+        auto bars = std::map<float, Box>{};
+        for (auto playerX = config::player::startX; playerX < untilX; playerX += 1000.0f)
+        {
+            level.Update(playerX);
+            for (const auto& box : GetBoxes(level))
+            {
+                bars.try_emplace(box.x, box);
+            }
+        }
+        auto result = std::vector<Box>{};
+        for (const auto& [x, box] : bars)
+        {
+            result.push_back(box);
+        }
+        return result;
+    }
+
+    float BarsPerSecond(const unsigned int seed, const float fromX, const float toX)
+    {
+        auto level = Level{seed};
+        auto player = Player{};
+        auto bars = std::set<float>{};
+        auto seconds = 0.0f;
+        while (player.GetX() < toX)
+        {
+            player.Update(timeStep, Jetpack::OFF);
+            level.Update(player.GetX());
+            if (player.GetX() >= fromX)
+            {
+                seconds += timeStep;
+            }
+            for (const auto& box : GetBoxes(level))
+            {
+                if (box.x >= fromX && box.x < toX)
+                {
+                    bars.insert(box.x);
+                }
+            }
+        }
+        return static_cast<float>(bars.size()) / seconds;
     }
 }
 
@@ -83,6 +155,20 @@ TEST_CASE("Obstacles", "[Level]")
     }
 }
 
+TEST_CASE("Jamais deux barres l'une au-dessus de l'autre", "[Level]")
+{
+    auto level = Level{42};
+    for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
+    {
+        level.Update(playerX);
+        const auto boxes = GetBoxes(level);
+        for (auto index = std::size_t{1}; index < boxes.size(); ++index)
+        {
+            REQUIRE(boxes[index].x > boxes[index - 1].x + boxes[index - 1].width);
+        }
+    }
+}
+
 TEST_CASE("Quatre directions", "[Level]")
 {
     auto level = Level{42};
@@ -93,9 +179,6 @@ TEST_CASE("Quatre directions", "[Level]")
         for (const auto& obstacle : level.GetObstacles())
         {
             directions.insert(GetDirection(*obstacle));
-            const auto box = obstacle->GetBounds();
-            REQUIRE(box.y >= config::level::minY);
-            REQUIRE(box.y + box.height <= config::level::maxY);
         }
     }
     REQUIRE(directions == std::set<std::string>{"horizontal", "vertical", "rising", "falling"});
@@ -115,46 +198,43 @@ TEST_CASE("Jamais deux fois la meme direction", "[Level]")
     }
 }
 
-TEST_CASE("Franchissable", "[Level]")
+TEST_CASE("Franchissable par un vrai joueur", "[Level]")
 {
-    auto level = Level{42};
-    for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
+    for (const auto seed : {1u, 7u, 42u})
     {
-        level.Update(playerX);
-        const auto boxes = GetBoxes(level);
-        auto edges = std::vector<float>{};
-        for (const auto& box : boxes)
-        {
-            edges.push_back(box.x - config::player::size);
-            edges.push_back(box.x + box.width);
-        }
-        std::ranges::sort(edges);
-        for (auto index = std::size_t{1}; index < edges.size(); ++index)
-        {
-            REQUIRE(HasPassage(boxes, (edges[index - 1] + edges[index]) / 2.0f));
-        }
+        REQUIRE(SomeoneGetsThrough(seed, 50000.0f));
     }
 }
 
 TEST_CASE("Difficulte", "[Level]")
 {
-    const auto gaps = [](const float fromX, const float toX)
+    for (const auto seed : {1u, 2u, 3u})
     {
-        auto level = Level{42};
-        auto result = std::vector<float>{};
-        for (auto playerX = fromX; playerX <= toX; playerX += 1000.0f)
+        REQUIRE(BarsPerSecond(seed, 45000.0f, 60000.0f) > BarsPerSecond(seed, config::player::startX, 15000.0f));
+    }
+}
+
+TEST_CASE("Rafales et pauses", "[Level]")
+{
+    constexpr auto visibleAhead = static_cast<float>(config::window::width) - config::player::startX;
+    for (const auto seed : {1u, 2u, 3u})
+    {
+        const auto bars = GetBarsUntil(seed, 60000.0f);
+        auto emptySeconds = std::vector<float>{};
+        auto threeOnScreen = false;
+        for (auto index = std::size_t{2}; index < bars.size(); ++index)
         {
-            level.Update(playerX);
-            const auto boxes = GetBoxes(level);
-            for (auto index = std::size_t{1}; index < boxes.size(); ++index)
+            const auto empty = bars[index].x - (bars[index - 1].x + bars[index - 1].width) - config::player::size;
+            if (bars[index - 1].x > 45000.0f)
             {
-                result.push_back(boxes[index].x - (boxes[index - 1].x + boxes[index - 1].width));
+                emptySeconds.push_back(empty / config::player::maxRunSpeed);
             }
+            threeOnScreen = threeOnScreen || bars[index].x < bars[index - 2].x + bars[index - 2].width + visibleAhead;
         }
-        return result;
-    };
-    REQUIRE(std::ranges::min(gaps(config::player::startX, config::player::startX)) > config::level::endMaxGap);
-    REQUIRE(std::ranges::max(gaps(1000000.0f, 1050000.0f)) <= config::level::endMaxGap);
+        REQUIRE(std::ranges::min(emptySeconds) < 0.6f);
+        REQUIRE(std::ranges::max(emptySeconds) > 1.1f);
+        REQUIRE(threeOnScreen);
+    }
 }
 
 TEST_CASE("Sans fin", "[Level]")

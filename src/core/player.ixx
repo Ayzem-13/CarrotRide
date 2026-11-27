@@ -21,6 +21,7 @@ export namespace carrotRide
         inline float GetX() const { return x; }
         inline float GetY() const { return y; }
         inline float GetSpeed() const { return speed; }
+        inline float GetVelocityY() const { return velocityY; }
 
     private:
         float x{config::player::startX};
@@ -28,4 +29,7 @@ export namespace carrotRide
         float speed{config::player::runSpeed};
         float velocityY{0.0f};
     };
+
+    float TimeToShift(float height);
+    float RunSpeedAt(float x);
 }

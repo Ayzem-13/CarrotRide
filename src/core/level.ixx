@@ -28,10 +28,15 @@ export namespace carrotRide
 
     private:
         void AddObstacle();
+        float ChooseTop(float height, float difficulty);
+        float ChooseLane(float top, float height);
+        float NextPause(float difficulty);
 
         std::mt19937 random;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};
-        float nextX{config::level::firstObstacleX};
+        float laneY{config::player::floorY};
+        float endX;
         Direction lastDirection{Direction::HORIZONTAL};
+        int barsLeftInBurst{0};
     };
 }
