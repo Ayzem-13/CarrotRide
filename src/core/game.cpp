@@ -15,9 +15,10 @@ namespace carrotRide
         while (state == GameState::PLAYING && pendingTime >= config::game::timeStep)
         {
             player.Update(timeStep, jetpack);
+            level.Update(player.GetX());
             pendingTime -= config::game::timeStep;
 
-            const auto touchesObstacle = std::ranges::any_of(level::obstacles, [&](const Obstacle& obstacle)
+            const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const Obstacle& obstacle)
             {
                 return player.Touches(obstacle);
             });
@@ -26,5 +27,15 @@ namespace carrotRide
                 state = GameState::LOST;
             }
         }
+    }
+
+    int Game::GetDistance() const
+    {
+        return static_cast<int>((player.GetX() - config::player::startX) / config::score::pixelsPerMeter);
+    }
+
+    Game::Game(const unsigned int seed) : level{seed}
+    {
+        level.Update(player.GetX());
     }
 }

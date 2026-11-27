@@ -12,7 +12,8 @@ namespace carrotRide
                                       ? config::player::gravity - config::player::jetpackThrust
                                       : config::player::gravity;
 
-        x += config::player::runSpeed * deltaTime;
+        x += speed * deltaTime;
+        speed = std::min(speed + config::player::runAcceleration * deltaTime, config::player::maxRunSpeed);
         y += velocityY * deltaTime + acceleration * deltaTime * deltaTime / 2.0f;
         velocityY += acceleration * deltaTime;
 

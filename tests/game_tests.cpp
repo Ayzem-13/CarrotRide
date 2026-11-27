@@ -2,7 +2,6 @@
 
 import std;
 import carrotRide.game;
-import carrotRide.level;
 import carrotRide.player;
 
 using namespace carrotRide;
@@ -11,7 +10,7 @@ namespace
 {
     float FinalY(const std::chrono::milliseconds frameTime)
     {
-        auto game = Game{};
+        auto game = Game{42};
         const auto frames = static_cast<int>(std::chrono::milliseconds{500} / frameTime);
         for (auto frame = 0; frame < frames; ++frame)
         {
@@ -34,15 +33,21 @@ TEST_CASE("FPS", "[Game]")
 
 TEST_CASE("En jeu", "[Game]")
 {
-    auto game = Game{};
+    auto game = Game{42};
     game.Update(std::chrono::seconds{1}, Jetpack::OFF);
     REQUIRE(game.GetState() == GameState::PLAYING);
 }
 
 TEST_CASE("Collision", "[Game]")
 {
-    auto game = Game{};
-    game.Update(std::chrono::seconds{2}, Jetpack::OFF);
+    auto game = Game{42};
+    game.Update(std::chrono::minutes{5}, Jetpack::OFF);
     REQUIRE(game.GetState() == GameState::LOST);
-    REQUIRE(game.GetPlayer().GetX() < level::obstacles.front().x);
+}
+
+TEST_CASE("Distance", "[Game]")
+{
+    auto game = Game{42};
+    game.Update(std::chrono::seconds{1}, Jetpack::OFF);
+    REQUIRE(game.GetDistance() == 8);
 }

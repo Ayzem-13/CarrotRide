@@ -18,6 +18,30 @@ TEST_CASE("Course", "[Player]")
     REQUIRE(player.GetX() == config::player::startX + 2.0f * config::player::runSpeed);
 }
 
+TEST_CASE("Acceleration", "[Player]")
+{
+    auto player = Player{};
+    player.Update(10.0f, Jetpack::OFF);
+    REQUIRE(player.GetSpeed() > config::player::runSpeed);
+}
+
+TEST_CASE("Vitesse max", "[Player]")
+{
+    auto player = Player{};
+    player.Update(1000.0f, Jetpack::OFF);
+    REQUIRE(player.GetSpeed() == config::player::maxRunSpeed);
+}
+
+TEST_CASE("Course acceleree", "[Player]")
+{
+    auto player = Player{};
+    for (auto step = 0; step < 1000; ++step)
+    {
+        player.Update(0.01f, Jetpack::OFF);
+    }
+    REQUIRE(player.GetX() > config::player::startX + 10.0f * config::player::runSpeed);
+}
+
 TEST_CASE("Sol", "[Player]")
 {
     auto player = Player{};

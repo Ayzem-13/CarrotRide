@@ -1,6 +1,7 @@
 export module carrotRide.game;
 
 import std;
+import carrotRide.level;
 import carrotRide.player;
 
 export namespace carrotRide
@@ -15,12 +16,17 @@ export namespace carrotRide
     {
     public:
         void Update(std::chrono::nanoseconds elapsed, Jetpack jetpack);
+        int GetDistance() const;
 
         inline const Player& GetPlayer() const { return player; }
+        inline const Level& GetLevel() const { return level; }
         inline GameState GetState() const { return state; }
+
+        explicit Game(unsigned int seed);
 
     private:
         Player player{};
+        Level level;
         GameState state{GameState::PLAYING};
         std::chrono::nanoseconds pendingTime{0};
     };

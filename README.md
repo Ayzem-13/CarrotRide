@@ -5,9 +5,12 @@ Projet réalisé dans le cadre du **TP2 – TP Noté** du module *C++ Moderne* (
 ## Sujet
 
 **CarrotRide** est un jeu 2D à défilement horizontal inspiré de *Jetpack Joyride* :
-le personnage avance automatiquement dans un **niveau unique et fixe** (avec un début
-et une fin), monte quand on maintient **Espace** (jetpack) et redescend par gravité quand
-on relâche. Il doit éviter les obstacles pour atteindre la fin du parcours.
+le personnage court dans un couloir (sol et plafond), dans un **niveau unique et sans fin**,
+monte quand on maintient **Espace** (jetpack) et redescend par gravité quand on relâche.
+Des barres électriques, horizontales ou verticales, arrivent une à une avec une longueur, une
+hauteur et un espacement tirés au hasard. Plus on avance, plus elles sont longues et
+rapprochées, et la course **accélère** jusqu'à une vitesse maximale.
+La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
 Le jeu est d'abord réalisé avec des **formes simples** (rectangles, cercles) pour se
 concentrer sur la logique. L'habillage graphique (personnage, obstacles, décor) viendra
@@ -16,7 +19,7 @@ ensuite, avec un thème propre au projet.
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
 
 Périmètre volontairement réduit pour tenir dans le délai (rendu le 3 décembre, oral le
-4 décembre) : pas de pièces, pas de pouvoirs, pas de génération aléatoire, pas de niveaux
+4 décembre) : pas de pièces, pas de pouvoirs, pas de véhicules, pas de niveaux
 supplémentaires.
 
 Le projet est construit par petites étapes : d'abord une version minimale qui fonctionne,
@@ -29,11 +32,13 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Personnage (rectangle) qui avance automatiquement
 - [x] Jetpack (Espace pour monter) et gravité
 - [x] Couloir : sol et plafond, départ en courant au sol
-- [x] Obstacles fixes du niveau (formes simples)
-- [x] Collisions : toucher un obstacle fait perdre
+- [x] Niveau sans fin : barres électriques par motifs tirés au hasard
+- [x] Collisions : toucher une barre fait perdre
 - [x] Caméra qui suit le personnage (défilement horizontal)
-- [ ] Victoire en atteignant la fin du niveau
 - [x] Recommencer après une défaite
+- [x] Distance parcourue (compteur en mètres)
+- [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
+- [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation
@@ -99,7 +104,8 @@ CarrotRide/
 │   │   ├── config.ixx    # Tous les paramètres du jeu (constantes)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état
 │   │   ├── game.cpp
-│   │   ├── level.ixx     # Niveau fixe : la liste des obstacles
+│   │   ├── level.ixx     # Niveau sans fin : barres au hasard, de plus en plus difficiles
+│   │   ├── level.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
@@ -111,7 +117,7 @@ CarrotRide/
 ```
 
 Chaque classe suit la compilation séparée du cours : le `.ixx` déclare la classe, le `.cpp` contient le code.
-`config.ixx`, `level.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
+`config.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
 
 Les fichiers de `src/`, `src/core/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.

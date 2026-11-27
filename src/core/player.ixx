@@ -19,10 +19,12 @@ export namespace carrotRide
 
         inline float GetX() const { return x; }
         inline float GetY() const { return y; }
+        inline float GetSpeed() const { return speed; }
 
     private:
         float x{config::player::startX};
         float y{config::player::floorY};
+        float speed{config::player::runSpeed};
         float velocityY{0.0f};
     };
 }
