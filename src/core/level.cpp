@@ -2,6 +2,7 @@ module carrotRide.level;
 
 import std;
 import carrotRide.config;
+import carrotRide.obstacle;
 
 namespace carrotRide
 {
@@ -11,9 +12,10 @@ namespace carrotRide
         {
             AddObstacle();
         }
-        std::erase_if(obstacles, [&](const Obstacle& obstacle)
+        std::erase_if(obstacles, [&](const auto& obstacle)
         {
-            return obstacle.x + obstacle.width < playerX - config::player::startX;
+            const auto bounds = obstacle->GetBounds();
+            return bounds.x + bounds.width < playerX - config::player::startX;
         });
     }
 
@@ -38,7 +40,12 @@ namespace carrotRide
         const auto height = isVertical ? barLength : config::level::barThickness;
         auto top = std::uniform_real_distribution{config::level::minY, config::level::maxY - height};
 
-        obstacles.push_back(Obstacle{.x = nextX, .y = top(random), .width = width, .height = height});
+        const auto y = top(random);
+        const auto middleX = nextX + width / 2.0f;
+        const auto middleY = y + height / 2.0f;
+        const auto start = isVertical ? Point{.x = middleX, .y = y} : Point{.x = nextX, .y = middleY};
+        const auto end = isVertical ? Point{.x = middleX, .y = y + height} : Point{.x = nextX + width, .y = middleY};
+        obstacles.push_back(std::make_unique<Zapper>(start, end, config::level::barThickness));
         nextX += width + gap(random);
     }
 }

@@ -12,7 +12,7 @@ hauteur et un espacement tirés au hasard. Plus on avance, plus elles sont longu
 rapprochées, et la course **accélère** jusqu'à une vitesse maximale.
 La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
-Le jeu est d'abord réalisé avec des **formes simples** (rectangles, cercles) pour se
+Le jeu est d'abord réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
 concentrer sur la logique. L'habillage graphique (personnage, obstacles, décor) viendra
 ensuite, avec un thème propre au projet.
 
@@ -34,6 +34,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
 - [x] Collisions : toucher une barre fait perdre
+- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
 - [x] Distance parcourue (compteur en mètres)
@@ -106,6 +107,8 @@ CarrotRide/
 │   │   ├── game.cpp
 │   │   ├── level.ixx     # Niveau sans fin : barres au hasard, de plus en plus difficiles
 │   │   ├── level.cpp
+│   │   ├── obstacle.ixx  # Obstacles : classe abstraite `Obstacle`, barre électrique `Zapper`
+│   │   ├── obstacle.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib

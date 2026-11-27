@@ -5,6 +5,7 @@ import raylib;
 import carrotRide.config;
 import carrotRide.game;
 import carrotRide.level;
+import carrotRide.obstacle;
 import carrotRide.player;
 import carrotRide.window;
 
@@ -44,12 +45,15 @@ namespace carrotRide
                 const auto camera = Camera{player.GetX(), config::player::startX};
                 for (const auto& obstacle : game.GetLevel().GetObstacles())
                 {
-                    const auto thickness = std::min(obstacle.width, obstacle.height);
-                    frame.DrawRectangle(obstacle.x, obstacle.y, obstacle.width, obstacle.height, raylib::gold);
-                    frame.DrawRectangle(obstacle.x, obstacle.y, thickness, thickness, raylib::darkGray);
-                    const auto endX = obstacle.x + obstacle.width - thickness;
-                    const auto endY = obstacle.y + obstacle.height - thickness;
-                    frame.DrawRectangle(endX, endY, thickness, thickness, raylib::darkGray);
+                    if (const auto* zapper = dynamic_cast<const Zapper*>(obstacle.get()))
+                    {
+                        const auto start = zapper->GetStart();
+                        const auto end = zapper->GetEnd();
+                        const auto radius = zapper->GetThickness() / 2.0f;
+                        frame.DrawLine(start.x, start.y, end.x, end.y, zapper->GetThickness(), raylib::gold);
+                        frame.DrawCircle(start.x, start.y, radius, raylib::darkGray);
+                        frame.DrawCircle(end.x, end.y, radius, raylib::darkGray);
+                    }
                 }
                 frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,
                                     raylib::orange);

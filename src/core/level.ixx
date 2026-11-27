@@ -2,25 +2,16 @@ export module carrotRide.level;
 
 import std;
 import carrotRide.config;
+import carrotRide.obstacle;
 
 export namespace carrotRide
 {
-    struct Obstacle
-    {
-        float x{};
-        float y{};
-        float width{};
-        float height{};
-
-        bool operator==(const Obstacle&) const = default;
-    };
-
     class Level
     {
     public:
         void Update(float playerX);
 
-        inline const std::vector<Obstacle>& GetObstacles() const { return obstacles; }
+        inline const std::vector<std::unique_ptr<Obstacle>>& GetObstacles() const { return obstacles; }
 
         explicit Level(unsigned int seed);
 
@@ -28,7 +19,7 @@ export namespace carrotRide
         void AddObstacle();
 
         std::mt19937 random;
-        std::vector<Obstacle> obstacles{};
+        std::vector<std::unique_ptr<Obstacle>> obstacles{};
         float nextX{config::level::firstObstacleX};
     };
 }

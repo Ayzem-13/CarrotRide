@@ -27,6 +27,8 @@ export namespace raylib
     using ::BeginMode2D;
     using ::EndMode2D;
     using ::DrawRectangleV;
+    using ::DrawLineEx;
+    using ::DrawCircleV;
     using ::DrawText;
     using ::MeasureText;
 

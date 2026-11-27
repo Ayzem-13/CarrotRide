@@ -3,19 +3,30 @@
 import std;
 import carrotRide.config;
 import carrotRide.level;
+import carrotRide.obstacle;
 
 using namespace carrotRide;
 
 namespace
 {
-    bool HasPassage(const std::vector<Obstacle>& obstacles, const float x)
+    std::vector<Box> GetBoxes(const Level& level)
+    {
+        auto boxes = std::vector<Box>{};
+        for (const auto& obstacle : level.GetObstacles())
+        {
+            boxes.push_back(obstacle->GetBounds());
+        }
+        return boxes;
+    }
+
+    bool HasPassage(const std::vector<Box>& boxes, const float x)
     {
         auto blocked = std::vector<std::pair<float, float>>{};
-        for (const auto& obstacle : obstacles)
+        for (const auto& box : boxes)
         {
-            if (obstacle.x < x + config::player::size && x < obstacle.x + obstacle.width)
+            if (box.x < x + config::player::size && x < box.x + box.width)
             {
-                blocked.emplace_back(obstacle.y, obstacle.y + obstacle.height);
+                blocked.emplace_back(box.y, box.y + box.height);
             }
         }
         std::ranges::sort(blocked);
@@ -39,11 +50,11 @@ TEST_CASE("Obstacles", "[Level]")
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 500.0f)
     {
         level.Update(playerX);
-        for (const auto& obstacle : level.GetObstacles())
+        for (const auto& box : GetBoxes(level))
         {
-            REQUIRE(obstacle.y > config::world::wallThickness);
-            REQUIRE(obstacle.y + obstacle.height < config::world::height - config::world::wallThickness);
-            REQUIRE(obstacle.x > config::player::startX + config::player::size);
+            REQUIRE(box.y > config::world::wallThickness);
+            REQUIRE(box.y + box.height < config::world::height - config::world::wallThickness);
+            REQUIRE(box.x > config::player::startX + config::player::size);
         }
     }
 }
@@ -54,17 +65,17 @@ TEST_CASE("Franchissable", "[Level]")
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
         level.Update(playerX);
-        const auto& obstacles = level.GetObstacles();
+        const auto boxes = GetBoxes(level);
         auto edges = std::vector<float>{};
-        for (const auto& obstacle : obstacles)
+        for (const auto& box : boxes)
         {
-            edges.push_back(obstacle.x - config::player::size);
-            edges.push_back(obstacle.x + obstacle.width);
+            edges.push_back(box.x - config::player::size);
+            edges.push_back(box.x + box.width);
         }
         std::ranges::sort(edges);
         for (auto index = std::size_t{1}; index < edges.size(); ++index)
         {
-            REQUIRE(HasPassage(obstacles, (edges[index - 1] + edges[index]) / 2.0f));
+            REQUIRE(HasPassage(boxes, (edges[index - 1] + edges[index]) / 2.0f));
         }
     }
 }
@@ -78,10 +89,10 @@ TEST_CASE("Difficulte", "[Level]")
         for (auto playerX = fromX; playerX <= toX; playerX += 1000.0f)
         {
             level.Update(playerX);
-            const auto& obstacles = level.GetObstacles();
-            for (auto index = std::size_t{1}; index < obstacles.size(); ++index)
+            const auto boxes = GetBoxes(level);
+            for (auto index = std::size_t{1}; index < boxes.size(); ++index)
             {
-                result.push_back(obstacles[index].x - (obstacles[index - 1].x + obstacles[index - 1].width));
+                result.push_back(boxes[index].x - (boxes[index - 1].x + boxes[index - 1].width));
             }
         }
         return result;
@@ -94,9 +105,9 @@ TEST_CASE("Sans fin", "[Level]")
 {
     auto level = Level{42};
     level.Update(1000000.0f);
-    REQUIRE(std::ranges::any_of(level.GetObstacles(), [](const Obstacle& obstacle)
+    REQUIRE(std::ranges::any_of(GetBoxes(level), [](const Box& box)
     {
-        return obstacle.x > 1000000.0f;
+        return box.x > 1000000.0f;
     }));
 }
 
@@ -104,9 +115,9 @@ TEST_CASE("Obstacles depasses supprimes", "[Level]")
 {
     auto level = Level{42};
     level.Update(10000.0f);
-    REQUIRE(std::ranges::all_of(level.GetObstacles(), [](const Obstacle& obstacle)
+    REQUIRE(std::ranges::all_of(GetBoxes(level), [](const Box& box)
     {
-        return obstacle.x + obstacle.width >= 10000.0f - config::player::startX;
+        return box.x + box.width >= 10000.0f - config::player::startX;
     }));
 }
 
@@ -118,6 +129,6 @@ TEST_CASE("Graine", "[Level]")
     first.Update(20000.0f);
     second.Update(20000.0f);
     other.Update(20000.0f);
-    REQUIRE(first.GetObstacles() == second.GetObstacles());
-    REQUIRE(first.GetObstacles() != other.GetObstacles());
+    REQUIRE(GetBoxes(first) == GetBoxes(second));
+    REQUIRE(GetBoxes(first) != GetBoxes(other));
 }

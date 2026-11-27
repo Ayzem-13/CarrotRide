@@ -34,6 +34,8 @@ export namespace carrotRide
     {
     public:
         void DrawRectangle(float x, float y, float width, float height, raylib::Color color) const;
+        void DrawLine(float startX, float startY, float endX, float endY, float thickness, raylib::Color color) const;
+        void DrawCircle(float x, float y, float radius, raylib::Color color) const;
         void DrawCenteredText(const std::string& text, int y, int fontSize, raylib::Color color) const;
 
         explicit Frame(raylib::Color background);

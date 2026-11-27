@@ -18,9 +18,9 @@ namespace carrotRide
             level.Update(player.GetX());
             pendingTime -= config::game::timeStep;
 
-            const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const Obstacle& obstacle)
+            const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
-                return player.Touches(obstacle);
+                return player.Touches(*obstacle);
             });
             if (touchesObstacle)
             {

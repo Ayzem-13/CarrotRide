@@ -1,7 +1,7 @@
 #include <catch2/catch_all.hpp>
 
 import carrotRide.config;
-import carrotRide.level;
+import carrotRide.obstacle;
 import carrotRide.player;
 
 using namespace carrotRide;
@@ -77,7 +77,9 @@ TEST_CASE("Contact", "[Player]")
     const auto x = player.GetX();
     const auto y = player.GetY();
     const auto size = config::player::size;
-    REQUIRE(player.Touches(Obstacle{.x = x + 20.0f, .y = y - 35.0f, .width = 60.0f, .height = 100.0f}));
-    REQUIRE_FALSE(player.Touches(Obstacle{.x = x + size, .y = y - 35.0f, .width = 60.0f, .height = 100.0f}));
-    REQUIRE_FALSE(player.Touches(Obstacle{.x = x + 20.0f, .y = y + size, .width = 60.0f, .height = 100.0f}));
+    REQUIRE(player.Touches(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}));
+    REQUIRE_FALSE(player.Touches(Zapper{Point{.x = x + size + 30.0f, .y = y - 35.0f},
+                                        Point{.x = x + size + 30.0f, .y = y + 65.0f}, 60.0f}));
+    REQUIRE_FALSE(player.Touches(Zapper{Point{.x = x + 50.0f, .y = y + size},
+                                        Point{.x = x + 50.0f, .y = y + size + 100.0f}, 60.0f}));
 }

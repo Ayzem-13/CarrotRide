@@ -2,7 +2,7 @@ module carrotRide.player;
 
 import std;
 import carrotRide.config;
-import carrotRide.level;
+import carrotRide.obstacle;
 
 namespace carrotRide
 {
@@ -26,7 +26,11 @@ namespace carrotRide
 
     bool Player::Touches(const Obstacle& obstacle) const
     {
-        return x < obstacle.x + obstacle.width && obstacle.x < x + config::player::size
-            && y < obstacle.y + obstacle.height && obstacle.y < y + config::player::size;
+        return obstacle.Touches(GetBox());
+    }
+
+    Box Player::GetBox() const
+    {
+        return Box{.x = x, .y = y, .width = config::player::size, .height = config::player::size};
     }
 }

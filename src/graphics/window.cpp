@@ -46,6 +46,18 @@ namespace carrotRide
         raylib::DrawRectangleV(raylib::Vector2{.x = x, .y = y}, raylib::Vector2{.x = width, .y = height}, color);
     }
 
+    void Frame::DrawLine(const float startX, const float startY, const float endX, const float endY,
+                         const float thickness, const raylib::Color color) const
+    {
+        raylib::DrawLineEx(raylib::Vector2{.x = startX, .y = startY}, raylib::Vector2{.x = endX, .y = endY}, thickness,
+                           color);
+    }
+
+    void Frame::DrawCircle(const float x, const float y, const float radius, const raylib::Color color) const
+    {
+        raylib::DrawCircleV(raylib::Vector2{.x = x, .y = y}, radius, color);
+    }
+
     void Frame::DrawCenteredText(const std::string& text, const int y, const int fontSize,
                                  const raylib::Color color) const
     {
