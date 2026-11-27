@@ -4,6 +4,17 @@ import std;
 import carrotRide.config;
 import carrotRide.obstacle;
 
+namespace carrotRide
+{
+    enum class Direction
+    {
+        HORIZONTAL,
+        VERTICAL,
+        RISING,
+        FALLING
+    };
+}
+
 export namespace carrotRide
 {
     class Level
@@ -21,5 +32,6 @@ export namespace carrotRide
         std::mt19937 random;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};
         float nextX{config::level::firstObstacleX};
+        Direction lastDirection{Direction::HORIZONTAL};
     };
 }

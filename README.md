@@ -7,8 +7,8 @@ Projet réalisé dans le cadre du **TP2 – TP Noté** du module *C++ Moderne* (
 **CarrotRide** est un jeu 2D à défilement horizontal inspiré de *Jetpack Joyride* :
 le personnage court dans un couloir (sol et plafond), dans un **niveau unique et sans fin**,
 monte quand on maintient **Espace** (jetpack) et redescend par gravité quand on relâche.
-Des barres électriques, horizontales ou verticales, arrivent une à une avec une longueur, une
-hauteur et un espacement tirés au hasard. Plus on avance, plus elles sont longues et
+Des barres électriques, horizontales, verticales ou en diagonale, arrivent une à une avec une
+longueur, une hauteur et un espacement tirés au hasard. Plus on avance, plus elles sont longues et
 rapprochées, et la course **accélère** jusqu'à une vitesse maximale.
 La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
 
@@ -40,6 +40,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
 - [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
+- [x] Barres en diagonale (45°), montantes ou descendantes
+- [x] Jamais deux barres de suite dans la même direction
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation

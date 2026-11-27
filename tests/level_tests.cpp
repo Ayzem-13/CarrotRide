@@ -19,6 +19,30 @@ namespace
         return boxes;
     }
 
+    std::string GetDirection(const Obstacle& obstacle)
+    {
+        const auto& zapper = dynamic_cast<const Zapper&>(obstacle);
+        const auto width = zapper.GetEnd().x - zapper.GetStart().x;
+        const auto height = zapper.GetEnd().y - zapper.GetStart().y;
+        if (height == 0.0f)
+        {
+            return "horizontal";
+        }
+        if (width == 0.0f)
+        {
+            return "vertical";
+        }
+        if (width == Catch::Approx(-height).margin(0.1f))
+        {
+            return "rising";
+        }
+        if (width == Catch::Approx(height).margin(0.1f))
+        {
+            return "falling";
+        }
+        return "other";
+    }
+
     bool HasPassage(const std::vector<Box>& boxes, const float x)
     {
         auto blocked = std::vector<std::pair<float, float>>{};
@@ -55,6 +79,38 @@ TEST_CASE("Obstacles", "[Level]")
             REQUIRE(box.y > config::world::wallThickness);
             REQUIRE(box.y + box.height < config::world::height - config::world::wallThickness);
             REQUIRE(box.x > config::player::startX + config::player::size);
+        }
+    }
+}
+
+TEST_CASE("Quatre directions", "[Level]")
+{
+    auto level = Level{42};
+    auto directions = std::set<std::string>{};
+    for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
+    {
+        level.Update(playerX);
+        for (const auto& obstacle : level.GetObstacles())
+        {
+            directions.insert(GetDirection(*obstacle));
+            const auto box = obstacle->GetBounds();
+            REQUIRE(box.y >= config::level::minY);
+            REQUIRE(box.y + box.height <= config::level::maxY);
+        }
+    }
+    REQUIRE(directions == std::set<std::string>{"horizontal", "vertical", "rising", "falling"});
+}
+
+TEST_CASE("Jamais deux fois la meme direction", "[Level]")
+{
+    auto level = Level{42};
+    for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
+    {
+        level.Update(playerX);
+        const auto& obstacles = level.GetObstacles();
+        for (auto index = std::size_t{1}; index < obstacles.size(); ++index)
+        {
+            REQUIRE(GetDirection(*obstacles[index]) != GetDirection(*obstacles[index - 1]));
         }
     }
 }
