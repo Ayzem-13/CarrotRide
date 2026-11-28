@@ -64,13 +64,13 @@ namespace carrotRide
 
         Box GetBarShape(const Direction direction, const float length)
         {
-            const auto diagonal = (length + barThickness) / std::sqrt(2.0f);
+            const auto diagonal = length / std::sqrt(2.0f) + barThickness;
             switch (direction)
             {
                 case Direction::HORIZONTAL:
-                    return Box{.width = length, .height = barThickness};
+                    return Box{.width = length + barThickness, .height = barThickness};
                 case Direction::VERTICAL:
-                    return Box{.width = barThickness, .height = length};
+                    return Box{.width = barThickness, .height = length + barThickness};
                 case Direction::RISING:
                 case Direction::FALLING:
                     return Box{.width = diagonal, .height = diagonal};

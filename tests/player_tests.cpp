@@ -134,6 +134,6 @@ TEST_CASE("Contact", "[Player]")
     REQUIRE(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
     REQUIRE_FALSE(Zapper{Point{.x = x + size + 30.0f, .y = y - 35.0f},
                          Point{.x = x + size + 30.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
-    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + size},
-                         Point{.x = x + 50.0f, .y = y + size + 100.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + size + 30.0f},
+                         Point{.x = x + 50.0f, .y = y + size + 130.0f}, 60.0f}.Touches(box));
 }

@@ -6,13 +6,22 @@ import carrotRide.obstacle;
 
 namespace carrotRide
 {
+    namespace
+    {
+        bool CircleTouches(const Point center, const float radius, const Box& box)
+        {
+            const auto nearestX = std::clamp(center.x, box.x, box.x + box.width);
+            const auto nearestY = std::clamp(center.y, box.y, box.y + box.height);
+            return std::hypot(center.x - nearestX, center.y - nearestY) < radius;
+        }
+    }
+
     void Zapper::Update(float)
     {
     }
 
     bool Zapper::Touches(const Box& box) const
     {
-        const auto bounds = Zapper::GetBounds();
         const auto length = std::hypot(end.x - start.x, end.y - start.y);
         const auto alongX = (end.x - start.x) / length;
         const auto alongY = (end.y - start.y) / length;
@@ -23,27 +32,28 @@ namespace carrotRide
         const auto boxReachAlong = (box.width * std::abs(alongX) + box.height * std::abs(alongY)) / 2.0f;
         const auto boxReachAcross = (box.width * std::abs(alongY) + box.height * std::abs(alongX)) / 2.0f;
 
-        const auto overlapsX = box.x < bounds.x + bounds.width && bounds.x < box.x + box.width;
-        const auto overlapsY = box.y < bounds.y + bounds.height && bounds.y < box.y + box.height;
+        const auto barReachX = (length * std::abs(alongX) + thickness * std::abs(alongY)) / 2.0f;
+        const auto barReachY = (length * std::abs(alongY) + thickness * std::abs(alongX)) / 2.0f;
+
+        const auto overlapsX = std::abs(offsetX) < barReachX + box.width / 2.0f;
+        const auto overlapsY = std::abs(offsetY) < barReachY + box.height / 2.0f;
         const auto overlapsAlong = distanceAlong < length / 2.0f + boxReachAlong;
         const auto overlapsAcross = distanceAcross < thickness / 2.0f + boxReachAcross;
-        return overlapsX && overlapsY && overlapsAlong && overlapsAcross;
+        const auto touchesBar = overlapsX && overlapsY && overlapsAlong && overlapsAcross;
+        const auto radius = thickness / 2.0f;
+        return touchesBar || CircleTouches(start, radius, box) || CircleTouches(end, radius, box);
     }
 
     Box Zapper::GetBounds() const
     {
-        const auto length = std::hypot(end.x - start.x, end.y - start.y);
-        const auto alongX = std::abs(end.x - start.x) / length;
-        const auto alongY = std::abs(end.y - start.y) / length;
-        const auto halfWidth = (length * alongX + thickness * alongY) / 2.0f;
-        const auto halfHeight = (length * alongY + thickness * alongX) / 2.0f;
-        const auto middleX = (start.x + end.x) / 2.0f;
-        const auto middleY = (start.y + end.y) / 2.0f;
+        const auto radius = thickness / 2.0f;
+        const auto left = std::min(start.x, end.x) - radius;
+        const auto top = std::min(start.y, end.y) - radius;
         return Box{
-            .x = middleX - halfWidth,
-            .y = middleY - halfHeight,
-            .width = 2.0f * halfWidth,
-            .height = 2.0f * halfHeight
+            .x = left,
+            .y = top,
+            .width = std::max(start.x, end.x) + radius - left,
+            .height = std::max(start.y, end.y) + radius - top
         };
     }
 
