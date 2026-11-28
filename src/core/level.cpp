@@ -35,8 +35,6 @@ namespace carrotRide
         constexpr Ramp calm{.easy = 1.5f, .hard = 2.5f};
         constexpr int minBurstsBetweenCalms{3};
         constexpr int maxBurstsBetweenCalms{5};
-        constexpr int maxFrames{2};
-        constexpr Ramp frameChance{.easy = 0.0f, .hard = 0.3f};
         constexpr float rotatingFromX{10000.0f};
         constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
         constexpr float maxRotatingLength{200.0f};
@@ -112,7 +110,7 @@ namespace carrotRide
         const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
         const auto left = endX + config::player::size + freeTime * RunSpeedAt(farthestX);
 
-        if (pause == Pause::SHORT)
+        if (pause != Pause::CALM)
         {
             const auto route = Box{
                 .x = endX,
@@ -131,33 +129,26 @@ namespace carrotRide
 
     void Level::AddFrame(const Box& route, const Direction nextDirection, const float difficulty)
     {
-        auto frameCount = std::binomial_distribution{maxFrames, frameChance.At(difficulty)};
         auto length = std::uniform_real_distribution{minLength, maxLength.At(difficulty)};
 
-        const auto count = frameCount(random);
+        const auto direction = ChooseDirection(lastDirection, nextDirection);
+        const auto barLength = length(random);
+        const auto shape = MakeBar(direction, barLength, Point{})->GetBounds();
         const auto roomAbove = route.y - minY;
         const auto roomBelow = maxY - (route.y + route.height);
-        auto previous = lastDirection;
-        for (auto slot = 0; slot < count; ++slot)
+        const auto fitsAcross = shape.width + 2.0f * config::player::size <= route.width;
+        const auto fitsBeside = shape.height <= std::max(roomAbove, roomBelow);
+        if (fitsAcross && fitsBeside)
         {
-            const auto slotWidth = route.width / static_cast<float>(count);
-            const auto direction = ChooseDirection(previous, nextDirection);
-            const auto barLength = length(random);
-            const auto shape = MakeBar(direction, barLength, Point{})->GetBounds();
-            const auto fitsAcross = shape.width + 2.0f * config::player::size <= slotWidth;
-            const auto fitsBeside = shape.height <= std::max(roomAbove, roomBelow);
-            if (fitsAcross && fitsBeside)
-            {
-                auto top = roomAbove > roomBelow
-                               ? std::uniform_real_distribution{minY, route.y - shape.height}
-                               : std::uniform_real_distribution{route.y + route.height, maxY - shape.height};
-                const auto middle = Point{
-                    .x = route.x + (static_cast<float>(slot) + 0.5f) * slotWidth,
-                    .y = top(random) + shape.height / 2.0f
-                };
-                obstacles.push_back(MakeBar(direction, barLength, middle));
-                previous = direction;
-            }
+            auto middleX = std::uniform_real_distribution{
+                route.x + config::player::size + shape.width / 2.0f,
+                route.x + route.width - config::player::size - shape.width / 2.0f
+            };
+            auto top = roomAbove > roomBelow
+                           ? std::uniform_real_distribution{minY, route.y - shape.height}
+                           : std::uniform_real_distribution{route.y + route.height, maxY - shape.height};
+            const auto middle = Point{.x = middleX(random), .y = top(random) + shape.height / 2.0f};
+            obstacles.push_back(MakeBar(direction, barLength, middle));
         }
     }
 

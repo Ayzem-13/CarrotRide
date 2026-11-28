@@ -154,6 +154,26 @@ namespace
         }
         return static_cast<float>(bars.size()) / seconds;
     }
+
+    float MetresBeforeHit(const unsigned int seed, const float height)
+    {
+        auto level = Level{seed};
+        auto runner = Player{};
+        auto hit = false;
+        while (!hit && runner.GetX() < 20000.0f)
+        {
+            runner.Update(timeStep, Jetpack::OFF);
+            level.Update(runner.GetX(), timeStep);
+            const auto box = Box{
+                .x = runner.GetX(), .y = height, .width = config::player::size, .height = config::player::size
+            };
+            hit = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
+            {
+                return obstacle->Touches(box);
+            });
+        }
+        return (runner.GetX() - config::player::startX) / config::score::pixelsPerMeter;
+    }
 }
 
 TEST_CASE("Obstacles", "[Level]")
@@ -324,6 +344,20 @@ TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
             }
         }
         REQUIRE(static_cast<float>(crowdedMoments) / static_cast<float>(moments) > 0.05f);
+    }
+}
+
+TEST_CASE("Aucune hauteur fixe ne protege", "[Level]")
+{
+    for (auto height = config::player::ceilingY; height <= config::player::floorY; height += 10.0f)
+    {
+        auto metres = std::vector<float>{};
+        for (auto seed = 1u; seed <= 15u; ++seed)
+        {
+            metres.push_back(MetresBeforeHit(seed, height));
+        }
+        std::ranges::sort(metres);
+        REQUIRE(metres[metres.size() / 2] < 60.0f);
     }
 }
 
