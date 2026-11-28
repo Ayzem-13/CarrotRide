@@ -4,6 +4,7 @@ import std;
 import carrotRide.config;
 import carrotRide.geometry;
 import carrotRide.obstacle;
+import carrotRide.missile;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -26,12 +27,26 @@ namespace carrotRide
                        ? RotatingZapper{start, half, barThickness, rotationSpeed}.GetBounds()
                        : Zapper{start, half, barThickness}.GetBounds();
         }
+
+        float MissileSeconds()
+        {
+            const auto flightSeconds = (config::missile::warningAhead + config::missile::width / 2.0f)
+                                       / (config::missile::speed + config::player::runSpeed);
+            const auto returnSeconds = TimeToShift(config::missile::height + config::player::size) * shiftSafetyFactor;
+            return config::missile::warningTime + config::missile::lockTime + flightSeconds + returnSeconds;
+        }
     }
 
     std::vector<std::unique_ptr<Obstacle>> Generator::Next()
     {
         const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
-        const auto pause = NextPause(difficulty);
+        auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
+        auto pause = NextPause(difficulty);
+        if (pause.calm && ChooseMissile(difficulty))
+        {
+            obstacles.push_back(std::make_unique<Missile>(endX));
+            pause.seconds = std::max(pause.seconds, MissileSeconds());
+        }
         const auto [longest, aimed] = ChooseBar(pause.calm, difficulty);
         const auto previousIndex = directionIndex;
         directionIndex = PickDirection(previousIndex, previousIndex);
@@ -41,7 +56,6 @@ namespace carrotRide
         const auto fromY = routeY;
         const auto corner = PlaceBarAndShiftRoute(shape, aimed, pause.seconds);
 
-        auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
         if (!pause.calm)
         {
             const auto passage = Box{.x = endX, .y = std::min(fromY, routeY) - laneSlack, .width = corner.x - endX,
@@ -54,7 +68,8 @@ namespace carrotRide
         }
         const auto middle = Point{.x = corner.x + shape.width / 2.0f, .y = corner.y + shape.height / 2.0f};
         obstacles.push_back(MakeBar(half, middle, rotating));
-        endX = corner.x + shape.width;
+        const auto bar = obstacles.back()->GetBounds();
+        endX = bar.x + bar.width;
         return obstacles;
     }
 
@@ -78,6 +93,12 @@ namespace carrotRide
         }
         burstsLeftBeforeCalm = std::uniform_int_distribution{minBurstsBetweenCalms, maxBurstsBetweenCalms}(random) - 1;
         return Pause{.seconds = calmPause.At(difficulty), .calm = true};
+    }
+
+    bool Generator::ChooseMissile(const float difficulty)
+    {
+        return endX >= config::missile::fromX
+               && std::bernoulli_distribution{config::missile::chance.At(difficulty)}(random);
     }
 
     std::pair<float, bool> Generator::ChooseBar(const bool warmUp, const float difficulty)

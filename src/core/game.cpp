@@ -16,7 +16,7 @@ namespace carrotRide
         while (state == GameState::PLAYING && pendingTime >= config::game::timeStep)
         {
             player.Update(timeStep, jetpack);
-            level.Update(player.GetX(), timeStep);
+            level.Update(timeStep, player.GetBox());
             pendingTime -= config::game::timeStep;
 
             const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)

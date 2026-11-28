@@ -22,9 +22,15 @@ barre d'échauffement, courte et contre un mur, annonce la reprise. La partie co
 par un calme.
 Après 200 m arrivent aussi des barres tournantes, plus courtes, qui pivotent autour de leur centre :
 le chemin caché contourne tout le disque qu'elles balaient.
+Après 100 m, un calme peut amener un **missile** : un panneau d'alerte apparaît au bord droit de
+l'écran et suit la hauteur du joueur pendant une seconde, puis se bloque et devient rouge ;
+0,3 s plus tard le missile part vers la gauche à cette hauteur. Monter ou descendre un peu suffit
+pour l'esquiver. Pendant un missile, aucune barre n'est à côté du joueur, et le calme dure assez
+longtemps pour que le missile soit passé et que le joueur revienne sur le chemin caché avant la
+barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
 Plus on avance, plus les barres sont longues et fréquentes, et la course **accélère** jusqu'à
 une vitesse maximale.
-La partie s'arrête dès qu'on touche une barre : le but est d'aller **le plus loin possible**.
+La partie s'arrête dès qu'on touche une barre ou un missile : le but est d'aller **le plus loin possible**.
 
 Le jeu est d'abord réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
 concentrer sur la logique. L'habillage graphique (personnage, obstacles, décor) viendra
@@ -48,7 +54,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
 - [x] Collisions : toucher une barre fait perdre
-- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`
+- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
 - [x] Distance parcourue (compteur en mètres)
@@ -62,6 +68,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Toujours en vol : une barre d'encadrement dans chaque pause, à une place au hasard ; aucune hauteur fixe n'est un abri
 - [x] Calmes réguliers : longue pause toutes les trois à cinq rafales, puis une barre d'échauffement
 - [x] Barres tournantes après 200 m, de plus en plus fréquentes
+- [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
 
 ## Critères d'évaluation
@@ -121,26 +128,28 @@ CarrotRide/
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
 │   ├── main.cpp          # Point d'entrée : lance `RunApplication()` et affiche les erreurs
-│   ├── application.ixx   # Boucle principale : clavier, temps écoulé, recommencer, puis dessin
+│   ├── application.ixx   # Boucle principale : clavier, temps écoulé (plafonné par image), recommencer, puis dessin
 │   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état, distance
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types géométriques simples : `Point` et `Box`
-│   │   ├── level.ixx     # Niveau sans fin : possède les barres, les fait générer devant le joueur, retire celles dépassées
+│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
 │   │   ├── level.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
-│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update`, `Touches`, `GetBounds` virtuelles pures
+│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds` virtuelles pures
 │   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`)
-│   │   │   └── zapper.cpp
+│   │   │   ├── zapper.cpp
+│   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol)
+│   │   │   └── missile.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer.ixx  # Dessin d'une partie : murs, barres, personnage, distance, message de défaite
+│       ├── renderer.ixx  # Dessin d'une partie : murs, barres, missiles, personnage, distance, message de défaite
 │       ├── renderer.cpp
 │       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII)
 │       └── window.cpp

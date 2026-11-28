@@ -5,6 +5,7 @@ import raylib;
 import carrotRide.config;
 import carrotRide.game;
 import carrotRide.obstacle;
+import carrotRide.missile;
 import carrotRide.zapper;
 import carrotRide.window;
 
@@ -35,6 +36,27 @@ namespace carrotRide
                     {
                         const auto center = rotating->GetCenter();
                         frame.DrawCircle(center.x, center.y, radius, raylib::darkGray);
+                    }
+                }
+                else if (const auto* missile = dynamic_cast<const Missile*>(obstacle.get()))
+                {
+                    const auto position = missile->GetPosition();
+                    const auto rocket = missile->GetBounds();
+                    switch (missile->GetState())
+                    {
+                    case MissileState::WAITING:
+                        break;
+                    case MissileState::WARNING:
+                        frame.DrawCircle(position.x, position.y, config::missile::signRadius, raylib::orange);
+                        break;
+                    case MissileState::LOCKED:
+                        frame.DrawCircle(position.x, position.y, config::missile::signRadius, raylib::red);
+                        break;
+                    case MissileState::FLYING:
+                        frame.DrawRectangle(rocket.x, rocket.y, rocket.width, rocket.height, raylib::red);
+                        frame.DrawCircle(rocket.x + rocket.width - config::missile::flameRadius, position.y,
+                                         config::missile::flameRadius, raylib::orange);
+                        break;
                     }
                 }
             }

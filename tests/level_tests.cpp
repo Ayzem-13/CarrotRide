@@ -2,9 +2,11 @@
 
 import std;
 import carrotRide.config;
+import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.level;
 import carrotRide.obstacle;
+import carrotRide.missile;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -13,6 +15,11 @@ using namespace carrotRide;
 namespace
 {
     constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
+
+    Box RunnerAt(const float x)
+    {
+        return Box{.x = x, .y = config::player::floorY, .width = config::player::size, .height = config::player::size};
+    }
 
     std::vector<Box> GetBoxes(const Level& level)
     {
@@ -24,13 +31,26 @@ namespace
         return boxes;
     }
 
-    std::string GetDirection(const Obstacle& obstacle)
+    template <typename Kind>
+    std::vector<const Kind*> GetAll(const Level& level)
     {
-        if (dynamic_cast<const RotatingZapper*>(&obstacle) != nullptr)
+        auto found = std::vector<const Kind*>{};
+        for (const auto& obstacle : level.GetObstacles())
+        {
+            if (const auto* kind = dynamic_cast<const Kind*>(obstacle.get()))
+            {
+                found.push_back(kind);
+            }
+        }
+        return found;
+    }
+
+    std::string GetDirection(const Zapper& zapper)
+    {
+        if (dynamic_cast<const RotatingZapper*>(&zapper) != nullptr)
         {
             return "rotating";
         }
-        const auto& zapper = dynamic_cast<const Zapper&>(obstacle);
         const auto width = zapper.GetEnd().x - zapper.GetStart().x;
         const auto height = zapper.GetEnd().y - zapper.GetStart().y;
         if (height == 0.0f)
@@ -52,15 +72,15 @@ namespace
         return "other";
     }
 
-    std::vector<const Obstacle*> GetObstaclesBeside(const Level& level, const float playerX)
+    std::vector<const Zapper*> GetZappersBeside(const Level& level, const float playerX)
     {
-        auto beside = std::vector<const Obstacle*>{};
-        for (const auto& obstacle : level.GetObstacles())
+        auto beside = std::vector<const Zapper*>{};
+        for (const auto* zapper : GetAll<Zapper>(level))
         {
-            const auto bounds = obstacle->GetBounds();
+            const auto bounds = zapper->GetBounds();
             if (bounds.x < playerX + config::player::size && bounds.x + bounds.width > playerX)
             {
-                beside.push_back(obstacle.get());
+                beside.push_back(zapper);
             }
         }
         return beside;
@@ -86,13 +106,13 @@ namespace
                     player.Update(timeStep, jetpack);
                 }
                 const auto playerX = flights.front().first.GetX();
-                level.Update(playerX, timeStep);
-                const auto beside = GetObstaclesBeside(level, playerX);
+                level.Update(timeStep, flights.front().first.GetBox());
+                const auto beside = GetZappersBeside(level, playerX);
                 std::erase_if(flights, [&](const auto& flight)
                 {
-                    return std::ranges::any_of(beside, [&](const auto* obstacle)
+                    return std::ranges::any_of(beside, [&](const auto* zapper)
                     {
-                        return obstacle->Touches(flight.first.GetBox());
+                        return zapper->Touches(flight.first.GetBox());
                     });
                 });
             }
@@ -118,10 +138,10 @@ namespace
         auto bars = std::map<float, Box>{};
         for (auto playerX = config::player::startX; playerX < untilX; playerX += 1000.0f)
         {
-            level.Update(playerX, timeStep);
-            for (const auto& box : GetBoxes(level))
+            level.Update(timeStep, RunnerAt(playerX));
+            for (const auto* zapper : GetAll<Zapper>(level))
             {
-                bars.try_emplace(box.x, box);
+                bars.try_emplace(zapper->GetBounds().x, zapper->GetBounds());
             }
         }
         auto result = std::vector<Box>{};
@@ -159,14 +179,20 @@ namespace
         while (!hit && runner.GetX() < 20000.0f)
         {
             runner.Update(timeStep, Jetpack::OFF);
-            level.Update(runner.GetX(), timeStep);
             const auto box = Box{.x = runner.GetX(), .y = top, .width = config::player::size, .height = boxHeight};
+            level.Update(timeStep, box);
             hit = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
                 return obstacle->Touches(box);
             });
         }
         return (runner.GetX() - config::player::startX) / config::score::pixelsPerMeter;
+    }
+
+    bool Threatens(const Missile& missile, const float playerX)
+    {
+        const auto rocket = missile.GetBounds();
+        return missile.GetState() != MissileState::WAITING && rocket.x + rocket.width > playerX;
     }
 }
 
@@ -175,7 +201,7 @@ TEST_CASE("Obstacles", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 500.0f)
     {
-        level.Update(playerX, timeStep);
+        level.Update(timeStep, RunnerAt(playerX));
         for (const auto& box : GetBoxes(level))
         {
             REQUIRE(box.y > config::world::wallThickness);
@@ -190,11 +216,12 @@ TEST_CASE("Jamais deux barres l'une au-dessus de l'autre", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX, timeStep);
-        const auto boxes = GetBoxes(level);
-        for (auto index = std::size_t{1}; index < boxes.size(); ++index)
+        level.Update(timeStep, RunnerAt(playerX));
+        const auto zappers = GetAll<Zapper>(level);
+        for (auto index = std::size_t{1}; index < zappers.size(); ++index)
         {
-            REQUIRE(boxes[index].x > boxes[index - 1].x + boxes[index - 1].width);
+            const auto previous = zappers[index - 1]->GetBounds();
+            REQUIRE(zappers[index]->GetBounds().x > previous.x + previous.width);
         }
     }
 }
@@ -205,10 +232,10 @@ TEST_CASE("Quatre directions et des barres tournantes", "[Level]")
     auto directions = std::set<std::string>{};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX, timeStep);
-        for (const auto& obstacle : level.GetObstacles())
+        level.Update(timeStep, RunnerAt(playerX));
+        for (const auto* zapper : GetAll<Zapper>(level))
         {
-            directions.insert(GetDirection(*obstacle));
+            directions.insert(GetDirection(*zapper));
         }
     }
     REQUIRE(directions == std::set<std::string>{"horizontal", "vertical", "rising", "falling", "rotating"});
@@ -224,7 +251,7 @@ TEST_CASE("Barres tournantes seulement apres 200 m", "[Level]")
         auto rotatesLate = false;
         for (auto playerX = config::player::startX; playerX < 60000.0f; playerX += 1000.0f)
         {
-            level.Update(playerX, timeStep);
+            level.Update(timeStep, RunnerAt(playerX));
             for (const auto& obstacle : level.GetObstacles())
             {
                 if (dynamic_cast<const RotatingZapper*>(obstacle.get()) != nullptr)
@@ -245,13 +272,104 @@ TEST_CASE("Jamais deux fois la meme direction", "[Level]")
     auto level = Level{42};
     for (auto playerX = config::player::startX; playerX < 50000.0f; playerX += 1000.0f)
     {
-        level.Update(playerX, timeStep);
-        const auto& obstacles = level.GetObstacles();
-        for (auto index = std::size_t{1}; index < obstacles.size(); ++index)
+        level.Update(timeStep, RunnerAt(playerX));
+        const auto zappers = GetAll<Zapper>(level);
+        for (auto index = std::size_t{1}; index < zappers.size(); ++index)
         {
-            REQUIRE(GetDirection(*obstacles[index]) != GetDirection(*obstacles[index - 1]));
+            REQUIRE(GetDirection(*zappers[index]) != GetDirection(*zappers[index - 1]));
         }
     }
+}
+
+TEST_CASE("Missiles seulement apres 100 m", "[Level]")
+{
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        auto level = Level{seed};
+        auto runner = Player{};
+        auto activeEarly = false;
+        auto activeLate = false;
+        while (runner.GetX() < 60000.0f)
+        {
+            runner.Update(timeStep, Jetpack::OFF);
+            level.Update(timeStep, runner.GetBox());
+            const auto metres = (runner.GetX() - config::player::startX) / config::score::pixelsPerMeter;
+            for (const auto* missile : GetAll<Missile>(level))
+            {
+                if (missile->GetState() != MissileState::WAITING)
+                {
+                    activeEarly = activeEarly || metres < 100.0f;
+                    activeLate = activeLate || metres > 900.0f;
+                }
+            }
+        }
+        REQUIRE_FALSE(activeEarly);
+        REQUIRE(activeLate);
+    }
+}
+
+TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")
+{
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        auto generator = Generator{seed};
+        while (generator.GetEndX() < 60000.0f)
+        {
+            const auto obstacles = generator.Next();
+            const auto bar = obstacles.back()->GetBounds();
+            REQUIRE(generator.GetEndX() == bar.x + bar.width);
+        }
+    }
+}
+
+TEST_CASE("Aucune barre pendant un missile", "[Level]")
+{
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        auto level = Level{seed};
+        auto runner = Player{};
+        auto threatenedSteps = 0;
+        auto barBeside = false;
+        while (runner.GetX() < 50000.0f)
+        {
+            runner.Update(timeStep, Jetpack::OFF);
+            level.Update(timeStep, runner.GetBox());
+            const auto threatened = std::ranges::any_of(GetAll<Missile>(level), [&](const auto* missile)
+            {
+                return Threatens(*missile, runner.GetX());
+            });
+            if (threatened)
+            {
+                ++threatenedSteps;
+                barBeside = barBeside || !GetZappersBeside(level, runner.GetX()).empty();
+            }
+        }
+        REQUIRE(threatenedSteps > 0);
+        REQUIRE_FALSE(barBeside);
+    }
+}
+
+TEST_CASE("Missiles plus rares au debut qu'a la fin", "[Level]")
+{
+    constexpr auto distance = 200.0f * config::score::pixelsPerMeter;
+    constexpr auto lateX = config::player::startX + 900.0f * config::score::pixelsPerMeter;
+    auto early = 0;
+    auto late = 0;
+    for (auto seed = 1u; seed <= 100u; ++seed)
+    {
+        auto generator = Generator{seed};
+        while (generator.GetEndX() < lateX + distance)
+        {
+            const auto calmX = generator.GetEndX();
+            const auto obstacles = generator.Next();
+            if (dynamic_cast<const Missile*>(obstacles.front().get()) != nullptr)
+            {
+                early += calmX < config::missile::fromX + distance ? 1 : 0;
+                late += calmX >= lateX ? 1 : 0;
+            }
+        }
+    }
+    REQUIRE(static_cast<float>(late) > 0.7f * static_cast<float>(early));
 }
 
 TEST_CASE("Franchissable par un vrai joueur", "[Level]")
@@ -271,6 +389,7 @@ TEST_CASE("Difficulte", "[Level]")
     REQUIRE(burstPause.At(1.0f) < burstPause.At(0.0f));
     REQUIRE(restPause.At(1.0f) < restPause.At(0.0f));
     REQUIRE(rotatingChance.At(1.0f) > rotatingChance.At(0.0f));
+    REQUIRE(config::missile::chance.At(1.0f) > config::missile::chance.At(0.0f));
 
     constexpr auto seeds = 50u;
     auto gain = 0.0f;
@@ -372,7 +491,7 @@ TEST_CASE("Aucune hauteur fixe ne protege", "[Level]")
 TEST_CASE("Sans fin", "[Level]")
 {
     auto level = Level{42};
-    level.Update(1000000.0f, timeStep);
+    level.Update(timeStep, RunnerAt(1000000.0f));
     REQUIRE(std::ranges::any_of(GetBoxes(level), [](const Box& box)
     {
         return box.x > 1000000.0f;
@@ -382,7 +501,7 @@ TEST_CASE("Sans fin", "[Level]")
 TEST_CASE("Obstacles depasses supprimes", "[Level]")
 {
     auto level = Level{42};
-    level.Update(10000.0f, timeStep);
+    level.Update(timeStep, RunnerAt(10000.0f));
     REQUIRE(std::ranges::all_of(GetBoxes(level), [](const Box& box)
     {
         return box.x + box.width >= 10000.0f - config::player::startX;
@@ -394,9 +513,9 @@ TEST_CASE("Graine", "[Level]")
     auto first = Level{7};
     auto second = Level{7};
     auto other = Level{8};
-    first.Update(20000.0f, timeStep);
-    second.Update(20000.0f, timeStep);
-    other.Update(20000.0f, timeStep);
+    first.Update(timeStep, RunnerAt(20000.0f));
+    second.Update(timeStep, RunnerAt(20000.0f));
+    other.Update(timeStep, RunnerAt(20000.0f));
     REQUIRE(GetBoxes(first) == GetBoxes(second));
     REQUIRE(GetBoxes(first) != GetBoxes(other));
 }

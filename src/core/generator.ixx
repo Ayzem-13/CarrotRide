@@ -27,6 +27,7 @@ export namespace carrotRide
 
     private:
         Pause NextPause(float difficulty);
+        bool ChooseMissile(float difficulty);
         std::pair<float, bool> ChooseBar(bool warmUp, float difficulty);
         std::size_t PickDirection(std::size_t avoided, std::size_t alsoAvoided);
         Point PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);

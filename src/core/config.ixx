@@ -27,6 +27,7 @@ export namespace carrotRide::config
     namespace game
     {
         constexpr std::chrono::milliseconds timeStep{5};
+        constexpr std::chrono::milliseconds maxFrameTime{100};
     }
 
     namespace world
@@ -84,6 +85,21 @@ export namespace carrotRide::config
     namespace score
     {
         constexpr float pixelsPerMeter{50.0f};
+    }
+
+    namespace missile
+    {
+        constexpr float width{60.0f};
+        constexpr float height{30.0f};
+        constexpr float warningAhead{1040.0f};
+        constexpr float warningTime{1.0f};
+        constexpr float lockTime{0.3f};
+        constexpr float speed{1200.0f};
+        constexpr float fromMetres{100.0f};
+        constexpr float fromX{player::startX + fromMetres * score::pixelsPerMeter};
+        constexpr Ramp chance{.easy = 0.3f, .hard = 1.0f};
+        constexpr float signRadius{25.0f};
+        constexpr float flameRadius{10.0f};
     }
 
     namespace message

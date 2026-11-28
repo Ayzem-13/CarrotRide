@@ -3,21 +3,22 @@ module carrotRide.level;
 import std;
 import carrotRide.config;
 import carrotRide.generator;
+import carrotRide.geometry;
 import carrotRide.obstacle;
 
 namespace carrotRide
 {
-    void Level::Update(const float playerX, const float deltaTime)
+    void Level::Update(const float deltaTime, const Box& player)
     {
-        FillUntil(playerX + config::level::lookAhead);
+        FillUntil(player.x + config::level::lookAhead);
         for (const auto& obstacle : obstacles)
         {
-            obstacle->Update(deltaTime);
+            obstacle->Update(deltaTime, player);
         }
         std::erase_if(obstacles, [&](const auto& obstacle)
         {
             const auto bounds = obstacle->GetBounds();
-            return bounds.x + bounds.width < playerX - config::player::startX;
+            return bounds.x + bounds.width < player.x - config::player::startX;
         });
     }
 

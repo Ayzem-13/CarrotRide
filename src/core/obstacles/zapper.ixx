@@ -8,7 +8,7 @@ export namespace carrotRide
     class Zapper : public Obstacle
     {
     public:
-        void Update(float deltaTime) override;
+        void Update(float deltaTime, const Box& player) override;
         bool Touches(const Box& box) const override;
         Box GetBounds() const override;
 
@@ -27,7 +27,7 @@ export namespace carrotRide
     class RotatingZapper : public Zapper
     {
     public:
-        void Update(float deltaTime) override;
+        void Update(float deltaTime, const Box& player) override;
         Box GetBounds() const override;
 
         inline Point GetCenter() const { return center; }

@@ -2,6 +2,7 @@ export module carrotRide.level;
 
 import std;
 import carrotRide.generator;
+import carrotRide.geometry;
 import carrotRide.obstacle;
 
 export namespace carrotRide
@@ -9,7 +10,7 @@ export namespace carrotRide
     class Level
     {
     public:
-        void Update(float playerX, float deltaTime);
+        void Update(float deltaTime, const Box& player);
 
         inline const std::vector<std::unique_ptr<Obstacle>>& GetObstacles() const { return obstacles; }
 

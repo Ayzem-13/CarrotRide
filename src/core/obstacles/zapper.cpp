@@ -16,7 +16,7 @@ namespace carrotRide
         }
     }
 
-    void Zapper::Update(float)
+    void Zapper::Update(float, const Box&)
     {
     }
 
@@ -62,7 +62,7 @@ namespace carrotRide
     {
     }
 
-    void RotatingZapper::Update(const float deltaTime)
+    void RotatingZapper::Update(const float deltaTime, const Box&)
     {
         angle += angularSpeed * deltaTime;
         const auto halfBar = Point{.x = halfLength * std::cos(angle), .y = halfLength * std::sin(angle)};

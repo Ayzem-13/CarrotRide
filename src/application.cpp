@@ -29,7 +29,8 @@ namespace carrotRide
 
             const auto currentTime = std::chrono::steady_clock::now();
             const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
-            game.Update(currentTime - previousTime, jetpack);
+            game.Update(std::min<std::chrono::nanoseconds>(currentTime - previousTime, config::game::maxFrameTime),
+                        jetpack);
             previousTime = currentTime;
 
             DrawGame(game);
