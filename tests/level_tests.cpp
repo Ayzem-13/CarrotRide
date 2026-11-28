@@ -15,7 +15,7 @@ using namespace carrotRide;
 namespace
 {
     constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
-    constexpr auto hardX = config::generator::difficultyDistance;
+    constexpr auto hardX = config::player::startX + config::generator::difficultyDistance;
     constexpr auto hardEndX = hardX + 15000.0f;
 
     Box RunnerAt(const float x)
@@ -188,7 +188,7 @@ namespace
                 return obstacle->Touches(box);
             });
         }
-        return (runner.GetX() - config::player::startX) / config::score::pixelsPerMeter;
+        return (runner.GetX() - config::player::startX) / config::world::pixelsPerMeter;
     }
 
     bool Threatens(const Missile& missile, const float playerX)
@@ -245,7 +245,7 @@ TEST_CASE("Quatre directions et des barres tournantes", "[Level]")
 
 TEST_CASE("Barres tournantes seulement apres 200 m", "[Level]")
 {
-    constexpr auto firstRotatingX = 200.0f * config::score::pixelsPerMeter;
+    constexpr auto firstRotatingX = config::player::startX + config::MetresToPixels(200.0f);
     for (const auto seed : {1u, 2u, 3u})
     {
         auto level = Level{seed};
@@ -295,7 +295,7 @@ TEST_CASE("Missiles seulement apres 100 m", "[Level]")
         {
             runner.Update(timeStep, Jetpack::OFF);
             level.Update(timeStep, runner.GetBox());
-            const auto metres = (runner.GetX() - config::player::startX) / config::score::pixelsPerMeter;
+            const auto metres = (runner.GetX() - config::player::startX) / config::world::pixelsPerMeter;
             for (const auto* missile : GetAll<Missile>(level))
             {
                 if (missile->GetState() != MissileState::WAITING)
@@ -353,8 +353,8 @@ TEST_CASE("Aucune barre pendant un missile", "[Level]")
 
 TEST_CASE("Missiles plus rares au debut qu'a la fin", "[Level]")
 {
-    constexpr auto distance = 200.0f * config::score::pixelsPerMeter;
-    constexpr auto lateX = config::player::startX + 900.0f * config::score::pixelsPerMeter;
+    constexpr auto distance = 200.0f * config::world::pixelsPerMeter;
+    constexpr auto lateX = config::player::startX + 900.0f * config::world::pixelsPerMeter;
     auto early = 0;
     auto late = 0;
     for (auto seed = 1u; seed <= 100u; ++seed)

@@ -32,7 +32,7 @@ namespace carrotRide
 
     int Game::GetDistance() const
     {
-        return static_cast<int>((player.GetX() - config::player::startX) / config::score::pixelsPerMeter);
+        return static_cast<int>((player.GetX() - config::player::startX) / config::world::pixelsPerMeter);
     }
 
     Game::Game(const unsigned int seed) : level{seed}

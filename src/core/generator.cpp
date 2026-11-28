@@ -39,7 +39,7 @@ namespace carrotRide
 
     std::vector<std::unique_ptr<Obstacle>> Generator::Next()
     {
-        const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
+        const auto difficulty = std::min((endX - config::player::startX) / difficultyDistance, 1.0f);
         auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
         auto pause = NextPause(difficulty);
         if (pause.calm && ChooseMissile(difficulty))
@@ -47,18 +47,19 @@ namespace carrotRide
             obstacles.push_back(std::make_unique<Missile>(endX));
             pause.seconds = std::max(pause.seconds, MissileSeconds());
         }
-        const auto [longest, aimed] = ChooseBar(pause.calm, difficulty);
+        const auto choice = ChooseBar(pause.calm, difficulty);
+        previousBarRotated = choice.rotates;
         const auto previousIndex = directionIndex;
         directionIndex = PickDirection(previousIndex, previousIndex);
-        const auto length = std::uniform_real_distribution{minLength, longest}(random);
+        const auto length = std::uniform_real_distribution{minLength, choice.maxLength}(random);
         const auto half = GetHalfBar(directions[directionIndex], length);
-        const auto shape = MeasureBar(half, rotating);
+        const auto shape = MeasureBar(half, choice.rotates);
         const auto fromY = routeY;
-        const auto corner = PlaceBarAndShiftRoute(shape, aimed, pause.seconds);
+        const auto area = PlaceBarAndShiftRoute(shape, choice.aimed, pause.seconds);
 
         if (!pause.calm)
         {
-            const auto passage = Box{.x = endX, .y = std::min(fromY, routeY) - laneSlack, .width = corner.x - endX,
+            const auto passage = Box{.x = endX, .y = std::min(fromY, routeY) - laneSlack, .width = area.x - endX,
                                      .height = std::abs(routeY - fromY) + config::player::size + 2.0f * laneSlack};
             const auto frameDirection = directions[PickDirection(previousIndex, directionIndex)];
             if (auto frame = MakeFrame(frameDirection, passage, difficulty); frame != nullptr)
@@ -66,10 +67,9 @@ namespace carrotRide
                 obstacles.push_back(std::move(frame));
             }
         }
-        const auto middle = Point{.x = corner.x + shape.width / 2.0f, .y = corner.y + shape.height / 2.0f};
-        obstacles.push_back(MakeBar(half, middle, rotating));
-        const auto bar = obstacles.back()->GetBounds();
-        endX = bar.x + bar.width;
+        obstacles.push_back(MakeBar(half, area, choice.rotates));
+        const auto bounds = obstacles.back()->GetBounds();
+        endX = bounds.x + bounds.width;
         return obstacles;
     }
 
@@ -94,20 +94,19 @@ namespace carrotRide
                && std::bernoulli_distribution{config::missile::chance.At(difficulty)}(random);
     }
 
-    std::pair<float, bool> Generator::ChooseBar(const bool warmUp, const float difficulty)
+    BarChoice Generator::ChooseBar(const bool warmUp, const float difficulty)
     {
         if (warmUp)
         {
-            rotating = false;
-            return {maxLength.easy, false};
+            return BarChoice{.maxLength = maxLength.easy};
         }
-        const auto canRotate = !rotating && endX > rotatingFromX;
-        rotating = canRotate && std::bernoulli_distribution{rotatingChance.At(difficulty)}(random);
-        if (rotating)
+        const auto canRotate = !previousBarRotated && endX > rotatingFromX;
+        if (canRotate && std::bernoulli_distribution{rotatingChance.At(difficulty)}(random))
         {
-            return {maxRotatingLength, true};
+            return BarChoice{.maxLength = maxRotatingLength, .aimed = true, .rotates = true};
         }
-        return {maxLength.At(difficulty), std::bernoulli_distribution{aimChance.At(difficulty)}(random)};
+        return BarChoice{.maxLength = maxLength.At(difficulty),
+                         .aimed = std::bernoulli_distribution{aimChance.At(difficulty)}(random)};
     }
 
     std::size_t Generator::PickDirection(const std::size_t avoided, const std::size_t alsoAvoided)
@@ -125,7 +124,7 @@ namespace carrotRide
         return allowed[std::uniform_int_distribution<std::size_t>{0, count - 1}(random)];
     }
 
-    Point Generator::PlaceBarAndShiftRoute(const Box& shape, const bool aimed, const float pauseSeconds)
+    Box Generator::PlaceBarAndShiftRoute(const Box& shape, const bool aimed, const float pauseSeconds)
     {
         constexpr auto middleY = (config::player::ceilingY + config::player::floorY) / 2.0f;
         auto top = routeY > middleY ? minY : maxY - shape.height;
@@ -144,12 +143,13 @@ namespace carrotRide
             routeY = aboveFits ? above : below;
             if (aboveFits && belowFits)
             {
-                routeY = std::bernoulli_distribution{0.5}(random) ? above : below;
+                routeY = std::bernoulli_distribution{routeAboveChance}(random) ? above : below;
             }
         }
         const auto freeTime = TimeToShift(std::abs(routeY - fromY)) * shiftSafetyFactor + pauseSeconds;
         const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
-        return Point{.x = endX + config::player::size + freeTime * RunSpeedAt(farthestX), .y = top};
+        return Box{.x = endX + config::player::size + freeTime * RunSpeedAt(farthestX), .y = top,
+                   .width = shape.width, .height = shape.height};
     }
 
     std::unique_ptr<Obstacle> Generator::MakeFrame(const Point frameDirection, const Box& passage,
@@ -169,16 +169,17 @@ namespace carrotRide
         const auto left = passage.x + config::player::size + std::uniform_real_distribution{0.0f, spareWidth}(random);
         const auto top = (roomAbove > roomBelow ? minY : passage.y + passage.height)
                          + std::uniform_real_distribution{0.0f, spareHeight}(random);
-        return MakeBar(half, Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f}, false);
+        return MakeBar(half, Box{.x = left, .y = top, .width = shape.width, .height = shape.height}, false);
     }
 
-    std::unique_ptr<Obstacle> Generator::MakeBar(const Point half, const Point middle, const bool rotates)
+    std::unique_ptr<Obstacle> Generator::MakeBar(const Point half, const Box& area, const bool rotates)
     {
+        const auto middle = Point{.x = area.x + area.width / 2.0f, .y = area.y + area.height / 2.0f};
         const auto start = Point{.x = middle.x - half.x, .y = middle.y - half.y};
         const auto end = Point{.x = middle.x + half.x, .y = middle.y + half.y};
         if (rotates)
         {
-            const auto clockwise = std::bernoulli_distribution{0.5}(random);
+            const auto clockwise = std::bernoulli_distribution{clockwiseChance}(random);
             return std::make_unique<RotatingZapper>(start, end, barThickness,
                                                     clockwise ? rotationSpeed : -rotationSpeed);
         }

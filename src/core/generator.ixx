@@ -12,6 +12,13 @@ namespace carrotRide
         float seconds{};
         bool calm{};
     };
+
+    struct BarChoice
+    {
+        float maxLength{};
+        bool aimed{};
+        bool rotates{};
+    };
 }
 
 export namespace carrotRide
@@ -28,17 +35,17 @@ export namespace carrotRide
     private:
         Pause NextPause(float difficulty);
         bool ChooseMissile(float difficulty);
-        std::pair<float, bool> ChooseBar(bool warmUp, float difficulty);
+        BarChoice ChooseBar(bool warmUp, float difficulty);
         std::size_t PickDirection(std::size_t avoided, std::size_t alsoAvoided);
-        Point PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);
+        Box PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);
         std::unique_ptr<Obstacle> MakeFrame(Point frameDirection, const Box& passage, float difficulty);
-        std::unique_ptr<Obstacle> MakeBar(Point half, Point middle, bool rotates);
+        std::unique_ptr<Obstacle> MakeBar(Point half, const Box& area, bool rotates);
 
         std::mt19937 random;
         float endX{config::player::startX};
         float routeY{config::player::floorY};
         std::size_t directionIndex{0};
-        bool rotating{false};
+        bool previousBarRotated{false};
         int barsBeforeCalm{0};
     };
 }

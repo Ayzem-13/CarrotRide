@@ -127,9 +127,7 @@ CarrotRide/
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : lance `RunApplication()` et affiche les erreurs
-│   ├── application.ixx   # Boucle principale : clavier, temps écoulé (plafonné par image), recommencer, puis dessin
-│   ├── application.cpp
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état, distance
@@ -158,10 +156,16 @@ CarrotRide/
 ```
 
 Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.cpp` contient le code.
-`config.ixx`, `geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
+`config.ixx`, `geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de `.cpp` : ils déclarent des types, des
+constantes ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `MetresToPixels`
+font un petit calcul, écrit directement dans `config.ixx`.
 Tous les réglages du jeu sont des constantes rangées par thème dans `config.ixx` (`config::player`,
 `config::generator`, `config::message`…) : on règle le jeu à un seul endroit et les fichiers de code restent
-légers. Un réglage qui évolue avec la difficulté est une rampe `config::Ramp{.easy, .hard}`.
+légers. Un réglage qui évolue avec la difficulté est une rampe, comme
+`constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`, et un message affiché est un `Label`, comme
+`const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};`. Les distances annoncées plus haut sont écrites en mètres,
+comptés depuis le départ comme le compteur : `player::startX + MetresToPixels(200.0f)` pour les barres
+tournantes, `MetresToPixels(1500.0f)` pour la difficulté maximale.
 
 Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.

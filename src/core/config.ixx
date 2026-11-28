@@ -16,6 +16,13 @@ export namespace carrotRide::config
         }
     };
 
+    struct Label
+    {
+        std::string text{};
+        int y{};
+        int fontSize{};
+    };
+
     namespace window
     {
         constexpr unsigned int width{1280};
@@ -32,8 +39,15 @@ export namespace carrotRide::config
 
     namespace world
     {
-        constexpr float height{720.0f};
+        constexpr float height{static_cast<float>(window::height)};
         constexpr float wallThickness{40.0f};
+        constexpr float pixelsPerMeter{50.0f};
+        constexpr float lookAhead{2560.0f};
+    }
+
+    constexpr float MetresToPixels(const float metres)
+    {
+        return metres * world::pixelsPerMeter;
     }
 
     namespace player
@@ -49,11 +63,6 @@ export namespace carrotRide::config
         constexpr float runAcceleration{6.0f};
     }
 
-    namespace level
-    {
-        constexpr float lookAhead{2560.0f};
-    }
-
     namespace generator
     {
         constexpr std::array directions{
@@ -65,6 +74,7 @@ export namespace carrotRide::config
         constexpr float minY{world::wallThickness + wallMargin};
         constexpr float maxY{world::height - world::wallThickness - wallMargin};
         constexpr float laneSlack{35.0f};
+        constexpr float routeAboveChance{0.5f};
         constexpr float shiftSafetyFactor{1.2f};
         constexpr float minLength{100.0f};
         constexpr Ramp maxLength{.easy = 180.0f, .hard = 300.0f};
@@ -73,16 +83,12 @@ export namespace carrotRide::config
         constexpr Ramp calmPause{.easy = 1.5f, .hard = 2.0f};
         constexpr int minBarsBetweenCalms{5};
         constexpr int maxBarsBetweenCalms{8};
-        constexpr float rotatingFromX{10000.0f};
+        constexpr float rotatingFromX{player::startX + MetresToPixels(200.0f)};
         constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
         constexpr float maxRotatingLength{200.0f};
         constexpr float rotationSpeed{2.0f};
-        constexpr float difficultyDistance{75000.0f};
-    }
-
-    namespace score
-    {
-        constexpr float pixelsPerMeter{50.0f};
+        constexpr float clockwiseChance{0.5f};
+        constexpr float difficultyDistance{MetresToPixels(1500.0f)};
     }
 
     namespace missile
@@ -93,8 +99,7 @@ export namespace carrotRide::config
         constexpr float warningTime{1.0f};
         constexpr float lockTime{0.3f};
         constexpr float speed{1200.0f};
-        constexpr float fromMetres{100.0f};
-        constexpr float fromX{player::startX + fromMetres * score::pixelsPerMeter};
+        constexpr float fromX{player::startX + MetresToPixels(100.0f)};
         constexpr Ramp chance{.easy = 0.3f, .hard = 1.0f};
         constexpr float signRadius{25.0f};
         constexpr float flameRadius{10.0f};
@@ -102,14 +107,8 @@ export namespace carrotRide::config
 
     namespace message
     {
-        const std::string lost{"Perdu !"};
-        constexpr int lostY{280};
-        constexpr int lostFontSize{80};
-
-        const std::string restart{"Appuie sur Entrée pour rejouer"};
-        constexpr int restartY{380};
-        constexpr int restartFontSize{30};
-
+        const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};
+        const Label restart{.text = "Appuie sur Entrée pour rejouer", .y = 380, .fontSize = 30};
         constexpr int distanceY{5};
         constexpr int distanceFontSize{30};
     }

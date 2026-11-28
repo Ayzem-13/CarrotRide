@@ -10,7 +10,7 @@ namespace carrotRide
 {
     void Level::Update(const float deltaTime, const Box& player)
     {
-        FillUntil(player.x + config::level::lookAhead);
+        FillUntil(player.x + config::world::lookAhead);
         for (const auto& obstacle : obstacles)
         {
             obstacle->Update(deltaTime, player);
@@ -24,7 +24,7 @@ namespace carrotRide
 
     Level::Level(const unsigned int seed) : generator{seed}
     {
-        FillUntil(config::player::startX + config::level::lookAhead);
+        FillUntil(config::player::startX + config::world::lookAhead);
     }
 
     void Level::FillUntil(const float x)
