@@ -79,19 +79,12 @@ namespace carrotRide
 
     Pause Generator::NextPause(const float difficulty)
     {
-        if (barsLeftInBurst > 0)
+        if (barsBeforeCalm > 0)
         {
-            --barsLeftInBurst;
-            return Pause{.seconds = burstPause.At(difficulty)};
+            --barsBeforeCalm;
+            return Pause{.seconds = barPause.At(difficulty)};
         }
-        const auto longest = static_cast<int>(std::round(longestBurst.At(difficulty)));
-        barsLeftInBurst = std::uniform_int_distribution{1, longest}(random) - 1;
-        if (burstsLeftBeforeCalm > 0)
-        {
-            --burstsLeftBeforeCalm;
-            return Pause{.seconds = restPause.At(difficulty)};
-        }
-        burstsLeftBeforeCalm = std::uniform_int_distribution{minBurstsBetweenCalms, maxBurstsBetweenCalms}(random) - 1;
+        barsBeforeCalm = std::uniform_int_distribution{minBarsBetweenCalms, maxBarsBetweenCalms}(random);
         return Pause{.seconds = calmPause.At(difficulty), .calm = true};
     }
 
@@ -109,11 +102,7 @@ namespace carrotRide
             return {maxLength.easy, false};
         }
         const auto canRotate = !rotating && endX > rotatingFromX;
-        rotating = false;
-        if (canRotate)
-        {
-            rotating = std::bernoulli_distribution{rotatingChance.At(difficulty)}(random);
-        }
+        rotating = canRotate && std::bernoulli_distribution{rotatingChance.At(difficulty)}(random);
         if (rotating)
         {
             return {maxRotatingLength, true};

@@ -67,19 +67,17 @@ export namespace carrotRide::config
         constexpr float laneSlack{35.0f};
         constexpr float shiftSafetyFactor{1.2f};
         constexpr float minLength{100.0f};
-        constexpr Ramp maxLength{.easy = 180.0f, .hard = 330.0f};
+        constexpr Ramp maxLength{.easy = 180.0f, .hard = 300.0f};
         constexpr Ramp aimChance{.easy = 0.7f, .hard = 1.0f};
-        constexpr Ramp longestBurst{.easy = 2.0f, .hard = 5.0f};
-        constexpr Ramp burstPause{.easy = 0.15f, .hard = 0.05f};
-        constexpr Ramp restPause{.easy = 0.7f, .hard = 0.5f};
-        constexpr Ramp calmPause{.easy = 1.5f, .hard = 2.5f};
-        constexpr int minBurstsBetweenCalms{3};
-        constexpr int maxBurstsBetweenCalms{5};
+        constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};
+        constexpr Ramp calmPause{.easy = 1.5f, .hard = 2.0f};
+        constexpr int minBarsBetweenCalms{5};
+        constexpr int maxBarsBetweenCalms{8};
         constexpr float rotatingFromX{10000.0f};
         constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
         constexpr float maxRotatingLength{200.0f};
         constexpr float rotationSpeed{2.0f};
-        constexpr float difficultyDistance{40000.0f};
+        constexpr float difficultyDistance{75000.0f};
     }
 
     namespace score

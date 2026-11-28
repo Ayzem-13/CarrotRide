@@ -11,13 +11,13 @@ Des barres électriques, horizontales, verticales ou en diagonale, flottent dans
 longueur et une position tirées au hasard. La plupart visent le trajet du joueur : rester au sol, au
 plafond ou au milieu sans rien faire fait perdre vite. Le niveau garde pourtant un chemin caché
 toujours franchissable : avant chaque barre, il laisse au joueur le temps de changer de hauteur.
-Les barres arrivent par rafales séparées par une courte pause : une ou deux au début, jusqu'à cinq
-à la fin. Dans chaque pause (sauf les calmes), quand il reste la place, une barre d'encadrement se place à une hauteur et à un
+Entre deux barres, le niveau laisse une pause qui raccourcit avec la distance. Dans chaque pause
+(sauf les calmes), quand il reste la place, une barre d'encadrement se place à une hauteur et à un
 endroit tirés au hasard, du côté du trajet caché où il reste le plus de place, sans jamais le couper :
 aucune hauteur fixe n'est un abri, ni le sol, ni le plafond, ni le milieu, donc il faut voler. Il y a
-souvent trois barres à l'écran. Deux barres ne sont jamais l'une au-dessus de l'autre, donc pas de
+souvent deux ou trois barres à l'écran. Deux barres ne sont jamais l'une au-dessus de l'autre, donc pas de
 « portes » à la Flappy Bird.
-Toutes les trois à cinq rafales, un calme laisse souffler (plus long en fin de partie), puis une
+Après cinq à huit barres (sans compter les barres d'encadrement), un calme laisse souffler (plus long en fin de partie), puis une
 barre d'échauffement, courte et contre un mur, annonce la reprise. La partie commence elle aussi
 par un calme.
 Après 200 m arrivent aussi des barres tournantes, plus courtes, qui pivotent autour de leur centre :
@@ -28,8 +28,8 @@ l'écran et suit la hauteur du joueur pendant une seconde, puis se bloque et dev
 pour l'esquiver. Pendant un missile, aucune barre n'est à côté du joueur, et le calme dure assez
 longtemps pour que le missile soit passé et que le joueur revienne sur le chemin caché avant la
 barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
-Plus on avance, plus les barres sont longues et fréquentes, et la course **accélère** jusqu'à
-une vitesse maximale.
+Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
+**accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 La partie s'arrête dès qu'on touche une barre ou un missile : le but est d'aller **le plus loin possible**.
 
 Le jeu est d'abord réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -63,10 +63,10 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Barres en diagonale (45°), montantes ou descendantes
 - [x] Jamais deux barres de suite dans la même direction
 - [x] Barres visées sur le trajet du joueur, toujours franchissables (chemin caché)
-- [x] Barres par rafales puis une pause, rafales de plus en plus longues
-- [x] Barres d'encadrement : dans une rafale, des barres en plus bordent le trajet sans le couper
+- [x] Une pause entre deux barres, de plus en plus courte
+- [x] Barres d'encadrement : dans les pauses, des barres en plus bordent le trajet sans le couper
 - [x] Toujours en vol : une barre d'encadrement dans chaque pause, à une place au hasard ; aucune hauteur fixe n'est un abri
-- [x] Calmes réguliers : longue pause toutes les trois à cinq rafales, puis une barre d'échauffement
+- [x] Calmes réguliers : longue pause après cinq à huit barres (sans compter l'encadrement), puis une barre d'échauffement
 - [x] Barres tournantes après 200 m, de plus en plus fréquentes
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
 - [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )

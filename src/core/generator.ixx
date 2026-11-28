@@ -39,7 +39,6 @@ export namespace carrotRide
         float routeY{config::player::floorY};
         std::size_t directionIndex{0};
         bool rotating{false};
-        int barsLeftInBurst{0};
-        int burstsLeftBeforeCalm{0};
+        int barsBeforeCalm{0};
     };
 }
