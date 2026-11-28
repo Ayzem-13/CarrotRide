@@ -16,6 +16,8 @@ export namespace carrotRide
         explicit Level(unsigned int seed);
 
     private:
+        void FillUntil(float x);
+
         Generator generator;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};
     };

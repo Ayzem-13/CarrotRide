@@ -7,27 +7,10 @@ import carrotRide.obstacle;
 
 namespace carrotRide
 {
-    enum class Direction
+    struct Pause
     {
-        HORIZONTAL,
-        VERTICAL,
-        RISING,
-        FALLING,
-        ROTATING
-    };
-
-    enum class Pause
-    {
-        SHORT,
-        REST,
-        CALM
-    };
-
-    struct BarPlan
-    {
-        Direction direction{};
-        float longest{};
-        float chanceToAim{};
+        float seconds{};
+        bool calm{};
     };
 }
 
@@ -36,25 +19,25 @@ export namespace carrotRide
     class Generator
     {
     public:
-        void FillUntil(float x, std::vector<std::unique_ptr<Obstacle>>& obstacles);
+        std::vector<std::unique_ptr<Obstacle>> Next();
+
+        inline float GetEndX() const { return endX; }
 
         explicit Generator(unsigned int seed);
 
     private:
-        void AddObstacle(std::vector<std::unique_ptr<Obstacle>>& obstacles);
-        void AddFrame(const Box& route, Direction nextDirection, float difficulty,
-                      std::vector<std::unique_ptr<Obstacle>>& obstacles);
-        std::unique_ptr<Obstacle> MakeBar(Direction direction, float length, Point middle);
-        BarPlan PlanBar(Pause pause, float difficulty);
-        Direction ChooseDirection(Direction before, Direction after);
-        float ChooseTop(float height, float chanceToAim);
-        float ChooseLane(float top, float height);
         Pause NextPause(float difficulty);
+        std::pair<float, bool> ChooseBar(bool warmUp, float difficulty);
+        std::size_t PickDirection(std::size_t avoided, std::size_t alsoAvoided);
+        Point PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);
+        std::unique_ptr<Obstacle> MakeFrame(Point frameDirection, const Box& passage, float difficulty);
+        std::unique_ptr<Obstacle> MakeBar(Point half, Point middle, bool rotates);
 
         std::mt19937 random;
-        float laneY{config::player::floorY};
         float endX{config::player::startX};
-        Direction lastDirection{Direction::HORIZONTAL};
+        float routeY{config::player::floorY};
+        std::size_t directionIndex{0};
+        bool rotating{false};
         int barsLeftInBurst{0};
         int burstsLeftBeforeCalm{0};
     };

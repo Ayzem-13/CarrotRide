@@ -9,245 +9,57 @@ import carrotRide.player;
 
 namespace carrotRide
 {
+    using namespace config::generator;
+
     namespace
     {
-        struct Ramp
+        Point GetHalfBar(const Point direction, const float length)
         {
-            float easy{};
-            float hard{};
-
-            float At(const float difficulty) const
-            {
-                return std::lerp(easy, hard, difficulty);
-            }
-        };
-
-        constexpr float barThickness{30.0f};
-        constexpr float wallMargin{10.0f};
-        constexpr float minY{config::world::wallThickness + wallMargin};
-        constexpr float maxY{config::world::height - config::world::wallThickness - wallMargin};
-        constexpr float laneSlack{35.0f};
-        constexpr float shiftSafetyFactor{1.2f};
-        constexpr float minLength{100.0f};
-        constexpr Ramp maxLength{.easy = 180.0f, .hard = 330.0f};
-        constexpr Ramp aimChance{.easy = 0.7f, .hard = 1.0f};
-        constexpr Ramp longestBurst{.easy = 2.0f, .hard = 5.0f};
-        constexpr Ramp burstPause{.easy = 0.15f, .hard = 0.05f};
-        constexpr Ramp rest{.easy = 0.7f, .hard = 0.5f};
-        constexpr Ramp calm{.easy = 1.5f, .hard = 2.5f};
-        constexpr int minBurstsBetweenCalms{3};
-        constexpr int maxBurstsBetweenCalms{5};
-        constexpr float rotatingFromX{10000.0f};
-        constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
-        constexpr float maxRotatingLength{200.0f};
-        constexpr float rotationSpeed{2.0f};
-        constexpr float difficultyDistance{40000.0f};
-
-        Point GetHalfBar(const Direction direction, const float length)
-        {
-            const auto half = length / 2.0f;
-            const auto diagonal = half / std::sqrt(2.0f);
-            switch (direction)
-            {
-                case Direction::HORIZONTAL:
-                case Direction::ROTATING:
-                    return Point{.x = half, .y = 0.0f};
-                case Direction::VERTICAL:
-                    return Point{.x = 0.0f, .y = half};
-                case Direction::RISING:
-                    return Point{.x = diagonal, .y = -diagonal};
-                case Direction::FALLING:
-                    return Point{.x = diagonal, .y = diagonal};
-            }
-            std::unreachable();
+            const auto scale = length / 2.0f / std::hypot(direction.x, direction.y);
+            return Point{.x = direction.x * scale, .y = direction.y * scale};
         }
 
-        Box GetBarShape(const Direction direction, const float length)
+        Box MeasureBar(const Point half, const bool rotates)
         {
-            const auto diagonal = length / std::sqrt(2.0f) + barThickness;
-            switch (direction)
-            {
-                case Direction::HORIZONTAL:
-                    return Box{.width = length + barThickness, .height = barThickness};
-                case Direction::VERTICAL:
-                    return Box{.width = barThickness, .height = length + barThickness};
-                case Direction::RISING:
-                case Direction::FALLING:
-                    return Box{.width = diagonal, .height = diagonal};
-                case Direction::ROTATING:
-                    return Box{.width = length + barThickness, .height = length + barThickness};
-            }
-            std::unreachable();
-        }
-
-        float GetSeconds(const Pause pause, const float difficulty)
-        {
-            switch (pause)
-            {
-                case Pause::SHORT:
-                    return burstPause.At(difficulty);
-                case Pause::REST:
-                    return rest.At(difficulty);
-                case Pause::CALM:
-                    return calm.At(difficulty);
-            }
-            std::unreachable();
+            const auto start = Point{.x = -half.x, .y = -half.y};
+            return rotates
+                       ? RotatingZapper{start, half, barThickness, rotationSpeed}.GetBounds()
+                       : Zapper{start, half, barThickness}.GetBounds();
         }
     }
 
-    void Generator::FillUntil(const float x, std::vector<std::unique_ptr<Obstacle>>& obstacles)
+    std::vector<std::unique_ptr<Obstacle>> Generator::Next()
     {
-        while (endX < x)
+        const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
+        const auto pause = NextPause(difficulty);
+        const auto [longest, aimed] = ChooseBar(pause.calm, difficulty);
+        const auto previousIndex = directionIndex;
+        directionIndex = PickDirection(previousIndex, previousIndex);
+        const auto length = std::uniform_real_distribution{minLength, longest}(random);
+        const auto half = GetHalfBar(directions[directionIndex], length);
+        const auto shape = MeasureBar(half, rotating);
+        const auto fromY = routeY;
+        const auto corner = PlaceBarAndShiftRoute(shape, aimed, pause.seconds);
+
+        auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
+        if (!pause.calm)
         {
-            AddObstacle(obstacles);
+            const auto passage = Box{.x = endX, .y = std::min(fromY, routeY) - laneSlack, .width = corner.x - endX,
+                                     .height = std::abs(routeY - fromY) + config::player::size + 2.0f * laneSlack};
+            const auto frameDirection = directions[PickDirection(previousIndex, directionIndex)];
+            if (auto frame = MakeFrame(frameDirection, passage, difficulty); frame != nullptr)
+            {
+                obstacles.push_back(std::move(frame));
+            }
         }
+        const auto middle = Point{.x = corner.x + shape.width / 2.0f, .y = corner.y + shape.height / 2.0f};
+        obstacles.push_back(MakeBar(half, middle, rotating));
+        endX = corner.x + shape.width;
+        return obstacles;
     }
 
     Generator::Generator(const unsigned int seed) : random{seed}
     {
-    }
-
-    void Generator::AddObstacle(std::vector<std::unique_ptr<Obstacle>>& obstacles)
-    {
-        const auto difficulty = std::min(endX / difficultyDistance, 1.0f);
-        const auto pause = NextPause(difficulty);
-        const auto plan = PlanBar(pause, difficulty);
-        auto length = std::uniform_real_distribution{minLength, plan.longest};
-
-        const auto barLength = length(random);
-        const auto shape = GetBarShape(plan.direction, barLength);
-        const auto top = ChooseTop(shape.height, plan.chanceToAim);
-        const auto newLaneY = ChooseLane(top, shape.height);
-
-        const auto shiftTime = TimeToShift(std::abs(newLaneY - laneY)) * shiftSafetyFactor;
-        const auto freeTime = shiftTime + GetSeconds(pause, difficulty);
-        const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
-        const auto left = endX + config::player::size + freeTime * RunSpeedAt(farthestX);
-
-        if (pause != Pause::CALM)
-        {
-            const auto route = Box{
-                .x = endX,
-                .y = std::min(laneY, newLaneY) - laneSlack,
-                .width = left - endX,
-                .height = std::abs(newLaneY - laneY) + config::player::size + 2.0f * laneSlack
-            };
-            AddFrame(route, plan.direction, difficulty, obstacles);
-        }
-        obstacles.push_back(MakeBar(plan.direction, barLength,
-                                    Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f}));
-        lastDirection = plan.direction;
-        laneY = newLaneY;
-        endX = left + shape.width;
-    }
-
-    void Generator::AddFrame(const Box& route, const Direction nextDirection, const float difficulty,
-                             std::vector<std::unique_ptr<Obstacle>>& obstacles)
-    {
-        auto length = std::uniform_real_distribution{minLength, maxLength.At(difficulty)};
-
-        const auto direction = ChooseDirection(lastDirection, nextDirection);
-        const auto barLength = length(random);
-        const auto shape = GetBarShape(direction, barLength);
-        const auto roomAbove = route.y - minY;
-        const auto roomBelow = maxY - (route.y + route.height);
-        const auto fitsAcross = shape.width + 2.0f * config::player::size <= route.width;
-        const auto fitsBeside = shape.height <= std::max(roomAbove, roomBelow);
-        if (fitsAcross && fitsBeside)
-        {
-            auto middleX = std::uniform_real_distribution{
-                route.x + config::player::size + shape.width / 2.0f,
-                route.x + route.width - config::player::size - shape.width / 2.0f
-            };
-            auto top = roomAbove > roomBelow
-                           ? std::uniform_real_distribution{minY, route.y - shape.height}
-                           : std::uniform_real_distribution{route.y + route.height, maxY - shape.height};
-            const auto middle = Point{.x = middleX(random), .y = top(random) + shape.height / 2.0f};
-            obstacles.push_back(MakeBar(direction, barLength, middle));
-        }
-    }
-
-    std::unique_ptr<Obstacle> Generator::MakeBar(const Direction direction, const float length, const Point middle)
-    {
-        const auto halfBar = GetHalfBar(direction, length);
-        const auto start = Point{.x = middle.x - halfBar.x, .y = middle.y - halfBar.y};
-        const auto end = Point{.x = middle.x + halfBar.x, .y = middle.y + halfBar.y};
-        if (direction == Direction::ROTATING)
-        {
-            auto clockwise = std::bernoulli_distribution{0.5};
-            const auto angularSpeed = clockwise(random) ? rotationSpeed : -rotationSpeed;
-            return std::make_unique<RotatingZapper>(start, end, barThickness, angularSpeed);
-        }
-        return std::make_unique<Zapper>(start, end, barThickness);
-    }
-
-    BarPlan Generator::PlanBar(const Pause pause, const float difficulty)
-    {
-        if (pause == Pause::CALM)
-        {
-            return BarPlan{
-                .direction = ChooseDirection(lastDirection, lastDirection),
-                .longest = maxLength.easy,
-                .chanceToAim = 0.0f
-            };
-        }
-        const auto canRotate = endX > rotatingFromX && lastDirection != Direction::ROTATING;
-        auto rotates = std::bernoulli_distribution{canRotate ? rotatingChance.At(difficulty) : 0.0f};
-        if (rotates(random))
-        {
-            return BarPlan{.direction = Direction::ROTATING, .longest = maxRotatingLength, .chanceToAim = 1.0f};
-        }
-        return BarPlan{
-            .direction = ChooseDirection(lastDirection, lastDirection),
-            .longest = maxLength.At(difficulty),
-            .chanceToAim = aimChance.At(difficulty)
-        };
-    }
-
-    Direction Generator::ChooseDirection(const Direction before, const Direction after)
-    {
-        auto anyDirection = std::uniform_int_distribution{
-            static_cast<int>(Direction::HORIZONTAL), static_cast<int>(Direction::FALLING)
-        };
-        auto direction = before;
-        while (direction == before || direction == after)
-        {
-            direction = static_cast<Direction>(anyDirection(random));
-        }
-        return direction;
-    }
-
-    float Generator::ChooseTop(const float height, const float chanceToAim)
-    {
-        auto aimed = std::bernoulli_distribution{chanceToAim};
-        if (aimed(random))
-        {
-            auto coveringLane = std::uniform_real_distribution{
-                std::max(minY, laneY - height),
-                std::min(maxY - height, laneY + config::player::size)
-            };
-            return coveringLane(random);
-        }
-        constexpr auto middleY = (config::player::ceilingY + config::player::floorY) / 2.0f;
-        return laneY > middleY ? minY : maxY - height;
-    }
-
-    float Generator::ChooseLane(const float top, const float height)
-    {
-        const auto above = top - config::player::size - laneSlack;
-        const auto below = top + height + laneSlack;
-        if (laneY <= above || laneY >= below)
-        {
-            return laneY;
-        }
-        const auto aboveFits = above >= config::player::ceilingY;
-        const auto belowFits = below <= config::player::floorY;
-        if (aboveFits && belowFits)
-        {
-            auto goesAbove = std::bernoulli_distribution{0.5};
-            return goesAbove(random) ? above : below;
-        }
-        return aboveFits ? above : below;
     }
 
     Pause Generator::NextPause(const float difficulty)
@@ -255,17 +67,111 @@ namespace carrotRide
         if (barsLeftInBurst > 0)
         {
             --barsLeftInBurst;
-            return Pause::SHORT;
+            return Pause{.seconds = burstPause.At(difficulty)};
         }
-        auto burstSize = std::uniform_int_distribution{1, static_cast<int>(std::round(longestBurst.At(difficulty)))};
-        barsLeftInBurst = burstSize(random) - 1;
+        const auto longest = static_cast<int>(std::round(longestBurst.At(difficulty)));
+        barsLeftInBurst = std::uniform_int_distribution{1, longest}(random) - 1;
         if (burstsLeftBeforeCalm > 0)
         {
             --burstsLeftBeforeCalm;
-            return Pause::REST;
+            return Pause{.seconds = restPause.At(difficulty)};
         }
-        auto burstsBeforeCalm = std::uniform_int_distribution{minBurstsBetweenCalms, maxBurstsBetweenCalms};
-        burstsLeftBeforeCalm = burstsBeforeCalm(random) - 1;
-        return Pause::CALM;
+        burstsLeftBeforeCalm = std::uniform_int_distribution{minBurstsBetweenCalms, maxBurstsBetweenCalms}(random) - 1;
+        return Pause{.seconds = calmPause.At(difficulty), .calm = true};
+    }
+
+    std::pair<float, bool> Generator::ChooseBar(const bool warmUp, const float difficulty)
+    {
+        if (warmUp)
+        {
+            rotating = false;
+            return {maxLength.easy, false};
+        }
+        const auto canRotate = !rotating && endX > rotatingFromX;
+        rotating = false;
+        if (canRotate)
+        {
+            rotating = std::bernoulli_distribution{rotatingChance.At(difficulty)}(random);
+        }
+        if (rotating)
+        {
+            return {maxRotatingLength, true};
+        }
+        return {maxLength.At(difficulty), std::bernoulli_distribution{aimChance.At(difficulty)}(random)};
+    }
+
+    std::size_t Generator::PickDirection(const std::size_t avoided, const std::size_t alsoAvoided)
+    {
+        auto allowed = std::array<std::size_t, directions.size()>{};
+        auto count = std::size_t{0};
+        for (auto index = std::size_t{0}; index < directions.size(); ++index)
+        {
+            if (index != avoided && index != alsoAvoided)
+            {
+                allowed[count] = index;
+                ++count;
+            }
+        }
+        return allowed[std::uniform_int_distribution<std::size_t>{0, count - 1}(random)];
+    }
+
+    Point Generator::PlaceBarAndShiftRoute(const Box& shape, const bool aimed, const float pauseSeconds)
+    {
+        constexpr auto middleY = (config::player::ceilingY + config::player::floorY) / 2.0f;
+        auto top = routeY > middleY ? minY : maxY - shape.height;
+        if (aimed)
+        {
+            top = std::uniform_real_distribution{std::max(minY, routeY - shape.height),
+                                                 std::min(maxY - shape.height, routeY + config::player::size)}(random);
+        }
+        const auto fromY = routeY;
+        const auto above = top - config::player::size - laneSlack;
+        const auto below = top + shape.height + laneSlack;
+        if (routeY > above && routeY < below)
+        {
+            const auto aboveFits = above >= config::player::ceilingY;
+            const auto belowFits = below <= config::player::floorY;
+            routeY = aboveFits ? above : below;
+            if (aboveFits && belowFits)
+            {
+                routeY = std::bernoulli_distribution{0.5}(random) ? above : below;
+            }
+        }
+        const auto freeTime = TimeToShift(std::abs(routeY - fromY)) * shiftSafetyFactor + pauseSeconds;
+        const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
+        return Point{.x = endX + config::player::size + freeTime * RunSpeedAt(farthestX), .y = top};
+    }
+
+    std::unique_ptr<Obstacle> Generator::MakeFrame(const Point frameDirection, const Box& passage,
+                                                   const float difficulty)
+    {
+        const auto length = std::uniform_real_distribution{minLength, maxLength.At(difficulty)}(random);
+        const auto half = GetHalfBar(frameDirection, length);
+        const auto shape = MeasureBar(half, false);
+        const auto roomAbove = passage.y - minY;
+        const auto roomBelow = maxY - (passage.y + passage.height);
+        const auto spareWidth = passage.width - shape.width - 2.0f * config::player::size;
+        const auto spareHeight = std::max(roomAbove, roomBelow) - shape.height;
+        if (spareWidth < 0.0f || spareHeight < 0.0f)
+        {
+            return nullptr;
+        }
+        const auto left = passage.x + config::player::size + std::uniform_real_distribution{0.0f, spareWidth}(random);
+        const auto top = (roomAbove > roomBelow ? minY : passage.y + passage.height)
+                         + std::uniform_real_distribution{0.0f, spareHeight}(random);
+        return MakeBar(half, Point{.x = left + shape.width / 2.0f, .y = top + shape.height / 2.0f}, false);
+    }
+
+    std::unique_ptr<Obstacle> Generator::MakeBar(const Point half, const Point middle, const bool rotates)
+    {
+        const auto start = Point{.x = middle.x - half.x, .y = middle.y - half.y};
+        const auto end = Point{.x = middle.x + half.x, .y = middle.y + half.y};
+        if (rotates)
+        {
+            const auto clockwise = std::bernoulli_distribution{0.5}(random);
+            return std::make_unique<RotatingZapper>(start, end, barThickness,
+                                                    clockwise ? rotationSpeed : -rotationSpeed);
+        }
+        return std::make_unique<Zapper>(start, end, barThickness);
     }
 }

@@ -1,9 +1,21 @@
 export module carrotRide.config;
 
 import std;
+import carrotRide.geometry;
 
 export namespace carrotRide::config
 {
+    struct Ramp
+    {
+        float easy{};
+        float hard{};
+
+        float At(const float difficulty) const
+        {
+            return std::lerp(easy, hard, difficulty);
+        }
+    };
+
     namespace window
     {
         constexpr unsigned int width{1280};
@@ -34,6 +46,39 @@ export namespace carrotRide::config
         constexpr float runSpeed{400.0f};
         constexpr float maxRunSpeed{800.0f};
         constexpr float runAcceleration{6.0f};
+    }
+
+    namespace level
+    {
+        constexpr float lookAhead{2560.0f};
+    }
+
+    namespace generator
+    {
+        constexpr std::array directions{
+            Point{.x = 1.0f, .y = 0.0f}, Point{.x = 0.0f, .y = 1.0f},
+            Point{.x = 1.0f, .y = -1.0f}, Point{.x = 1.0f, .y = 1.0f}
+        };
+        constexpr float barThickness{30.0f};
+        constexpr float wallMargin{10.0f};
+        constexpr float minY{world::wallThickness + wallMargin};
+        constexpr float maxY{world::height - world::wallThickness - wallMargin};
+        constexpr float laneSlack{35.0f};
+        constexpr float shiftSafetyFactor{1.2f};
+        constexpr float minLength{100.0f};
+        constexpr Ramp maxLength{.easy = 180.0f, .hard = 330.0f};
+        constexpr Ramp aimChance{.easy = 0.7f, .hard = 1.0f};
+        constexpr Ramp longestBurst{.easy = 2.0f, .hard = 5.0f};
+        constexpr Ramp burstPause{.easy = 0.15f, .hard = 0.05f};
+        constexpr Ramp restPause{.easy = 0.7f, .hard = 0.5f};
+        constexpr Ramp calmPause{.easy = 1.5f, .hard = 2.5f};
+        constexpr int minBurstsBetweenCalms{3};
+        constexpr int maxBurstsBetweenCalms{5};
+        constexpr float rotatingFromX{10000.0f};
+        constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
+        constexpr float maxRotatingLength{200.0f};
+        constexpr float rotationSpeed{2.0f};
+        constexpr float difficultyDistance{40000.0f};
     }
 
     namespace score

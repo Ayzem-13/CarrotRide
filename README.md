@@ -124,11 +124,11 @@ CarrotRide/
 │   ├── application.ixx   # Boucle principale : clavier, temps écoulé, recommencer, puis dessin
 │   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── config.ixx    # Paramètres partagés par plusieurs modules (constantes)
+│   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état, distance
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur : choisit les barres au hasard (rythme, directions, chemin caché, difficulté)
-│   │   ├── generator.cpp # … et ses réglages, chacun une rampe `Ramp{.easy, .hard}`
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
+│   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types géométriques simples : `Point` et `Box`
 │   │   ├── level.ixx     # Niveau sans fin : possède les barres, les fait générer devant le joueur, retire celles dépassées
 │   │   ├── level.cpp
@@ -150,10 +150,9 @@ CarrotRide/
 
 Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.cpp` contient le code.
 `config.ixx`, `geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
-Une constante lue par un seul module vit dans le `.cpp` de ce module ; `config.ixx` ne garde que ce que
-plusieurs modules partagent. Par exemple, les réglages du générateur sont dans `generator.cpp`, la distance
-préparée devant le joueur dans `level.cpp`. Les textes affichés et leur place
-restent dans `config.ixx` (`config::message`), pour régler tout ce que voit le joueur au même endroit.
+Tous les réglages du jeu sont des constantes rangées par thème dans `config.ixx` (`config::player`,
+`config::generator`, `config::message`…) : on règle le jeu à un seul endroit et les fichiers de code restent
+légers. Un réglage qui évolue avec la difficulté est une rampe `config::Ramp{.easy, .hard}`.
 
 Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.

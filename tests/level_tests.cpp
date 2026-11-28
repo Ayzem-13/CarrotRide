@@ -132,32 +132,26 @@ namespace
         return result;
     }
 
-    float BarsPerSecond(const unsigned int seed, const float fromX, const float toX)
+    float BarsPerSecond(const std::vector<Box>& bars, const float fromX, const float toX)
     {
-        auto level = Level{seed};
         auto player = Player{};
-        auto bars = std::set<float>{};
         auto seconds = 0.0f;
         while (player.GetX() < toX)
         {
             player.Update(timeStep, Jetpack::OFF);
-            level.Update(player.GetX(), timeStep);
             if (player.GetX() >= fromX)
             {
                 seconds += timeStep;
             }
-            for (const auto& box : GetBoxes(level))
-            {
-                if (box.x >= fromX && box.x < toX)
-                {
-                    bars.insert(box.x);
-                }
-            }
         }
-        return static_cast<float>(bars.size()) / seconds;
+        const auto count = std::ranges::count_if(bars, [&](const Box& bar)
+        {
+            return bar.x >= fromX && bar.x < toX;
+        });
+        return static_cast<float>(count) / seconds;
     }
 
-    float MetresBeforeHit(const unsigned int seed, const float height)
+    float MetresBeforeHit(const unsigned int seed, const float top, const float boxHeight)
     {
         auto level = Level{seed};
         auto runner = Player{};
@@ -166,9 +160,7 @@ namespace
         {
             runner.Update(timeStep, Jetpack::OFF);
             level.Update(runner.GetX(), timeStep);
-            const auto box = Box{
-                .x = runner.GetX(), .y = height, .width = config::player::size, .height = config::player::size
-            };
+            const auto box = Box{.x = runner.GetX(), .y = top, .width = config::player::size, .height = boxHeight};
             hit = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
                 return obstacle->Touches(box);
@@ -272,10 +264,22 @@ TEST_CASE("Franchissable par un vrai joueur", "[Level]")
 
 TEST_CASE("Difficulte", "[Level]")
 {
-    for (const auto seed : {1u, 2u, 3u})
+    using namespace config::generator;
+    REQUIRE(maxLength.At(1.0f) > maxLength.At(0.0f));
+    REQUIRE(aimChance.At(1.0f) > aimChance.At(0.0f));
+    REQUIRE(longestBurst.At(1.0f) > longestBurst.At(0.0f));
+    REQUIRE(burstPause.At(1.0f) < burstPause.At(0.0f));
+    REQUIRE(restPause.At(1.0f) < restPause.At(0.0f));
+    REQUIRE(rotatingChance.At(1.0f) > rotatingChance.At(0.0f));
+
+    constexpr auto seeds = 50u;
+    auto gain = 0.0f;
+    for (auto seed = 1u; seed <= seeds; ++seed)
     {
-        REQUIRE(BarsPerSecond(seed, 45000.0f, 60000.0f) > BarsPerSecond(seed, config::player::startX, 15000.0f));
+        const auto bars = GetBarsUntil(seed, 60000.0f);
+        gain += BarsPerSecond(bars, 45000.0f, 60000.0f) - BarsPerSecond(bars, config::player::startX, 15000.0f);
     }
+    REQUIRE(gain / static_cast<float>(seeds) > 0.1f);
 }
 
 TEST_CASE("Rafales et pauses", "[Level]")
@@ -351,12 +355,14 @@ TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
 
 TEST_CASE("Aucune hauteur fixe ne protege", "[Level]")
 {
-    for (auto height = config::player::ceilingY; height <= config::player::floorY; height += 10.0f)
+    constexpr auto band = 10.0f;
+    constexpr auto seeds = 30u;
+    for (auto bandTop = config::player::ceilingY; bandTop < config::player::floorY; bandTop += band)
     {
         auto metres = std::vector<float>{};
-        for (auto seed = 1u; seed <= 15u; ++seed)
+        for (auto seed = 1u; seed <= seeds; ++seed)
         {
-            metres.push_back(MetresBeforeHit(seed, height));
+            metres.push_back(MetresBeforeHit(seed, bandTop + band, config::player::size - band));
         }
         std::ranges::sort(metres);
         REQUIRE(metres[metres.size() / 2] < 60.0f);

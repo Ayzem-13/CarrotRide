@@ -7,14 +7,9 @@ import carrotRide.obstacle;
 
 namespace carrotRide
 {
-    namespace
-    {
-        constexpr float lookAhead{2560.0f};
-    }
-
     void Level::Update(const float playerX, const float deltaTime)
     {
-        generator.FillUntil(playerX + lookAhead, obstacles);
+        FillUntil(playerX + config::level::lookAhead);
         for (const auto& obstacle : obstacles)
         {
             obstacle->Update(deltaTime);
@@ -28,6 +23,14 @@ namespace carrotRide
 
     Level::Level(const unsigned int seed) : generator{seed}
     {
-        generator.FillUntil(config::player::startX + lookAhead, obstacles);
+        FillUntil(config::player::startX + config::level::lookAhead);
+    }
+
+    void Level::FillUntil(const float x)
+    {
+        while (generator.GetEndX() < x)
+        {
+            std::ranges::move(generator.Next(), std::back_inserter(obstacles));
+        }
     }
 }
