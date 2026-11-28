@@ -34,11 +34,13 @@ set(TESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 file(GLOB SRC_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/*.cpp"
         "${SRC_DIR}/core/*.cpp"
+        "${SRC_DIR}/core/obstacles/*.cpp"
         "${SRC_DIR}/graphics/*.cpp"
 )
 file(GLOB MODULE_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/*.ixx"
         "${SRC_DIR}/core/*.ixx"
+        "${SRC_DIR}/core/obstacles/*.ixx"
         "${SRC_DIR}/graphics/*.ixx"
 )
 file(GLOB TEST_FILES CONFIGURE_DEPENDS

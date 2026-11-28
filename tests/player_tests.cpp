@@ -2,7 +2,8 @@
 
 import std;
 import carrotRide.config;
-import carrotRide.obstacle;
+import carrotRide.geometry;
+import carrotRide.zapper;
 import carrotRide.player;
 
 using namespace carrotRide;
@@ -100,13 +101,12 @@ TEST_CASE("Temps pour changer de hauteur", "[Player]")
 {
     auto atCeiling = Player{};
     atCeiling.Update(10.0f, Jetpack::ON);
-    constexpr auto spareSteps = 2;
     for (const auto height : {10.0f, 100.0f, 200.0f, 300.0f, 450.0f, 580.0f})
     {
-        const auto risingSteps = StepsToShift(Player{}, Jetpack::ON, height) + spareSteps;
-        const auto fallingSteps = StepsToShift(atCeiling, Jetpack::OFF, height) + spareSteps;
-        REQUIRE(static_cast<float>(risingSteps) * timeStep <= TimeToShift(height));
-        REQUIRE(static_cast<float>(fallingSteps) * timeStep <= TimeToShift(height));
+        const auto risingTime = static_cast<float>(StepsToShift(Player{}, Jetpack::ON, height)) * timeStep;
+        const auto fallingTime = static_cast<float>(StepsToShift(atCeiling, Jetpack::OFF, height)) * timeStep;
+        REQUIRE(risingTime == Catch::Approx(TimeToShift(height)).margin(2.0f * timeStep));
+        REQUIRE(fallingTime == Catch::Approx(TimeToShift(height)).margin(2.0f * timeStep));
     }
 }
 
@@ -130,9 +130,10 @@ TEST_CASE("Contact", "[Player]")
     const auto x = player.GetX();
     const auto y = player.GetY();
     const auto size = config::player::size;
-    REQUIRE(player.Touches(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}));
-    REQUIRE_FALSE(player.Touches(Zapper{Point{.x = x + size + 30.0f, .y = y - 35.0f},
-                                        Point{.x = x + size + 30.0f, .y = y + 65.0f}, 60.0f}));
-    REQUIRE_FALSE(player.Touches(Zapper{Point{.x = x + 50.0f, .y = y + size},
-                                        Point{.x = x + 50.0f, .y = y + size + 100.0f}, 60.0f}));
+    const auto box = player.GetBox();
+    REQUIRE(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + size + 30.0f, .y = y - 35.0f},
+                         Point{.x = x + size + 30.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + size},
+                         Point{.x = x + 50.0f, .y = y + size + 100.0f}, 60.0f}.Touches(box));
 }

@@ -2,8 +2,10 @@
 
 import std;
 import carrotRide.config;
+import carrotRide.geometry;
 import carrotRide.level;
 import carrotRide.obstacle;
+import carrotRide.zapper;
 import carrotRide.player;
 
 using namespace carrotRide;
@@ -90,7 +92,7 @@ namespace
                 {
                     return std::ranges::any_of(beside, [&](const auto* obstacle)
                     {
-                        return flight.first.Touches(*obstacle);
+                        return obstacle->Touches(flight.first.GetBox());
                     });
                 });
             }

@@ -46,7 +46,7 @@ export namespace carrotRide::config
         const std::string lost{"Perdu !"};
         constexpr int lostY{280};
         constexpr int lostFontSize{80};
-        
+
         const std::string restart{"Appuie sur Entrée pour rejouer"};
         constexpr int restartY{380};
         constexpr int restartFontSize{30};

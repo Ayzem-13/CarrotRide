@@ -3,6 +3,7 @@ module carrotRide.game;
 import std;
 import carrotRide.config;
 import carrotRide.level;
+import carrotRide.obstacle;
 import carrotRide.player;
 
 namespace carrotRide
@@ -20,7 +21,7 @@ namespace carrotRide
 
             const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
-                return player.Touches(*obstacle);
+                return obstacle->Touches(player.GetBox());
             });
             if (touchesObstacle)
             {
@@ -36,6 +37,5 @@ namespace carrotRide
 
     Game::Game(const unsigned int seed) : level{seed}
     {
-        level.Update(player.GetX(), 0.0f);
     }
 }

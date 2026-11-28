@@ -1,6 +1,8 @@
-module carrotRide.obstacle;
+module carrotRide.zapper;
 
 import std;
+import carrotRide.geometry;
+import carrotRide.obstacle;
 
 namespace carrotRide
 {
@@ -45,8 +47,8 @@ namespace carrotRide
         };
     }
 
-    Zapper::Zapper(const Point start, const Point end, const float thickness) : start{start}, end{end},
-        thickness{thickness}
+    Zapper::Zapper(const Point start, const Point end, const float thickness)
+        : start{start}, end{end}, thickness{thickness}
     {
     }
 
@@ -69,11 +71,12 @@ namespace carrotRide
         };
     }
 
-    RotatingZapper::RotatingZapper(const Point start, const Point end, const float thickness,
-                                   const float angularSpeed) : Zapper{start, end, thickness},
-        center{.x = (start.x + end.x) / 2.0f, .y = (start.y + end.y) / 2.0f},
-        halfLength{std::hypot(end.x - start.x, end.y - start.y) / 2.0f},
-        angle{std::atan2(end.y - start.y, end.x - start.x)}, angularSpeed{angularSpeed}
+    RotatingZapper::RotatingZapper(const Point start, const Point end, const float thickness, const float angularSpeed)
+        : Zapper{start, end, thickness},
+          center{.x = (start.x + end.x) / 2.0f, .y = (start.y + end.y) / 2.0f},
+          halfLength{std::hypot(end.x - start.x, end.y - start.y) / 2.0f},
+          angle{std::atan2(end.y - start.y, end.x - start.x)},
+          angularSpeed{angularSpeed}
     {
     }
 }

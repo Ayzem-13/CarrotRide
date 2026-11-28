@@ -1,35 +1,10 @@
-export module carrotRide.obstacle;
+export module carrotRide.zapper;
+
+import carrotRide.geometry;
+import carrotRide.obstacle;
 
 export namespace carrotRide
 {
-    struct Point
-    {
-        float x{};
-        float y{};
-
-        bool operator==(const Point&) const = default;
-    };
-
-    struct Box
-    {
-        float x{};
-        float y{};
-        float width{};
-        float height{};
-
-        bool operator==(const Box&) const = default;
-    };
-
-    class Obstacle
-    {
-    public:
-        virtual void Update(float deltaTime) = 0;
-        virtual bool Touches(const Box& box) const = 0;
-        virtual Box GetBounds() const = 0;
-
-        virtual ~Obstacle() = default;
-    };
-
     class Zapper : public Obstacle
     {
     public:

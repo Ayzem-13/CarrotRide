@@ -1,7 +1,8 @@
 #include <catch2/catch_all.hpp>
 
 import std;
-import carrotRide.obstacle;
+import carrotRide.geometry;
+import carrotRide.zapper;
 
 using namespace carrotRide;
 
@@ -33,21 +34,21 @@ namespace
     }
 }
 
-TEST_CASE("Barre horizontale", "[Obstacle]")
+TEST_CASE("Barre horizontale", "[Zapper]")
 {
     const auto bar = Horizontal();
     REQUIRE(bar.Touches(Square(150.0f, 160.0f)));
     REQUIRE_FALSE(bar.Touches(Square(150.0f, 300.0f)));
 }
 
-TEST_CASE("Barre verticale", "[Obstacle]")
+TEST_CASE("Barre verticale", "[Zapper]")
 {
     const auto bar = Vertical();
     REQUIRE(bar.Touches(Square(160.0f, 150.0f)));
     REQUIRE_FALSE(bar.Touches(Square(300.0f, 150.0f)));
 }
 
-TEST_CASE("Barre diagonale", "[Obstacle]")
+TEST_CASE("Barre diagonale", "[Zapper]")
 {
     const auto bar = Diagonal();
     REQUIRE(bar.Touches(Square(130.0f, 130.0f)));
@@ -55,21 +56,21 @@ TEST_CASE("Barre diagonale", "[Obstacle]")
     REQUIRE_FALSE(bar.Touches(Square(200.0f, 100.0f)));
 }
 
-TEST_CASE("Coins vides de la boite englobante", "[Obstacle]")
+TEST_CASE("Coins vides de la boite englobante", "[Zapper]")
 {
     const auto bar = Diagonal();
     REQUIRE_FALSE(bar.Touches(Square(250.0f, 0.0f)));
     REQUIRE_FALSE(bar.Touches(Square(0.0f, 250.0f)));
 }
 
-TEST_CASE("Bout plat", "[Obstacle]")
+TEST_CASE("Bout plat", "[Zapper]")
 {
     const auto bar = Diagonal();
     REQUIRE(bar.Touches(Square(290.0f, 290.0f)));
     REQUIRE_FALSE(bar.Touches(Square(310.0f, 310.0f)));
 }
 
-TEST_CASE("Bords qui se touchent", "[Obstacle]")
+TEST_CASE("Bords qui se touchent", "[Zapper]")
 {
     const auto horizontal = Horizontal();
     REQUIRE_FALSE(horizontal.Touches(Square(50.0f, 160.0f)));
@@ -84,7 +85,7 @@ TEST_CASE("Bords qui se touchent", "[Obstacle]")
     REQUIRE_FALSE(vertical.Touches(Square(160.0f, 300.0f)));
 }
 
-TEST_CASE("Boite englobante", "[Obstacle]")
+TEST_CASE("Boite englobante", "[Zapper]")
 {
     REQUIRE(Horizontal().GetBounds() == Box{.x = 100.0f, .y = 185.0f, .width = 200.0f, .height = 30.0f});
     REQUIRE(Vertical().GetBounds() == Box{.x = 185.0f, .y = 100.0f, .width = 30.0f, .height = 200.0f});
@@ -97,7 +98,7 @@ TEST_CASE("Boite englobante", "[Obstacle]")
     REQUIRE(diagonal.height == Catch::Approx(300.0f + 2.0f * overhang));
 }
 
-TEST_CASE("Barre tournante", "[Obstacle]")
+TEST_CASE("Barre tournante", "[Zapper]")
 {
     auto bar = Turning(std::numbers::pi_v<float> / 2.0f);
     REQUIRE_FALSE(bar.Touches(Square(-25.0f, 60.0f)));
@@ -109,7 +110,7 @@ TEST_CASE("Barre tournante", "[Obstacle]")
     REQUIRE(bar.Touches(Square(-25.0f, 60.0f)));
 }
 
-TEST_CASE("Boite balayee par une barre tournante", "[Obstacle]")
+TEST_CASE("Boite balayee par une barre tournante", "[Zapper]")
 {
     auto bar = Turning(1.0f);
     const auto swept = bar.GetBounds();
@@ -125,7 +126,7 @@ TEST_CASE("Boite balayee par une barre tournante", "[Obstacle]")
     }
 }
 
-TEST_CASE("Barre tournante en biais", "[Obstacle]")
+TEST_CASE("Barre tournante en biais", "[Zapper]")
 {
     auto bar = Turning(std::numbers::pi_v<float> / 4.0f);
     bar.Update(1.0f);

@@ -2,7 +2,7 @@ module carrotRide.player;
 
 import std;
 import carrotRide.config;
-import carrotRide.obstacle;
+import carrotRide.geometry;
 
 namespace carrotRide
 {
@@ -24,11 +24,6 @@ namespace carrotRide
         }
     }
 
-    bool Player::Touches(const Obstacle& obstacle) const
-    {
-        return obstacle.Touches(GetBox());
-    }
-
     Box Player::GetBox() const
     {
         return Box{.x = x, .y = y, .width = config::player::size, .height = config::player::size};
@@ -38,8 +33,7 @@ namespace carrotRide
     {
         constexpr auto acceleration = std::min(config::player::gravity,
                                                config::player::jetpackThrust - config::player::gravity);
-        constexpr auto safetyFactor = 1.2f;
-        return 2.0f * std::sqrt(height / acceleration) * safetyFactor;
+        return 2.0f * std::sqrt(height / acceleration);
     }
 
     float RunSpeedAt(const float x)

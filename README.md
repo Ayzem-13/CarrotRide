@@ -12,7 +12,7 @@ longueur et une position tirées au hasard. La plupart visent le trajet du joueu
 plafond ou au milieu sans rien faire fait perdre vite. Le niveau garde pourtant un chemin caché
 toujours franchissable : avant chaque barre, il laisse au joueur le temps de changer de hauteur.
 Les barres arrivent par rafales séparées par une courte pause : une ou deux au début, jusqu'à cinq
-à la fin. Dans chaque pause (sauf les calmes), une barre d'encadrement se place à une hauteur et à un
+à la fin. Dans chaque pause (sauf les calmes), quand il reste la place, une barre d'encadrement se place à une hauteur et à un
 endroit tirés au hasard, du côté du trajet caché où il reste le plus de place, sans jamais le couper :
 aucune hauteur fixe n'est un abri, ni le sol, ni le plafond, ni le milieu, donc il faut voler. Il y a
 souvent trois barres à l'écran. Deux barres ne sont jamais l'une au-dessus de l'autre, donc pas de
@@ -76,7 +76,7 @@ reste séparée de l'affichage et des entrées clavier.
 - Séparer la logique métier de l'affichage et des entrées utilisateur.
 - Conteneurs et algorithmes de la bibliothèque standard, RAII, types modernes.
 - Pas de variables globales, pas de `new` / `delete` explicites.
-- `const`, `auto`, références, `std::span`, `std::string_view`,
+- `const`, `auto`, références, `std::string_view`,
   `std::optional` / `std::expected` et ranges lorsqu'ils simplifient vraiment le code.
 - Peu de dépendances externes.
 
@@ -120,32 +120,41 @@ CarrotRide/
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée
-│   ├── application.ixx   # Boucle principale : clavier → règles → dessin
+│   ├── main.cpp          # Point d'entrée : lance `RunApplication()` et affiche les erreurs
+│   ├── application.ixx   # Boucle principale : clavier, temps écoulé, recommencer, puis dessin
 │   ├── application.cpp
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Paramètres partagés par plusieurs modules (constantes)
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état, distance
 │   │   ├── game.cpp
-│   │   ├── level.ixx     # Niveau sans fin : barres au hasard, de plus en plus difficiles
-│   │   ├── level.cpp     # … et ses réglages, chacun une rampe `Ramp{.easy, .hard}`
-│   │   ├── obstacle.ixx  # Obstacles : classe abstraite `Obstacle`, `Zapper` fixe et `RotatingZapper` qui tourne
-│   │   ├── obstacle.cpp
+│   │   ├── generator.ixx # Générateur : choisit les barres au hasard (rythme, directions, chemin caché, difficulté)
+│   │   ├── generator.cpp # … et ses réglages, chacun une rampe `Ramp{.easy, .hard}`
+│   │   ├── geometry.ixx  # Types géométriques simples : `Point` et `Box`
+│   │   ├── level.ixx     # Niveau sans fin : possède les barres, les fait générer devant le joueur, retire celles dépassées
+│   │   ├── level.cpp
+│   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
+│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update`, `Touches`, `GetBounds` virtuelles pures
+│   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`)
+│   │   │   └── zapper.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
+│       ├── renderer.ixx  # Dessin d'une partie : murs, barres, personnage, distance, message de défaite
+│       ├── renderer.cpp
 │       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
 ```
 
-Chaque classe suit la compilation séparée du cours : le `.ixx` déclare la classe, le `.cpp` contient le code.
-`config.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
+Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.cpp` contient le code.
+`config.ixx`, `geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de code, donc pas de `.cpp`.
 Une constante lue par un seul module vit dans le `.cpp` de ce module ; `config.ixx` ne garde que ce que
-plusieurs modules partagent.
+plusieurs modules partagent. Par exemple, les réglages du générateur sont dans `generator.cpp`, la distance
+préparée devant le joueur dans `level.cpp`. Les textes affichés et leur place
+restent dans `config.ixx` (`config::message`), pour régler tout ce que voit le joueur au même endroit.
 
-Les fichiers de `src/`, `src/core/`, `src/graphics/` et `tests/` sont détectés automatiquement.
+Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
 

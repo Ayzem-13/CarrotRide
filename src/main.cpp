@@ -5,7 +5,7 @@ int main()
 {
     try
     {
-        carrotRide::Application{};
+        carrotRide::RunApplication();
     }
     catch (const std::exception& error)
     {
