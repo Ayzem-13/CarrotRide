@@ -16,5 +16,6 @@ export namespace carrotRide
         Texture stadium{config::background::stadium.file};
         Texture hills{config::background::hills.file};
         Texture ground{config::background::ground.file};
+        Texture playerSheet{config::sprite::playerFile};
     };
 }

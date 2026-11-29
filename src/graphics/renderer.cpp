@@ -7,6 +7,7 @@ import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.obstacle;
 import carrotRide.missile;
+import carrotRide.player;
 import carrotRide.zapper;
 import carrotRide.texture;
 import carrotRide.window;
@@ -23,6 +24,44 @@ namespace carrotRide
             const auto source = Box{.width = texture.GetWidth(), .height = texture.GetHeight()};
             texture.Draw(source, Box{.x = left, .y = layer.y, .width = width, .height = height});
             texture.Draw(source, Box{.x = left + width, .y = layer.y, .width = width, .height = height});
+        }
+
+        const config::Animation& ChooseAnimation(const Game& game)
+        {
+            const auto& player = game.GetPlayer();
+            if (game.GetState() == GameState::LOST)
+            {
+                return config::sprite::hit;
+            }
+            if (player.GetJetpack() == Jetpack::ON)
+            {
+                return config::sprite::fly;
+            }
+            if (player.GetY() >= config::player::floorY)
+            {
+                return config::sprite::run;
+            }
+            return config::sprite::fall;
+        }
+
+        Box FrameOf(const config::Animation& animation, const Point cell)
+        {
+            const auto step = static_cast<int>(raylib::GetTime() / animation.frameTime);
+            const auto column = animation.firstFrame + step % animation.frameCount;
+            return Box{.x = static_cast<float>(column) * cell.x, .y = static_cast<float>(animation.row) * cell.y,
+                       .width = cell.x, .height = cell.y};
+        }
+
+        void DrawPlayer(const Texture& sheet, const Game& game)
+        {
+            constexpr auto cell = config::sprite::playerCell;
+            constexpr auto torso = config::sprite::playerTorso;
+            constexpr auto scale = config::sprite::scale;
+            const auto box = game.GetPlayer().GetBox();
+            sheet.Draw(FrameOf(ChooseAnimation(game), cell),
+                       Box{.x = box.x + box.width / 2.0f - torso.x * scale,
+                           .y = box.y + box.height / 2.0f - torso.y * scale,
+                           .width = cell.x * scale, .height = cell.y * scale});
         }
 
         void DrawZapper(const Frame& frame, const Zapper& zapper)
@@ -94,8 +133,7 @@ namespace carrotRide
                     DrawMissile(frame, *missile);
                 }
             }
-            frame.DrawRectangle(player.GetX(), player.GetY(), config::player::size, config::player::size,
-                                raylib::orange);
+            DrawPlayer(playerSheet, game);
         }
         frame.DrawCenteredText(std::format("{} m", game.GetDistance()), config::message::distanceY,
                                config::message::distanceFontSize, raylib::rayWhite);

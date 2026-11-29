@@ -8,6 +8,7 @@ namespace carrotRide
 {
     void Player::Update(const float deltaTime, const Jetpack jetpack)
     {
+        this->jetpack = jetpack;
         const auto acceleration = jetpack == Jetpack::ON
                                       ? config::player::gravity - config::player::jetpackThrust
                                       : config::player::gravity;

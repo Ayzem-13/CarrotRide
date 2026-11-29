@@ -30,6 +30,14 @@ export namespace carrotRide::config
         float y{};
     };
 
+    struct Animation
+    {
+        int row{};
+        int firstFrame{};
+        int frameCount{};
+        float frameTime{};
+    };
+
     namespace window
     {
         constexpr unsigned int width{1280};
@@ -116,6 +124,13 @@ export namespace carrotRide::config
     {
         const std::string folder{"assets"};
         constexpr float scale{2.0f};
+        const std::string playerFile{"player.png"};
+        constexpr Point playerCell{.x = 64.0f, .y = 64.0f};
+        constexpr Point playerTorso{.x = 41.5f, .y = 32.0f};
+        constexpr Animation run{.row = 0, .frameCount = 8, .frameTime = 0.08f};
+        constexpr Animation fly{.row = 2, .frameCount = 8, .frameTime = 0.08f};
+        constexpr Animation fall{.row = 3, .frameCount = 4, .frameTime = 0.1f};
+        constexpr Animation hit{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
     }
 
     namespace background

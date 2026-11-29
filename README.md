@@ -34,10 +34,16 @@ La partie s'arrête dès qu'on touche une barre ou un missile : le but est d'all
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
 concentrer sur la logique. Il a maintenant son habillage en pixel art, sur le thème d'une piste de
-course, avec des images rangées dans `assets/` : le décor (ciel, stade, collines et piste) défile en
-**parallaxe** : chaque couche avance à sa propre vitesse, plus lentement quand elle est loin, ce qui
-donne de la profondeur. Le personnage, les barres et les missiles restent pour l'instant de simples
-formes.
+course, avec des images rangées dans `assets/` :
+
+- le décor (ciel, stade, collines et piste) défile en **parallaxe** : chaque couche avance à sa
+  propre vitesse, plus lentement quand elle est loin, ce qui donne de la profondeur ;
+- la joueuse est **animée** : elle court au sol, vole quand le jetpack est allumé, tombe quand on le
+  relâche et reste assommée à la défaite.
+
+Les images ne changent pas les zones de collision. Celle de la joueuse, un carré de 50 px, couvre le
+visage et le buste : les cheveux, la queue et les pieds peuvent frôler une barre sans faire perdre.
+Les barres et les missiles restent pour l'instant de simples formes.
 
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
 
@@ -52,7 +58,7 @@ reste séparée de l'affichage et des entrées clavier.
 ### Fonctionnalités
 
 - [x] Fenêtre Raylib et boucle de jeu
-- [x] Personnage (rectangle) qui avance automatiquement
+- [x] Personnage qui avance automatiquement
 - [x] Jetpack (Espace pour monter) et gravité
 - [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
@@ -73,7 +79,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Barres tournantes après 200 m, de plus en plus fréquentes
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
-- [ ] Habillage graphique : joueuse, barres et missiles en sprites animés ( bonus )
+- [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
+- [ ] Barres et missiles en sprites ( bonus )
 
 ## Critères d'évaluation
 
@@ -148,7 +155,7 @@ CarrotRide/
 │   │   │   ├── zapper.cpp
 │   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol)
 │   │   │   └── missile.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, jetpack, temps pour changer de hauteur
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)

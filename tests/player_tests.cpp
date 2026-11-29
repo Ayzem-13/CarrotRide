@@ -82,6 +82,16 @@ TEST_CASE("Jetpack", "[Player]")
     REQUIRE(player.GetY() < config::player::floorY);
 }
 
+TEST_CASE("Jetpack allume puis eteint", "[Player]")
+{
+    auto player = Player{};
+    REQUIRE(player.GetJetpack() == Jetpack::OFF);
+    player.Update(timeStep, Jetpack::ON);
+    REQUIRE(player.GetJetpack() == Jetpack::ON);
+    player.Update(timeStep, Jetpack::OFF);
+    REQUIRE(player.GetJetpack() == Jetpack::OFF);
+}
+
 TEST_CASE("Plafond", "[Player]")
 {
     auto player = Player{};

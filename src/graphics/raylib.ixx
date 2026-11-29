@@ -18,6 +18,7 @@ export namespace raylib
     using ::WindowShouldClose;
     using ::SetTargetFPS;
     using ::GetScreenWidth;
+    using ::GetTime;
     using ::GetApplicationDirectory;
     using ::IsKeyDown;
     using ::IsKeyPressed;
