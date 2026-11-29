@@ -15,6 +15,7 @@ namespace
             config::window::width, config::window::height,
             config::window::title, config::window::targetFps
         };
+        const auto renderer = Renderer{};
 
         auto randomDevice = std::random_device{};
         auto game = Game{randomDevice()};
@@ -33,7 +34,7 @@ namespace
                         jetpack);
             previousTime = currentTime;
 
-            DrawGame(game);
+            renderer.Draw(game);
         }
     }
 }

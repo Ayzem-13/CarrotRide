@@ -23,6 +23,13 @@ export namespace carrotRide::config
         int fontSize{};
     };
 
+    struct Layer
+    {
+        std::string file{};
+        float scroll{};
+        float y{};
+    };
+
     namespace window
     {
         constexpr unsigned int width{1280};
@@ -105,11 +112,27 @@ export namespace carrotRide::config
         constexpr float flameRadius{10.0f};
     }
 
+    namespace sprite
+    {
+        const std::string folder{"assets"};
+        constexpr float scale{2.0f};
+    }
+
+    namespace background
+    {
+        const Layer sky{.file = "bg_sky.png", .scroll = 0.12f};
+        const Layer stadium{.file = "bg_stadium.png", .scroll = 0.38f};
+        const Layer hills{.file = "bg_hills.png", .scroll = 0.72f};
+        const Layer ground{.file = "ground.png", .scroll = 1.0f, .y = 588.0f};
+        constexpr float ceilingShade{0.5f};
+    }
+
     namespace message
     {
         const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};
         const Label restart{.text = "Appuie sur Entrée pour rejouer", .y = 380, .fontSize = 30};
         constexpr int distanceY{5};
         constexpr int distanceFontSize{30};
+        constexpr float lostShade{0.4f};
     }
 }

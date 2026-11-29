@@ -4,15 +4,27 @@ import std;
 import raylib;
 import carrotRide.config;
 import carrotRide.game;
+import carrotRide.geometry;
 import carrotRide.obstacle;
 import carrotRide.missile;
 import carrotRide.zapper;
+import carrotRide.texture;
 import carrotRide.window;
 
 namespace carrotRide
 {
     namespace
     {
+        void DrawLayer(const Texture& texture, const config::Layer& layer, const float cameraX)
+        {
+            const auto width = texture.GetWidth() * config::sprite::scale;
+            const auto height = texture.GetHeight() * config::sprite::scale;
+            const auto left = -std::fmod(cameraX * layer.scroll, width);
+            const auto source = Box{.width = texture.GetWidth(), .height = texture.GetHeight()};
+            texture.Draw(source, Box{.x = left, .y = layer.y, .width = width, .height = height});
+            texture.Draw(source, Box{.x = left + width, .y = layer.y, .width = width, .height = height});
+        }
+
         void DrawZapper(const Frame& frame, const Zapper& zapper)
         {
             const auto start = zapper.GetStart();
@@ -56,15 +68,19 @@ namespace carrotRide
         }
     }
 
-    void DrawGame(const Game& game)
+    void Renderer::Draw(const Game& game) const
     {
         constexpr auto screenWidth = static_cast<float>(config::window::width);
         constexpr auto wallThickness = config::world::wallThickness;
 
         const auto& player = game.GetPlayer();
         const auto frame = Frame{raylib::rayWhite};
-        frame.DrawRectangle(0.0f, 0.0f, screenWidth, wallThickness, raylib::gray);
-        frame.DrawRectangle(0.0f, config::world::height - wallThickness, screenWidth, wallThickness, raylib::gray);
+        DrawLayer(sky, config::background::sky, player.GetX());
+        DrawLayer(stadium, config::background::stadium, player.GetX());
+        DrawLayer(hills, config::background::hills, player.GetX());
+        DrawLayer(ground, config::background::ground, player.GetX());
+        frame.DrawRectangle(0.0f, 0.0f, screenWidth, wallThickness,
+                            raylib::Fade(raylib::black, config::background::ceilingShade));
         {
             const auto camera = Camera{player.GetX(), config::player::startX};
             for (const auto& obstacle : game.GetLevel().GetObstacles())
@@ -85,8 +101,10 @@ namespace carrotRide
                                config::message::distanceFontSize, raylib::rayWhite);
         if (game.GetState() == GameState::LOST)
         {
+            frame.DrawRectangle(0.0f, 0.0f, screenWidth, config::world::height,
+                                raylib::Fade(raylib::black, config::message::lostShade));
             DrawLabel(frame, config::message::lost, raylib::red);
-            DrawLabel(frame, config::message::restart, raylib::darkGray);
+            DrawLabel(frame, config::message::restart, raylib::rayWhite);
         }
     }
 }

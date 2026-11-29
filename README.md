@@ -32,9 +32,12 @@ Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 15
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 La partie s'arrête dès qu'on touche une barre ou un missile : le but est d'aller **le plus loin possible**.
 
-Le jeu est d'abord réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
-concentrer sur la logique. L'habillage graphique (personnage, obstacles, décor) viendra
-ensuite, avec un thème propre au projet.
+Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
+concentrer sur la logique. Il a maintenant son habillage en pixel art, sur le thème d'une piste de
+course, avec des images rangées dans `assets/` : le décor (ciel, stade, collines et piste) défile en
+**parallaxe** : chaque couche avance à sa propre vitesse, plus lentement quand elle est loin, ce qui
+donne de la profondeur. Le personnage, les barres et les missiles restent pour l'instant de simples
+formes.
 
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
 
@@ -69,7 +72,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Calmes réguliers : longue pause après cinq à huit barres (sans compter l'encadrement), puis une barre d'échauffement
 - [x] Barres tournantes après 200 m, de plus en plus fréquentes
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
-- [ ] Habillage graphique : sprites animés et thème du jeu ( bonus )
+- [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
+- [ ] Habillage graphique : joueuse, barres et missiles en sprites animés ( bonus )
 
 ## Critères d'évaluation
 
@@ -121,6 +125,7 @@ Sous CLion : ouvrir le dossier, puis lancer la cible `CarrotRide` ou `tests`.
 ```
 CarrotRide/
 ├── CMakeLists.txt        # Configuration du projet (C++23, modules, warnings = erreurs)
+├── assets/               # Images du jeu (pixel art), copiées à côté de l'exécutable à chaque compilation
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
@@ -147,8 +152,10 @@ CarrotRide/
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer.ixx  # Dessin d'une partie : murs, barres, missiles, personnage, distance, message de défaite
+│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, barres, missiles, personnage, distance, message de défaite
 │       ├── renderer.cpp
+│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique (RAII : chargée à la construction, libérée à la destruction)
+│       ├── texture.cpp
 │       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII)
 │       └── window.cpp
 └── tests/
@@ -160,8 +167,8 @@ Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.
 constantes ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `MetresToPixels`
 font un petit calcul, écrit directement dans `config.ixx`.
 Tous les réglages du jeu sont des constantes rangées par thème dans `config.ixx` (`config::player`,
-`config::generator`, `config::message`…) : on règle le jeu à un seul endroit et les fichiers de code restent
-légers. Un réglage qui évolue avec la difficulté est une rampe, comme
+`config::generator`, `config::background`, `config::sprite`, `config::message`…) : on règle le jeu à un seul
+endroit et les fichiers de code restent légers. Un réglage qui évolue avec la difficulté est une rampe, comme
 `constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`, et un message affiché est un `Label`, comme
 `const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};`. Les distances annoncées plus haut sont écrites en mètres,
 comptés depuis le départ comme le compteur : `player::startX + MetresToPixels(200.0f)` pour les barres

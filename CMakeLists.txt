@@ -62,6 +62,13 @@ target_sources(${PROJECT_NAME}
 compile_options(${PROJECT_NAME})
 target_link_libraries(${PROJECT_NAME} raylib)
 
+add_custom_target(assets
+        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+        ${CMAKE_CURRENT_SOURCE_DIR}/assets $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
+        VERBATIM
+)
+add_dependencies(${PROJECT_NAME} assets)
+
 # Exécutable et liste des fichiers sources des tests unitaires
 add_executable(tests ${TEST_SRC_FILES})
 target_sources(tests
