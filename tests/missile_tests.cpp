@@ -12,10 +12,11 @@ namespace
 {
     constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
     constexpr auto triggerX = 1000.0f;
+    constexpr auto halfHeight = config::player::height / 2.0f;
 
     Box PlayerAt(const float x, const float y)
     {
-        return Box{.x = x, .y = y, .width = config::player::size, .height = config::player::size};
+        return Box{.x = x, .y = y, .width = config::player::width, .height = config::player::height};
     }
 
     void Wait(Missile& missile, const float seconds, const Box& player)
@@ -42,13 +43,13 @@ namespace
         constexpr auto margin = 10.0f;
         const auto rocket = missile.GetBounds();
         const auto locked = missile.GetState() == MissileState::LOCKED || missile.GetState() == MissileState::FLYING;
-        const auto onCruise = rocket.y < cruiseY + config::player::size + margin
+        const auto onCruise = rocket.y < cruiseY + config::player::height + margin
                               && rocket.y + rocket.height > cruiseY - margin;
         if (!locked || !onCruise)
         {
             return cruiseY;
         }
-        const auto above = rocket.y - config::player::size - margin;
+        const auto above = rocket.y - config::player::height - margin;
         return above >= config::player::ceilingY ? above : rocket.y + rocket.height + margin;
     }
 
@@ -87,10 +88,11 @@ TEST_CASE("Avertissement a la hauteur du joueur", "[Missile]")
     auto missile = Missile{triggerX};
     missile.Update(timeStep, PlayerAt(triggerX, 300.0f));
     REQUIRE(missile.GetState() == MissileState::WARNING);
-    REQUIRE(missile.GetPosition() == Point{.x = triggerX + config::missile::warningAhead, .y = 325.0f});
+    REQUIRE(missile.GetPosition() == Point{.x = triggerX + config::missile::warningAhead, .y = 300.0f + halfHeight});
 
     missile.Update(timeStep, PlayerAt(triggerX + 4.0f, 100.0f));
-    REQUIRE(missile.GetPosition() == Point{.x = triggerX + 4.0f + config::missile::warningAhead, .y = 125.0f});
+    REQUIRE(missile.GetPosition() == Point{.x = triggerX + 4.0f + config::missile::warningAhead,
+                                           .y = 100.0f + halfHeight});
 
     Wait(missile, config::missile::warningTime - 0.05f, PlayerAt(triggerX, 300.0f));
     REQUIRE(missile.GetState() == MissileState::WARNING);
@@ -105,7 +107,8 @@ TEST_CASE("Hauteur bloquee", "[Missile]")
     REQUIRE(missile.GetState() == MissileState::LOCKED);
 
     missile.Update(timeStep, PlayerAt(triggerX + 10.0f, 100.0f));
-    REQUIRE(missile.GetPosition() == Point{.x = triggerX + 10.0f + config::missile::warningAhead, .y = 325.0f});
+    REQUIRE(missile.GetPosition() == Point{.x = triggerX + 10.0f + config::missile::warningAhead,
+                                           .y = 300.0f + halfHeight});
 
     Wait(missile, config::missile::lockTime - 0.05f, PlayerAt(triggerX, 300.0f));
     REQUIRE(missile.GetState() == MissileState::LOCKED);
@@ -122,18 +125,18 @@ TEST_CASE("Vol vers la gauche", "[Missile]")
 
     const auto start = missile.GetPosition();
     missile.Update(0.5f, PlayerAt(triggerX, 100.0f));
-    REQUIRE(missile.GetPosition() == Point{.x = start.x - 0.5f * config::missile::speed, .y = 325.0f});
+    REQUIRE(missile.GetPosition() == Point{.x = start.x - 0.5f * config::missile::speed, .y = 300.0f + halfHeight});
 
     const auto rocket = missile.GetBounds();
     REQUIRE(rocket == Box{
         .x = start.x - 0.5f * config::missile::speed - config::missile::width / 2.0f,
-        .y = 325.0f - config::missile::height / 2.0f,
+        .y = 300.0f + halfHeight - config::missile::height / 2.0f,
         .width = config::missile::width,
         .height = config::missile::height
     });
     REQUIRE(missile.Touches(PlayerAt(rocket.x, 300.0f)));
-    REQUIRE_FALSE(missile.Touches(PlayerAt(rocket.x, rocket.y - config::player::size)));
-    REQUIRE(missile.Touches(PlayerAt(rocket.x, rocket.y - config::player::size + 1.0f)));
+    REQUIRE_FALSE(missile.Touches(PlayerAt(rocket.x, rocket.y - config::player::height)));
+    REQUIRE(missile.Touches(PlayerAt(rocket.x, rocket.y - config::player::height + 1.0f)));
 }
 
 TEST_CASE("Ne touche qu'en vol", "[Missile]")
@@ -183,7 +186,7 @@ TEST_CASE("Assez de temps pour esquiver", "[Missile]")
         secondsBeforeHit += timeStep;
     }
     REQUIRE(missile.Touches(player));
-    REQUIRE(secondsBeforeHit > TimeToShift((config::missile::height + config::player::size) / 2.0f));
+    REQUIRE(secondsBeforeHit > TimeToShift((config::missile::height + config::player::height) / 2.0f));
 }
 
 TEST_CASE("Esquivable a toute hauteur a vitesse max", "[Missile]")

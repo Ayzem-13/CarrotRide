@@ -46,10 +46,11 @@ course, avec des images rangées dans `assets/` :
   l'angle de la barre (ils suivent aussi les barres tournantes) ;
 - le missile est un **fer à cheval** qui tourne sur lui-même, avec des traits de vitesse derrière lui.
 
-Les images ne changent pas les zones de collision. Celle de la joueuse, un carré de 50 px, couvre le
-visage et le buste : les cheveux, la queue et les pieds peuvent frôler une barre sans faire perdre.
-Les bornes des barres et le fer à cheval dépassent eux aussi de leur zone de collision : les
-frôlements sont pardonnés.
+La zone de collision de la joueuse est un rectangle de 50 × 100 px qui la couvre de la tête aux
+pieds : seuls les cheveux qui flottent, la queue, la flamme et l'arrière du jetpack peuvent frôler
+une barre sans faire perdre. Le générateur réserve la hauteur de ce rectangle sur le chemin caché.
+Les bornes des barres et le fer à cheval dépassent un peu de leur zone de collision : ces
+frôlements-là sont pardonnés.
 
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
 

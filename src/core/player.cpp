@@ -58,7 +58,7 @@ namespace carrotRide
 
     Box Player::GetBox() const
     {
-        return Box{.x = x, .y = y, .width = config::player::size, .height = config::player::size};
+        return Box{.x = x, .y = y, .width = config::player::width, .height = config::player::height};
     }
 
     void Player::Move(const float deltaTime, const float acceleration)

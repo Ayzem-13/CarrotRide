@@ -67,10 +67,11 @@ export namespace carrotRide::config
 
     namespace player
     {
-        constexpr float size{50.0f};
+        constexpr float width{50.0f};
+        constexpr float height{100.0f};
         constexpr float startX{200.0f};
         constexpr float ceilingY{world::wallThickness};
-        constexpr float floorY{world::height - world::wallThickness - size};
+        constexpr float floorY{world::height - world::wallThickness - height};
         constexpr float gravity{1800.0f};
         constexpr float jetpackThrust{3600.0f};
         constexpr float runSpeed{400.0f};

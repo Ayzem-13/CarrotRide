@@ -137,7 +137,8 @@ TEST_CASE("Temps pour changer de hauteur", "[Player]")
 {
     auto atCeiling = Player{};
     atCeiling.Update(10.0f, Jetpack::ON);
-    for (const auto height : {10.0f, 100.0f, 200.0f, 300.0f, 450.0f, 580.0f})
+    constexpr auto corridor = config::player::floorY - config::player::ceilingY;
+    for (const auto height : {10.0f, 100.0f, 200.0f, 300.0f, 450.0f, corridor - 10.0f})
     {
         const auto risingTime = static_cast<float>(StepsToShift(Player{}, Jetpack::ON, height)) * timeStep;
         const auto fallingTime = static_cast<float>(StepsToShift(atCeiling, Jetpack::OFF, height)) * timeStep;
@@ -165,11 +166,12 @@ TEST_CASE("Contact", "[Player]")
     const auto player = Player{};
     const auto x = player.GetX();
     const auto y = player.GetY();
-    const auto size = config::player::size;
+    const auto width = config::player::width;
+    const auto height = config::player::height;
     const auto box = player.GetBox();
     REQUIRE(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
-    REQUIRE_FALSE(Zapper{Point{.x = x + size + 30.0f, .y = y - 35.0f},
-                         Point{.x = x + size + 30.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
-    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + size + 30.0f},
-                         Point{.x = x + 50.0f, .y = y + size + 130.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + width + 30.0f, .y = y - 35.0f},
+                         Point{.x = x + width + 30.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + height + 30.0f},
+                         Point{.x = x + 50.0f, .y = y + height + 130.0f}, 60.0f}.Touches(box));
 }

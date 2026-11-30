@@ -20,7 +20,7 @@ namespace
 
     Box RunnerAt(const float x)
     {
-        return Box{.x = x, .y = config::player::floorY, .width = config::player::size, .height = config::player::size};
+        return Box{.x = x, .y = config::player::floorY, .width = config::player::width, .height = config::player::height};
     }
 
     std::vector<Box> GetBoxes(const Level& level)
@@ -80,7 +80,7 @@ namespace
         for (const auto* zapper : GetAll<Zapper>(level))
         {
             const auto bounds = zapper->GetBounds();
-            if (bounds.x < playerX + config::player::size && bounds.x + bounds.width > playerX)
+            if (bounds.x < playerX + config::player::width && bounds.x + bounds.width > playerX)
             {
                 beside.push_back(zapper);
             }
@@ -181,7 +181,7 @@ namespace
         while (!hit && runner.GetX() < 20000.0f)
         {
             runner.Update(timeStep, Jetpack::OFF);
-            const auto box = Box{.x = runner.GetX(), .y = top, .width = config::player::size, .height = boxHeight};
+            const auto box = Box{.x = runner.GetX(), .y = top, .width = config::player::width, .height = boxHeight};
             level.Update(timeStep, box);
             hit = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
@@ -208,7 +208,7 @@ TEST_CASE("Obstacles", "[Level]")
         {
             REQUIRE(box.y > config::world::wallThickness);
             REQUIRE(box.y + box.height < config::world::height - config::world::wallThickness);
-            REQUIRE(box.x > config::player::startX + config::player::size);
+            REQUIRE(box.x > config::player::startX + config::player::width);
         }
     }
 }
@@ -411,7 +411,7 @@ TEST_CASE("Pauses courtes et calmes", "[Level]")
         auto threeOnScreen = false;
         for (auto index = std::size_t{2}; index < bars.size(); ++index)
         {
-            const auto empty = bars[index].x - (bars[index - 1].x + bars[index - 1].width) - config::player::size;
+            const auto empty = bars[index].x - (bars[index - 1].x + bars[index - 1].width) - config::player::width;
             if (bars[index - 1].x > hardX)
             {
                 emptySeconds.push_back(empty / config::player::maxRunSpeed);
@@ -436,7 +436,7 @@ TEST_CASE("Calmes reguliers jusqu'a la fin", "[Level]")
         for (auto index = std::size_t{1}; index < bars.size(); ++index)
         {
             const auto end = bars[index - 1].x + bars[index - 1].width;
-            const auto emptySeconds = (bars[index].x - end - config::player::size) / RunSpeedAt(bars[index].x);
+            const auto emptySeconds = (bars[index].x - end - config::player::width) / RunSpeedAt(bars[index].x);
             if (end > fromX && end < toX && emptySeconds > 2.0f)
             {
                 longestWithoutCalm = std::max(longestWithoutCalm, (end - lastCalmX) / RunSpeedAt(end));
@@ -481,7 +481,7 @@ TEST_CASE("Aucune hauteur fixe ne protege", "[Level]")
         auto metres = std::vector<float>{};
         for (auto seed = 1u; seed <= seeds; ++seed)
         {
-            metres.push_back(MetresBeforeHit(seed, bandTop + band, config::player::size - band));
+            metres.push_back(MetresBeforeHit(seed, bandTop + band, config::player::height - band));
         }
         std::ranges::sort(metres);
         REQUIRE(metres[metres.size() / 2] < 60.0f);

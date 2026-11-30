@@ -32,7 +32,7 @@ namespace carrotRide
         {
             const auto flightSeconds = (config::missile::warningAhead + config::missile::width / 2.0f)
                                        / (config::missile::speed + config::player::runSpeed);
-            const auto returnSeconds = TimeToShift(config::missile::height + config::player::size) * shiftSafetyFactor;
+            const auto returnSeconds = TimeToShift(config::missile::height + config::player::height) * shiftSafetyFactor;
             return config::missile::warningTime + config::missile::lockTime + flightSeconds + returnSeconds;
         }
     }
@@ -60,7 +60,7 @@ namespace carrotRide
         if (!pause.calm)
         {
             const auto passage = Box{.x = endX, .y = std::min(fromY, routeY) - laneSlack, .width = area.x - endX,
-                                     .height = std::abs(routeY - fromY) + config::player::size + 2.0f * laneSlack};
+                                     .height = std::abs(routeY - fromY) + config::player::height + 2.0f * laneSlack};
             const auto frameDirection = directions[PickDirection(previousIndex, directionIndex)];
             if (auto frame = MakeFrame(frameDirection, passage, difficulty); frame != nullptr)
             {
@@ -131,10 +131,10 @@ namespace carrotRide
         if (aimed)
         {
             top = std::uniform_real_distribution{std::max(minY, routeY - shape.height),
-                                                 std::min(maxY - shape.height, routeY + config::player::size)}(random);
+                                                 std::min(maxY - shape.height, routeY + config::player::height)}(random);
         }
         const auto fromY = routeY;
-        const auto above = top - config::player::size - laneSlack;
+        const auto above = top - config::player::height - laneSlack;
         const auto below = top + shape.height + laneSlack;
         if (routeY > above && routeY < below)
         {
@@ -148,7 +148,7 @@ namespace carrotRide
         }
         const auto freeTime = TimeToShift(std::abs(routeY - fromY)) * shiftSafetyFactor + pauseSeconds;
         const auto farthestX = endX + freeTime * config::player::maxRunSpeed;
-        return Box{.x = endX + config::player::size + freeTime * RunSpeedAt(farthestX), .y = top,
+        return Box{.x = endX + config::player::width + freeTime * RunSpeedAt(farthestX), .y = top,
                    .width = shape.width, .height = shape.height};
     }
 
@@ -160,13 +160,13 @@ namespace carrotRide
         const auto shape = MeasureBar(half, false);
         const auto roomAbove = passage.y - minY;
         const auto roomBelow = maxY - (passage.y + passage.height);
-        const auto spareWidth = passage.width - shape.width - 2.0f * config::player::size;
+        const auto spareWidth = passage.width - shape.width - 2.0f * config::player::width;
         const auto spareHeight = std::max(roomAbove, roomBelow) - shape.height;
         if (spareWidth < 0.0f || spareHeight < 0.0f)
         {
             return nullptr;
         }
-        const auto left = passage.x + config::player::size + std::uniform_real_distribution{0.0f, spareWidth}(random);
+        const auto left = passage.x + config::player::width + std::uniform_real_distribution{0.0f, spareWidth}(random);
         const auto top = (roomAbove > roomBelow ? minY : passage.y + passage.height)
                          + std::uniform_real_distribution{0.0f, spareHeight}(random);
         return MakeBar(half, Box{.x = left, .y = top, .width = shape.width, .height = shape.height}, false);
