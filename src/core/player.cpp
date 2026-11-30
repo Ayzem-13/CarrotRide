@@ -2,6 +2,7 @@ module carrotRide.player;
 
 import std;
 import carrotRide.geometry;
+import carrotRide.sprite;
 
 namespace carrotRide
 {
@@ -17,6 +18,18 @@ namespace carrotRide
             constexpr float bounce{0.5f};
             constexpr float minBounceSpeed{100.0f};
             constexpr float friction{400.0f};
+        }
+
+        constexpr Point cell{.x = 64.0f, .y = 64.0f};
+        constexpr Point torso{.x = 41.5f, .y = 32.0f};
+
+        namespace animation
+        {
+            constexpr Animation run{.row = 0, .frameCount = 8, .frameTime = 0.08f};
+            constexpr Animation fly{.row = 2, .frameCount = 8, .frameTime = 0.08f};
+            constexpr Animation fall{.row = 3, .frameCount = 4, .frameTime = 0.1f};
+            constexpr Animation tumble{.row = 6, .frameCount = 3, .frameTime = 0.1f};
+            constexpr Animation stunned{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
         }
     }
 
@@ -37,6 +50,7 @@ namespace carrotRide
 
     void Player::Crash()
     {
+        crashed = true;
         velocityY = -crash::kick;
     }
 
@@ -73,11 +87,38 @@ namespace carrotRide
         return Box{.x = x, .y = y, .width = width, .height = height};
     }
 
+    Sprite Player::GetSprite(const float time) const
+    {
+        return Sprite{
+            .sheet = Sheet::PLAYER,
+            .cell = CurrentAnimation().CellAt(cell, time),
+            .center = Point{.x = x + width / 2.0f + (cell.x / 2.0f - torso.x) * Sprite::scale,
+                            .y = y + height / 2.0f + (cell.y / 2.0f - torso.y) * Sprite::scale}
+        };
+    }
+
     void Player::Move(const float deltaTime, const float acceleration)
     {
         x += speed * deltaTime;
         y += velocityY * deltaTime + acceleration * deltaTime * deltaTime / 2.0f;
         velocityY += acceleration * deltaTime;
+    }
+
+    const Animation& Player::CurrentAnimation() const
+    {
+        if (crashed)
+        {
+            return IsOnFloor() ? animation::stunned : animation::tumble;
+        }
+        if (jetpack == Jetpack::ON)
+        {
+            return animation::fly;
+        }
+        if (IsOnFloor())
+        {
+            return animation::run;
+        }
+        return animation::fall;
     }
 
     float TimeToShift(const float height)

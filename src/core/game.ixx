@@ -21,6 +21,7 @@ export namespace carrotRide
 
         void Update(std::chrono::nanoseconds elapsed, Jetpack jetpack);
         int GetDistance() const;
+        float GetTime() const;
 
         inline const Player& GetPlayer() const { return player; }
         inline const Level& GetLevel() const { return level; }
@@ -36,5 +37,6 @@ export namespace carrotRide
         Level level;
         GameState state{GameState::PLAYING};
         std::chrono::nanoseconds pendingTime{0};
+        int steps{0};
     };
 }

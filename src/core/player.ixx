@@ -1,6 +1,7 @@
 export module carrotRide.player;
 
 import carrotRide.geometry;
+import carrotRide.sprite;
 
 export namespace carrotRide
 {
@@ -27,6 +28,7 @@ export namespace carrotRide
         bool IsStopped() const;
         bool IsOnFloor() const;
         Box GetBox() const;
+        Sprite GetSprite(float time) const;
 
         inline float GetX() const { return x; }
         inline float GetY() const { return y; }
@@ -36,12 +38,14 @@ export namespace carrotRide
 
     private:
         void Move(float deltaTime, float acceleration);
+        const Animation& CurrentAnimation() const;
 
         float x{startX};
         float y{floorY};
         float speed{runSpeed};
         float velocityY{0.0f};
         Jetpack jetpack{Jetpack::OFF};
+        bool crashed{false};
     };
 
     float TimeToShift(float height);

@@ -154,24 +154,26 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, cri au moment du choc, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
+│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien) et `Animation` (quelle case selon le temps)
+│   │   ├── sprite.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
 │   │   ├── level.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
-│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds` virtuelles pures
-│   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`)
+│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures
+│   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
 │   │   │   ├── zapper.cpp
-│   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol)
+│   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
 │   │   │   └── missile.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, temps pour changer de hauteur
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, barres, missiles, personnage, distance, message de défaite
+│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, sprites donnés par le cœur, panneau d'alerte, distance, message de défaite
 │       ├── renderer.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp

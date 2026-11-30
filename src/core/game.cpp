@@ -27,12 +27,18 @@ namespace carrotRide
                 StepCrashing();
             }
             pendingTime -= timeStep;
+            ++steps;
         }
     }
 
     int Game::GetDistance() const
     {
         return static_cast<int>((player.GetX() - Player::startX) / world::pixelsPerMeter);
+    }
+
+    float Game::GetTime() const
+    {
+        return static_cast<float>(steps) * stepSeconds;
     }
 
     Game::Game(const unsigned int seed) : level{seed}

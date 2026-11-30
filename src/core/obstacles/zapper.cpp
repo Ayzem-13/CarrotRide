@@ -3,11 +3,17 @@ module carrotRide.zapper;
 import std;
 import carrotRide.geometry;
 import carrotRide.obstacle;
+import carrotRide.sprite;
 
 namespace carrotRide
 {
     namespace
     {
+        constexpr Point postCell{.x = 34.0f, .y = 24.0f};
+        constexpr Point beamCell{.x = 22.0f, .y = 16.0f};
+        constexpr Animation beam{.frameCount = 3, .frameTime = 0.1f};
+        constexpr float beamOverlap{1.0f};
+
         bool CircleTouches(const Point center, const float radius, const Box& box)
         {
             const auto nearestX = std::clamp(center.x, box.x, box.x + box.width);
@@ -55,6 +61,28 @@ namespace carrotRide
             .width = std::max(start.x, end.x) + radius - left,
             .height = std::max(start.y, end.y) + radius - top
         };
+    }
+
+    std::vector<Sprite> Zapper::GetSprites(const float time) const
+    {
+        const auto length = std::hypot(end.x - start.x, end.y - start.y);
+        const auto direction = Point{.x = (end.x - start.x) / length, .y = (end.y - start.y) / length};
+        const auto rotation = std::atan2(direction.y, direction.x) * 180.0f / std::numbers::pi_v<float> - 90.0f;
+        const auto tileLength = (beamCell.y - beamOverlap) * Sprite::scale;
+        const auto tiles = static_cast<int>(std::ceil(length / tileLength));
+        const auto first = (length - static_cast<float>(tiles - 1) * tileLength) / 2.0f;
+        const auto cell = beam.CellAt(beamCell, time);
+        auto sprites = std::vector<Sprite>{};
+        for (auto i = 0; i < tiles; ++i)
+        {
+            const auto distance = first + static_cast<float>(i) * tileLength;
+            const auto center = Point{.x = start.x + direction.x * distance, .y = start.y + direction.y * distance};
+            sprites.push_back(Sprite{.sheet = Sheet::BEAM, .cell = cell, .center = center, .rotation = rotation});
+        }
+        const auto post = Box{.width = postCell.x, .height = postCell.y};
+        sprites.push_back(Sprite{.sheet = Sheet::POST, .cell = post, .center = start, .rotation = rotation});
+        sprites.push_back(Sprite{.sheet = Sheet::POST, .cell = post, .center = end, .rotation = rotation + 180.0f});
+        return sprites;
     }
 
     Zapper::Zapper(const Point start, const Point end, const float thickness)

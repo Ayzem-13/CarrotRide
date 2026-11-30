@@ -1,6 +1,7 @@
 export module carrotRide.renderer;
 
 import carrotRide.game;
+import carrotRide.sprite;
 import carrotRide.texture;
 
 export namespace carrotRide
@@ -13,6 +14,8 @@ export namespace carrotRide
         Renderer();
 
     private:
+        const Texture& TextureOf(Sheet sheet) const;
+
         Texture sky;
         Texture stadium;
         Texture hills;

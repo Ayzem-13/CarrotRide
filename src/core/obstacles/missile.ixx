@@ -1,7 +1,9 @@
 export module carrotRide.missile;
 
+import std;
 import carrotRide.geometry;
 import carrotRide.obstacle;
+import carrotRide.sprite;
 
 export namespace carrotRide
 {
@@ -26,6 +28,7 @@ export namespace carrotRide
         void Update(float deltaTime, const Box& player) override;
         bool Touches(const Box& box) const override;
         Box GetBounds() const override;
+        std::vector<Sprite> GetSprites(float time) const override;
 
         inline MissileState GetState() const { return state; }
         inline Point GetPosition() const { return position; }
