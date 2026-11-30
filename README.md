@@ -23,9 +23,9 @@ par un calme.
 Après 200 m arrivent aussi des barres tournantes, plus courtes, qui pivotent autour de leur centre :
 le chemin caché contourne tout le disque qu'elles balaient.
 Après 100 m, un calme peut amener un **missile** : un panneau d'alerte apparaît au bord droit de
-l'écran et suit la hauteur du joueur pendant une seconde, puis se bloque et devient rouge ;
-0,3 s plus tard le missile part vers la gauche à cette hauteur. Monter ou descendre un peu suffit
-pour l'esquiver. Pendant un missile, aucune barre n'est à côté du joueur, et le calme dure assez
+l'écran et suit la hauteur du joueur pendant une seconde en clignotant, puis se bloque : il cesse de
+clignoter et reste rouge vif ; 0,3 s plus tard le missile, un fer à cheval, part vers la gauche à
+cette hauteur. Monter ou descendre un peu suffit pour l'esquiver. Pendant un missile, aucune barre n'est à côté du joueur, et le calme dure assez
 longtemps pour que le missile soit passé et que le joueur revienne sur le chemin caché avant la
 barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
@@ -39,11 +39,15 @@ course, avec des images rangées dans `assets/` :
 - le décor (ciel, stade, collines et piste) défile en **parallaxe** : chaque couche avance à sa
   propre vitesse, plus lentement quand elle est loin, ce qui donne de la profondeur ;
 - la joueuse est **animée** : elle court au sol, vole quand le jetpack est allumé, tombe quand on le
-  relâche et reste assommée à la défaite.
+  relâche et reste assommée à la défaite ;
+- chaque barre est faite de deux **bornes** reliées par un **arc électrique animé**, tournés selon
+  l'angle de la barre (ils suivent aussi les barres tournantes) ;
+- le missile est un **fer à cheval** qui tourne sur lui-même, avec des traits de vitesse derrière lui.
 
 Les images ne changent pas les zones de collision. Celle de la joueuse, un carré de 50 px, couvre le
 visage et le buste : les cheveux, la queue et les pieds peuvent frôler une barre sans faire perdre.
-Les barres et les missiles restent pour l'instant de simples formes.
+Les bornes des barres et le fer à cheval dépassent eux aussi de leur zone de collision : les
+frôlements sont pardonnés.
 
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
 
@@ -80,7 +84,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
-- [ ] Barres et missiles en sprites ( bonus )
+- [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 
 ## Critères d'évaluation
 

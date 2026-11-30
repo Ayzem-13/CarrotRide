@@ -15,7 +15,7 @@ export namespace carrotRide
     class Texture
     {
     public:
-        void Draw(const Box& source, const Box& destination) const;
+        void Draw(const Box& source, const Box& destination, float rotation = 0.0f) const;
 
         inline float GetWidth() const { return static_cast<float>(texture.width); }
         inline float GetHeight() const { return static_cast<float>(texture.height); }

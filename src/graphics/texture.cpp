@@ -20,15 +20,17 @@ namespace carrotRide
     {
     }
 
-    void Texture::Draw(const Box& source, const Box& destination) const
+    void Texture::Draw(const Box& source, const Box& destination, const float rotation) const
     {
+        const auto origin = raylib::Vector2{.x = destination.width / 2.0f, .y = destination.height / 2.0f};
         raylib::DrawTexturePro(
             texture,
             raylib::Rectangle{.x = source.x, .y = source.y, .width = source.width, .height = source.height},
             raylib::Rectangle{
-                .x = destination.x, .y = destination.y, .width = destination.width, .height = destination.height
+                .x = destination.x + origin.x, .y = destination.y + origin.y,
+                .width = destination.width, .height = destination.height
             },
-            raylib::Vector2{.x = 0.0f, .y = 0.0f}, 0.0f, raylib::white);
+            origin, rotation, raylib::white);
     }
 
     Texture::Texture(const std::string& file) : texture{raylib::LoadTexture(AssetPath(file).c_str())}

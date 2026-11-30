@@ -17,5 +17,10 @@ export namespace carrotRide
         Texture hills{config::background::hills.file};
         Texture ground{config::background::ground.file};
         Texture playerSheet{config::sprite::playerFile};
+        Texture post{config::sprite::postFile};
+        Texture beam{config::sprite::beamFile};
+        Texture horseshoe{config::sprite::horseshoeFile};
+        Texture speedLines{config::sprite::speedLinesFile};
+        Texture warning{config::sprite::warningFile};
     };
 }

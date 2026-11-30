@@ -64,40 +64,65 @@ namespace carrotRide
                            .width = cell.x * scale, .height = cell.y * scale});
         }
 
-        void DrawZapper(const Frame& frame, const Zapper& zapper)
+        Box Around(const Point center, const float width, const float height)
         {
-            const auto start = zapper.GetStart();
-            const auto end = zapper.GetEnd();
-            const auto radius = zapper.GetThickness() / 2.0f;
-            frame.DrawLine(start.x, start.y, end.x, end.y, zapper.GetThickness(), raylib::gold);
-            frame.DrawCircle(start.x, start.y, radius, raylib::darkGray);
-            frame.DrawCircle(end.x, end.y, radius, raylib::darkGray);
-            if (const auto* rotating = dynamic_cast<const RotatingZapper*>(&zapper))
-            {
-                const auto center = rotating->GetCenter();
-                frame.DrawCircle(center.x, center.y, radius, raylib::darkGray);
-            }
+            return Box{.x = center.x - width / 2.0f, .y = center.y - height / 2.0f, .width = width, .height = height};
         }
 
-        void DrawMissile(const Frame& frame, const Missile& missile)
+        void DrawZapper(const Texture& post, const Texture& beam, const Zapper& zapper)
         {
+            constexpr auto scale = config::sprite::scale;
+            constexpr auto cell = config::sprite::beamCell;
+            const auto start = zapper.GetStart();
+            const auto end = zapper.GetEnd();
+            const auto length = std::hypot(end.x - start.x, end.y - start.y);
+            const auto direction = Point{.x = (end.x - start.x) / length, .y = (end.y - start.y) / length};
+            const auto rotation = std::atan2(direction.y, direction.x) * 180.0f / std::numbers::pi_v<float> - 90.0f;
+            const auto tileLength = (cell.y - config::sprite::beamOverlap) * scale;
+            const auto tiles = static_cast<int>(std::ceil(length / tileLength));
+            const auto first = (length - static_cast<float>(tiles - 1) * tileLength) / 2.0f;
+            const auto source = FrameOf(config::sprite::beam, cell);
+            for (auto i = 0; i < tiles; ++i)
+            {
+                const auto distance = first + static_cast<float>(i) * tileLength;
+                const auto center = Point{.x = start.x + direction.x * distance, .y = start.y + direction.y * distance};
+                beam.Draw(source, Around(center, cell.x * scale, cell.y * scale), rotation);
+            }
+            const auto whole = Box{.width = post.GetWidth(), .height = post.GetHeight()};
+            const auto width = post.GetWidth() * scale;
+            const auto height = post.GetHeight() * scale;
+            post.Draw(whole, Around(start, width, height), rotation);
+            post.Draw(whole, Around(end, width, height), rotation + 180.0f);
+        }
+
+        void DrawMissile(const Texture& warning, const Texture& horseshoe, const Texture& speedLines,
+                         const Missile& missile)
+        {
+            constexpr auto scale = config::sprite::scale;
+            constexpr auto signCell = config::sprite::warningCell;
+            constexpr auto horseshoeCell = config::sprite::horseshoeCell;
             const auto position = missile.GetPosition();
-            const auto rocket = missile.GetBounds();
+            const auto sign = Around(position, signCell.x * scale, signCell.y * scale);
             switch (missile.GetState())
             {
             case MissileState::WAITING:
                 break;
             case MissileState::WARNING:
-                frame.DrawCircle(position.x, position.y, config::missile::signRadius, raylib::orange);
+                warning.Draw(FrameOf(config::sprite::warning, signCell), sign);
                 break;
             case MissileState::LOCKED:
-                frame.DrawCircle(position.x, position.y, config::missile::signRadius, raylib::red);
+                warning.Draw(FrameOf(config::sprite::locked, signCell), sign);
                 break;
             case MissileState::FLYING:
-                frame.DrawRectangle(rocket.x, rocket.y, rocket.width, rocket.height, raylib::red);
-                frame.DrawCircle(rocket.x + rocket.width - config::missile::flameRadius, position.y,
-                                 config::missile::flameRadius, raylib::orange);
+            {
+                const auto width = speedLines.GetWidth() * scale;
+                const auto height = speedLines.GetHeight() * scale;
+                speedLines.Draw(Box{.width = speedLines.GetWidth(), .height = speedLines.GetHeight()},
+                                Box{.x = position.x, .y = position.y - height / 2.0f, .width = width, .height = height});
+                horseshoe.Draw(FrameOf(config::sprite::horseshoe, horseshoeCell),
+                               Around(position, horseshoeCell.x * scale, horseshoeCell.y * scale));
                 break;
+            }
             }
         }
 
@@ -126,11 +151,11 @@ namespace carrotRide
             {
                 if (const auto* zapper = dynamic_cast<const Zapper*>(obstacle.get()))
                 {
-                    DrawZapper(frame, *zapper);
+                    DrawZapper(post, beam, *zapper);
                 }
                 else if (const auto* missile = dynamic_cast<const Missile*>(obstacle.get()))
                 {
-                    DrawMissile(frame, *missile);
+                    DrawMissile(warning, horseshoe, speedLines, *missile);
                 }
             }
             DrawPlayer(playerSheet, game);

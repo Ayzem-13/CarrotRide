@@ -30,8 +30,6 @@ export namespace carrotRide
         void Update(float deltaTime, const Box& player) override;
         Box GetBounds() const override;
 
-        inline Point GetCenter() const { return center; }
-
         RotatingZapper(Point start, Point end, float thickness, float angularSpeed);
 
     private:
