@@ -1,7 +1,6 @@
 #include <catch2/catch_all.hpp>
 
 import std;
-import carrotRide.config;
 import carrotRide.game;
 import carrotRide.player;
 
@@ -62,7 +61,7 @@ TEST_CASE("Rester au sol ou au plafond fait perdre", "[Game]")
 
 TEST_CASE("Rester au milieu fait perdre", "[Game]")
 {
-    constexpr auto middleY = (config::player::ceilingY + config::player::floorY) / 2.0f;
+    constexpr auto middleY = (Player::ceilingY + Player::floorY) / 2.0f;
     for (const auto seed : {1u, 2u, 3u, 4u, 5u, 42u})
     {
         auto game = Game{seed};
@@ -70,7 +69,7 @@ TEST_CASE("Rester au milieu fait perdre", "[Game]")
         {
             const auto& player = game.GetPlayer();
             const auto belowMiddle = player.GetY() + 0.1f * player.GetVelocityY() > middleY;
-            game.Update(config::game::timeStep, belowMiddle ? Jetpack::ON : Jetpack::OFF);
+            game.Update(Game::timeStep, belowMiddle ? Jetpack::ON : Jetpack::OFF);
         }
         REQUIRE(game.GetState() == GameState::CRASHING);
     }
@@ -81,14 +80,14 @@ TEST_CASE("Rebonds avant de perdre", "[Game]")
     auto game = Game{42};
     while (game.GetState() == GameState::PLAYING)
     {
-        game.Update(config::game::timeStep, Jetpack::OFF);
+        game.Update(Game::timeStep, Jetpack::OFF);
     }
     REQUIRE(game.GetState() == GameState::CRASHING);
     const auto crashDistance = game.GetDistance();
     game.Update(std::chrono::seconds{10}, Jetpack::ON);
     REQUIRE(game.GetState() == GameState::LOST);
     REQUIRE(game.GetDistance() > crashDistance);
-    REQUIRE(game.GetPlayer().GetY() == config::player::floorY);
+    REQUIRE(game.GetPlayer().GetY() == Player::floorY);
 }
 
 TEST_CASE("Distance", "[Game]")

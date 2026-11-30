@@ -1,48 +1,60 @@
 module carrotRide.player;
 
 import std;
-import carrotRide.config;
 import carrotRide.geometry;
 
 namespace carrotRide
 {
+    namespace
+    {
+        constexpr float gravity{1800.0f};
+        constexpr float jetpackThrust{3600.0f};
+        constexpr float runAcceleration{6.0f};
+
+        namespace crash
+        {
+            constexpr float kick{600.0f};
+            constexpr float bounce{0.5f};
+            constexpr float minBounceSpeed{100.0f};
+            constexpr float friction{400.0f};
+        }
+    }
+
     void Player::Update(const float deltaTime, const Jetpack jetpack)
     {
         this->jetpack = jetpack;
-        const auto acceleration = jetpack == Jetpack::ON
-                                      ? config::player::gravity - config::player::jetpackThrust
-                                      : config::player::gravity;
+        const auto acceleration = jetpack == Jetpack::ON ? gravity - jetpackThrust : gravity;
 
         Move(deltaTime, acceleration);
-        speed = std::min(speed + config::player::runAcceleration * deltaTime, config::player::maxRunSpeed);
+        speed = std::min(speed + runAcceleration * deltaTime, maxRunSpeed);
 
-        if (y <= config::player::ceilingY || y >= config::player::floorY)
+        if (y <= ceilingY || y >= floorY)
         {
-            y = std::clamp(y, config::player::ceilingY, config::player::floorY);
+            y = std::clamp(y, ceilingY, floorY);
             velocityY = 0.0f;
         }
     }
 
     void Player::Crash()
     {
-        velocityY = -config::crash::kick;
+        velocityY = -crash::kick;
     }
 
     void Player::Tumble(const float deltaTime)
     {
-        Move(deltaTime, config::player::gravity);
+        Move(deltaTime, gravity);
 
-        if (y <= config::player::ceilingY)
+        if (y <= ceilingY)
         {
-            y = config::player::ceilingY;
+            y = ceilingY;
             velocityY = 0.0f;
         }
-        if (y >= config::player::floorY)
+        if (y >= floorY)
         {
-            const auto bounceSpeed = velocityY * config::crash::bounce;
-            y = config::player::floorY;
-            velocityY = bounceSpeed >= config::crash::minBounceSpeed ? -bounceSpeed : 0.0f;
-            speed = std::max(speed - config::crash::friction * deltaTime, 0.0f);
+            const auto bounceSpeed = velocityY * crash::bounce;
+            y = floorY;
+            velocityY = bounceSpeed >= crash::minBounceSpeed ? -bounceSpeed : 0.0f;
+            speed = std::max(speed - crash::friction * deltaTime, 0.0f);
         }
     }
 
@@ -53,12 +65,12 @@ namespace carrotRide
 
     bool Player::IsOnFloor() const
     {
-        return y == config::player::floorY && velocityY == 0.0f;
+        return y == floorY && velocityY == 0.0f;
     }
 
     Box Player::GetBox() const
     {
-        return Box{.x = x, .y = y, .width = config::player::width, .height = config::player::height};
+        return Box{.x = x, .y = y, .width = width, .height = height};
     }
 
     void Player::Move(const float deltaTime, const float acceleration)
@@ -70,15 +82,14 @@ namespace carrotRide
 
     float TimeToShift(const float height)
     {
-        constexpr auto acceleration = std::min(config::player::gravity,
-                                               config::player::jetpackThrust - config::player::gravity);
+        constexpr auto acceleration = std::min(gravity, jetpackThrust - gravity);
         return 2.0f * std::sqrt(height / acceleration);
     }
 
     float RunSpeedAt(const float x)
     {
-        const auto squaredSpeed = config::player::runSpeed * config::player::runSpeed
-                                  + 2.0f * config::player::runAcceleration * (x - config::player::startX);
-        return std::min(std::sqrt(squaredSpeed), config::player::maxRunSpeed);
+        const auto squaredSpeed = Player::runSpeed * Player::runSpeed
+                                  + 2.0f * runAcceleration * (x - Player::startX);
+        return std::min(std::sqrt(squaredSpeed), Player::maxRunSpeed);
     }
 }

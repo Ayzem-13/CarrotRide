@@ -1,7 +1,7 @@
 #include <catch2/catch_all.hpp>
 
 import std;
-import carrotRide.config;
+import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.zapper;
 import carrotRide.player;
@@ -10,7 +10,7 @@ using namespace carrotRide;
 
 namespace
 {
-    constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
+    constexpr auto timeStep = std::chrono::duration<float>{Game::timeStep}.count();
 
     int StepsToShift(const Player& start, const Jetpack first, const float height)
     {
@@ -34,28 +34,28 @@ namespace
 
 TEST_CASE("Depart au sol", "[Player]")
 {
-    REQUIRE(Player{}.GetY() == config::player::floorY);
+    REQUIRE(Player{}.GetY() == Player::floorY);
 }
 
 TEST_CASE("Course", "[Player]")
 {
     auto player = Player{};
     player.Update(2.0f, Jetpack::OFF);
-    REQUIRE(player.GetX() == config::player::startX + 2.0f * config::player::runSpeed);
+    REQUIRE(player.GetX() == Player::startX + 2.0f * Player::runSpeed);
 }
 
 TEST_CASE("Acceleration", "[Player]")
 {
     auto player = Player{};
     player.Update(10.0f, Jetpack::OFF);
-    REQUIRE(player.GetSpeed() > config::player::runSpeed);
+    REQUIRE(player.GetSpeed() > Player::runSpeed);
 }
 
 TEST_CASE("Vitesse max", "[Player]")
 {
     auto player = Player{};
     player.Update(1000.0f, Jetpack::OFF);
-    REQUIRE(player.GetSpeed() == config::player::maxRunSpeed);
+    REQUIRE(player.GetSpeed() == Player::maxRunSpeed);
 }
 
 TEST_CASE("Course acceleree", "[Player]")
@@ -65,21 +65,21 @@ TEST_CASE("Course acceleree", "[Player]")
     {
         player.Update(0.01f, Jetpack::OFF);
     }
-    REQUIRE(player.GetX() > config::player::startX + 10.0f * config::player::runSpeed);
+    REQUIRE(player.GetX() > Player::startX + 10.0f * Player::runSpeed);
 }
 
 TEST_CASE("Sol", "[Player]")
 {
     auto player = Player{};
     player.Update(10.0f, Jetpack::OFF);
-    REQUIRE(player.GetY() == config::player::floorY);
+    REQUIRE(player.GetY() == Player::floorY);
 }
 
 TEST_CASE("Jetpack", "[Player]")
 {
     auto player = Player{};
     player.Update(0.1f, Jetpack::ON);
-    REQUIRE(player.GetY() < config::player::floorY);
+    REQUIRE(player.GetY() < Player::floorY);
 }
 
 TEST_CASE("Jetpack allume puis eteint", "[Player]")
@@ -96,7 +96,7 @@ TEST_CASE("Plafond", "[Player]")
 {
     auto player = Player{};
     player.Update(10.0f, Jetpack::ON);
-    REQUIRE(player.GetY() == config::player::ceilingY);
+    REQUIRE(player.GetY() == Player::ceilingY);
 }
 
 TEST_CASE("Chute apres le plafond", "[Player]")
@@ -104,7 +104,7 @@ TEST_CASE("Chute apres le plafond", "[Player]")
     auto player = Player{};
     player.Update(10.0f, Jetpack::ON);
     player.Update(0.1f, Jetpack::OFF);
-    REQUIRE(player.GetY() > config::player::ceilingY);
+    REQUIRE(player.GetY() > Player::ceilingY);
 }
 
 TEST_CASE("Rebonds puis glissade apres un choc", "[Player]")
@@ -127,7 +127,7 @@ TEST_CASE("Rebonds puis glissade apres un choc", "[Player]")
         }
         REQUIRE(player.IsStopped());
         REQUIRE(bounces >= 2);
-        REQUIRE(player.GetY() == config::player::floorY);
+        REQUIRE(player.GetY() == Player::floorY);
         REQUIRE(player.GetSpeed() == 0.0f);
         REQUIRE(player.GetX() > crashX);
     }
@@ -137,7 +137,7 @@ TEST_CASE("Temps pour changer de hauteur", "[Player]")
 {
     auto atCeiling = Player{};
     atCeiling.Update(10.0f, Jetpack::ON);
-    constexpr auto corridor = config::player::floorY - config::player::ceilingY;
+    constexpr auto corridor = Player::floorY - Player::ceilingY;
     for (const auto height : {10.0f, 100.0f, 200.0f, 300.0f, 450.0f, corridor - 10.0f})
     {
         const auto risingTime = static_cast<float>(StepsToShift(Player{}, Jetpack::ON, height)) * timeStep;
@@ -158,7 +158,7 @@ TEST_CASE("Vitesse selon la distance", "[Player]")
             REQUIRE(player.GetSpeed() == Catch::Approx(RunSpeedAt(player.GetX())).epsilon(0.001));
         }
     }
-    REQUIRE(player.GetSpeed() == config::player::maxRunSpeed);
+    REQUIRE(player.GetSpeed() == Player::maxRunSpeed);
 }
 
 TEST_CASE("Contact", "[Player]")
@@ -166,8 +166,8 @@ TEST_CASE("Contact", "[Player]")
     const auto player = Player{};
     const auto x = player.GetX();
     const auto y = player.GetY();
-    const auto width = config::player::width;
-    const auto height = config::player::height;
+    const auto width = Player::width;
+    const auto height = Player::height;
     const auto box = player.GetBox();
     REQUIRE(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
     REQUIRE_FALSE(Zapper{Point{.x = x + width + 30.0f, .y = y - 35.0f},

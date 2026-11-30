@@ -1,5 +1,7 @@
 export module carrotRide.geometry;
 
+import std;
+
 export namespace carrotRide
 {
     struct Point
@@ -19,4 +21,28 @@ export namespace carrotRide
 
         bool operator==(const Box&) const = default;
     };
+
+    struct Ramp
+    {
+        float easy{};
+        float hard{};
+
+        float At(const float difficulty) const
+        {
+            return std::lerp(easy, hard, difficulty);
+        }
+    };
+
+    namespace world
+    {
+        constexpr float width{1280.0f};
+        constexpr float height{720.0f};
+        constexpr float wallThickness{40.0f};
+        constexpr float pixelsPerMeter{50.0f};
+
+        constexpr float MetresToPixels(const float metres)
+        {
+            return metres * pixelsPerMeter;
+        }
+    }
 }

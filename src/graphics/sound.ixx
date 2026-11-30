@@ -2,7 +2,6 @@ export module carrotRide.sound;
 
 import std;
 import raylib;
-import carrotRide.config;
 
 export namespace carrotRide
 {
@@ -55,7 +54,7 @@ export namespace carrotRide
         SoundEffects();
 
     private:
-        AudioDevice device{config::sound::volume};
+        AudioDevice device;
         std::vector<std::unique_ptr<Sound>> screams{};
         std::mt19937 random{std::random_device{}()};
     };

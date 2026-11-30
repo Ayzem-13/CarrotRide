@@ -1,9 +1,9 @@
 export module carrotRide.generator;
 
 import std;
-import carrotRide.config;
 import carrotRide.geometry;
 import carrotRide.obstacle;
+import carrotRide.player;
 
 namespace carrotRide
 {
@@ -26,6 +26,18 @@ export namespace carrotRide
     class Generator
     {
     public:
+        static constexpr std::array directions{
+            Point{.x = 1.0f, .y = 0.0f}, Point{.x = 0.0f, .y = 1.0f},
+            Point{.x = 1.0f, .y = -1.0f}, Point{.x = 1.0f, .y = 1.0f}
+        };
+        static constexpr Ramp maxLength{.easy = 180.0f, .hard = 300.0f};
+        static constexpr Ramp aimChance{.easy = 0.7f, .hard = 1.0f};
+        static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};
+        static constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
+        static constexpr float difficultyDistance{world::MetresToPixels(1500.0f)};
+        static constexpr float missileFromX{Player::startX + world::MetresToPixels(100.0f)};
+        static constexpr Ramp missileChance{.easy = 0.3f, .hard = 1.0f};
+
         std::vector<std::unique_ptr<Obstacle>> Next();
 
         inline float GetEndX() const { return endX; }
@@ -42,8 +54,8 @@ export namespace carrotRide
         std::unique_ptr<Obstacle> MakeBar(Point half, const Box& area, bool rotates);
 
         std::mt19937 random;
-        float endX{config::player::startX};
-        float routeY{config::player::floorY};
+        float endX{Player::startX};
+        float routeY{Player::floorY};
         std::size_t directionIndex{0};
         bool previousBarRotated{false};
         int barsBeforeCalm{0};

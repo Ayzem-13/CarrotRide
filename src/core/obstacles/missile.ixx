@@ -16,6 +16,13 @@ export namespace carrotRide
     class Missile : public Obstacle
     {
     public:
+        static constexpr float width{60.0f};
+        static constexpr float height{30.0f};
+        static constexpr float warningAhead{1040.0f};
+        static constexpr float warningTime{1.0f};
+        static constexpr float lockTime{0.3f};
+        static constexpr float speed{1200.0f};
+
         void Update(float deltaTime, const Box& player) override;
         bool Touches(const Box& box) const override;
         Box GetBounds() const override;

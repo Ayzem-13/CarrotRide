@@ -16,6 +16,9 @@ export namespace carrotRide
     class Game
     {
     public:
+        static constexpr std::chrono::milliseconds timeStep{5};
+        static constexpr std::chrono::milliseconds maxFrameTime{100};
+
         void Update(std::chrono::nanoseconds elapsed, Jetpack jetpack);
         int GetDistance() const;
 

@@ -1,6 +1,5 @@
 export module carrotRide.player;
 
-import carrotRide.config;
 import carrotRide.geometry;
 
 export namespace carrotRide
@@ -14,6 +13,14 @@ export namespace carrotRide
     class Player
     {
     public:
+        static constexpr float width{50.0f};
+        static constexpr float height{100.0f};
+        static constexpr float startX{200.0f};
+        static constexpr float ceilingY{world::wallThickness};
+        static constexpr float floorY{world::height - world::wallThickness - height};
+        static constexpr float runSpeed{400.0f};
+        static constexpr float maxRunSpeed{800.0f};
+
         void Update(float deltaTime, Jetpack jetpack);
         void Crash();
         void Tumble(float deltaTime);
@@ -30,9 +37,9 @@ export namespace carrotRide
     private:
         void Move(float deltaTime, float acceleration);
 
-        float x{config::player::startX};
-        float y{config::player::floorY};
-        float speed{config::player::runSpeed};
+        float x{startX};
+        float y{floorY};
+        float speed{runSpeed};
         float velocityY{0.0f};
         Jetpack jetpack{Jetpack::OFF};
     };

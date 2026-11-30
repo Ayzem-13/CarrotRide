@@ -154,12 +154,11 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, cri au moment du choc, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
-│   │   ├── geometry.ixx  # Types géométriques simples : `Point` et `Box`
+│   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
 │   │   ├── level.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
@@ -185,16 +184,25 @@ CarrotRide/
 ```
 
 Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.cpp` contient le code.
-`config.ixx`, `geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de `.cpp` : ils déclarent des types, des
-constantes ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `MetresToPixels`
-font un petit calcul, écrit directement dans `config.ixx`.
-Tous les réglages du jeu sont des constantes rangées par thème dans `config.ixx` (`config::player`,
-`config::generator`, `config::background`, `config::sprite`, `config::sound`, `config::message`…) : on règle le jeu à un seul
-endroit et les fichiers de code restent légers. Un réglage qui évolue avec la difficulté est une rampe, comme
-`constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`, et un message affiché est un `Label`, comme
-`const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};`. Les distances annoncées plus haut sont écrites en mètres,
-comptés depuis le départ comme le compteur : `player::startX + MetresToPixels(200.0f)` pour les barres
-tournantes, `MetresToPixels(1500.0f)` pour la difficulté maximale.
+`geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de `.cpp` : ils déclarent des types, des constantes
+ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `world::MetresToPixels` font
+un petit calcul, écrit directement dans `geometry.ixx`.
+
+Chaque réglage du jeu est une constante rangée là où elle sert, pour qu'en changer un recompile le moins de
+fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichiers qui l'importent) :
+
+- un réglage lu par d'autres modules ou par les tests est une constante publique de sa classe, comme
+  `Player::floorY`, `Missile::speed`, `Generator::barPause` ou `Game::timeStep` ;
+- un réglage lu par un seul fichier est dans le namespace anonyme de ce `.cpp` : la gravité et le choc dans
+  `player.cpp`, le placement des barres dans `generator.cpp`, les sprites, le décor et les messages dans
+  `renderer.cpp`, les cris dans `sound.cpp`. Le modifier ne recompile que ce fichier ;
+- les dimensions du monde (taille de l'écran, murs, pixels par mètre), partagées par tout le jeu et presque
+  jamais modifiées, sont dans `world`, dans `geometry.ixx`.
+
+Un réglage qui évolue avec la difficulté est une rampe, comme `static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`.
+Les distances annoncées plus haut sont écrites en mètres, comptés depuis le départ comme le compteur :
+`Player::startX + world::MetresToPixels(200.0f)` pour les barres tournantes, `world::MetresToPixels(1500.0f)`
+pour la difficulté maximale.
 
 Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/` et `tests/` sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.

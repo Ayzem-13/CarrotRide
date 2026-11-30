@@ -2,11 +2,18 @@ module carrotRide.sound;
 
 import std;
 import raylib;
-import carrotRide.config;
 import carrotRide.window;
 
 namespace carrotRide
 {
+    namespace
+    {
+        constexpr float volume{0.8f};
+        const std::array<std::string, 3> screamFiles{
+            "sounds/scream_1.mp3", "sounds/scream_2.mp3", "sounds/scream_3.mp3"
+        };
+    }
+
     const char* AudioDeviceError::what() const noexcept
     {
         return "Le son du jeu n'a pas pu etre active";
@@ -56,9 +63,9 @@ namespace carrotRide
         screams[pick(random)]->Play();
     }
 
-    SoundEffects::SoundEffects()
+    SoundEffects::SoundEffects() : device{volume}
     {
-        for (const auto& file : config::sound::screamFiles)
+        for (const auto& file : screamFiles)
         {
             screams.push_back(std::make_unique<Sound>(file));
         }

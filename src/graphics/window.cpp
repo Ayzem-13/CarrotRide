@@ -2,10 +2,14 @@ module carrotRide.window;
 
 import std;
 import raylib;
-import carrotRide.config;
 
 namespace carrotRide
 {
+    namespace
+    {
+        const std::string assetFolder{"assets"};
+    }
+
     const char* WindowCreationError::what() const noexcept
     {
         return "La fenetre du jeu n'a pas pu etre creee";
@@ -82,6 +86,6 @@ namespace carrotRide
 
     std::string AssetPath(const std::string& file)
     {
-        return (std::filesystem::path{raylib::GetApplicationDirectory()} / config::window::assetFolder / file).string();
+        return (std::filesystem::path{raylib::GetApplicationDirectory()} / assetFolder / file).string();
     }
 }
