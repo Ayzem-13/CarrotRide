@@ -146,3 +146,51 @@ TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")
         }
     }
 }
+
+TEST_CASE("La collision suit l'image de l'animation", "[Sprite]")
+{
+    const auto& mask = TestMasks().player;
+    const auto dot = Mask{1, 1, {255}};
+    auto player = Player{};
+    player.Update(timeStep, Jetpack::OFF);
+    const auto first = player.GetSprite(0.0f);
+    const auto next = player.GetSprite(0.08f);
+    REQUIRE(first.cell != next.cell);
+
+    auto onlyInFirst = false;
+    const auto left = first.center.x - first.cell.width * Sprite::scale / 2.0f;
+    const auto top = first.center.y - first.cell.height * Sprite::scale / 2.0f;
+    for (auto y = 0; y < static_cast<int>(first.cell.height) && !onlyInFirst; ++y)
+    {
+        for (auto x = 0; x < static_cast<int>(first.cell.width) && !onlyInFirst; ++x)
+        {
+            const auto probe = Sprite{
+                .cell = Box{.width = 1.0f, .height = 1.0f},
+                .center = Point{.x = left + (static_cast<float>(x) + 0.5f) * Sprite::scale,
+                                .y = top + (static_cast<float>(y) + 0.5f) * Sprite::scale}
+            };
+            onlyInFirst = FindContact(first, mask, probe, dot).has_value()
+                          && !FindContact(next, mask, probe, dot).has_value();
+        }
+    }
+    REQUIRE(onlyInFirst);
+}
+
+TEST_CASE("Une borne qui tourne touche puis ne touche plus", "[Sprite]")
+{
+    const auto& masks = TestMasks();
+    const auto dot = Mask{1, 1, {255}};
+    const auto probe = Sprite{.cell = Box{.width = 1.0f, .height = 1.0f}, .center = Point{.x = 100.0f, .y = 0.0f}};
+    auto zapper = RotatingZapper{Point{.x = -100.0f, .y = 0.0f}, Point{.x = 100.0f, .y = 0.0f}, 32.0f,
+                                 std::numbers::pi_v<float> / 2.0f};
+    const auto touchesProbe = [&]
+    {
+        return std::ranges::any_of(zapper.GetSprites(0.0f), [&](const Sprite& part)
+        {
+            return FindContact(part, masks.Of(part.sheet), probe, dot).has_value();
+        });
+    };
+    REQUIRE(touchesProbe());
+    zapper.Update(1.0f, Box{});
+    REQUIRE_FALSE(touchesProbe());
+}

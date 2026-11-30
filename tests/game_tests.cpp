@@ -2,6 +2,9 @@
 
 import std;
 import carrotRide.game;
+import carrotRide.geometry;
+import carrotRide.level;
+import carrotRide.obstacle;
 import carrotRide.player;
 import carrotRide.sprite;
 import carrotRide.texture;
@@ -109,4 +112,35 @@ TEST_CASE("Distance", "[Game]")
     auto game = Game{42, TestMasks()};
     game.Update(std::chrono::seconds{1}, Jetpack::OFF);
     REQUIRE(game.GetDistance() == 8);
+}
+
+TEST_CASE("Ce qui est dessine ne chevauche jamais un obstacle en jeu", "[Game]")
+{
+    const auto& masks = TestMasks();
+    for (auto seed = 1u; seed <= 100u; ++seed)
+    {
+        auto game = Game{seed, masks};
+        auto random = std::mt19937{seed};
+        auto jetpack = Jetpack::OFF;
+        for (auto step = 0; step < 4000 && game.GetState() == GameState::PLAYING; ++step)
+        {
+            if (step % 10 == 0)
+            {
+                jetpack = std::bernoulli_distribution{0.5}(random) ? Jetpack::ON : Jetpack::OFF;
+            }
+            game.Update(Game::timeStep, jetpack);
+            const auto time = game.GetTime();
+            const auto player = game.GetPlayer().GetSprite(time);
+            const auto cameraX = game.GetPlayer().GetX() - Player::startX;
+            const auto screenPixels = Point{.x = cameraX - std::floor(cameraX)};
+            const auto drawnOverlap = std::ranges::any_of(game.GetLevel().GetObstacles(), [&](const auto& obstacle)
+            {
+                return std::ranges::any_of(obstacle->GetSprites(time), [&](const Sprite& part)
+                {
+                    return FindContact(player, masks.player, part, masks.Of(part.sheet), screenPixels).has_value();
+                });
+            });
+            REQUIRE_FALSE((game.GetState() == GameState::PLAYING && drawnOverlap));
+        }
+    }
 }

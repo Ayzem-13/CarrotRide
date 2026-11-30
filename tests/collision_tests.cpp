@@ -88,3 +88,13 @@ TEST_CASE("Sprites eloignes", "[Collision]")
     REQUIRE_FALSE(Touch(first, big, At(500.0f, 0.0f, big), big));
     REQUIRE(Touch(first, big, At(100.0f, 0.0f, big, 45.0f), big));
 }
+
+TEST_CASE("Masque asymetrique tourne de 45 degres a une position non entiere", "[Collision]")
+{
+    const auto leftEnd = Mask{4, 1, {255, 0, 0, 0}};
+    const auto dot = Full(1, 1);
+    const auto probe = At(8.18f, 8.58f, dot);
+    REQUIRE(Touch(At(10.3f, 10.7f, leftEnd, 45.0f), leftEnd, probe, dot));
+    REQUIRE_FALSE(Touch(At(10.3f, 10.7f, leftEnd), leftEnd, probe, dot));
+    REQUIRE_FALSE(Touch(At(10.3f, 10.7f, leftEnd, -45.0f), leftEnd, probe, dot));
+}
