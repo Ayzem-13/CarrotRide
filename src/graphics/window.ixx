@@ -56,4 +56,6 @@ export namespace carrotRide
         Camera(Camera&&) = delete;
         Camera& operator=(Camera&&) = delete;
     };
+
+    std::string AssetPath(const std::string& file);
 }

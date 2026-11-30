@@ -10,6 +10,7 @@ export namespace raylib
     using ::Vector2;
     using ::Rectangle;
     using ::Texture2D;
+    using ::Sound;
     using ::Camera2D;
 
     using ::InitWindow;
@@ -38,6 +39,15 @@ export namespace raylib
     using ::UnloadTexture;
     using ::DrawTexturePro;
     using ::Fade;
+
+    using ::InitAudioDevice;
+    using ::CloseAudioDevice;
+    using ::IsAudioDeviceReady;
+    using ::SetMasterVolume;
+    using ::LoadSound;
+    using ::IsSoundValid;
+    using ::UnloadSound;
+    using ::PlaySound;
 
     constexpr Color white{.r = 255, .g = 255, .b = 255, .a = 255};
     constexpr Color black{.r = 0, .g = 0, .b = 0, .a = 255};

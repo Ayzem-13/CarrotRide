@@ -2,6 +2,7 @@ module carrotRide.window;
 
 import std;
 import raylib;
+import carrotRide.config;
 
 namespace carrotRide
 {
@@ -77,5 +78,10 @@ namespace carrotRide
     Camera::~Camera()
     {
         raylib::EndMode2D();
+    }
+
+    std::string AssetPath(const std::string& file)
+    {
+        return (std::filesystem::path{raylib::GetApplicationDirectory()} / config::window::assetFolder / file).string();
     }
 }

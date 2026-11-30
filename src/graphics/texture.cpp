@@ -2,19 +2,11 @@ module carrotRide.texture;
 
 import std;
 import raylib;
-import carrotRide.config;
 import carrotRide.geometry;
+import carrotRide.window;
 
 namespace carrotRide
 {
-    namespace
-    {
-        std::string AssetPath(const std::string& file)
-        {
-            return (std::filesystem::path{raylib::GetApplicationDirectory()} / config::sprite::folder / file).string();
-        }
-    }
-
     TextureLoadError::TextureLoadError(const std::string& file)
         : std::runtime_error{std::format("L'image {} n'a pas pu etre chargee", file)}
     {

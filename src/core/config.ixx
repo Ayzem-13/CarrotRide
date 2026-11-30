@@ -44,6 +44,7 @@ export namespace carrotRide::config
         constexpr unsigned int height{720};
         constexpr unsigned int targetFps{60};
         const std::string title{"CarrotRide"};
+        const std::string assetFolder{"assets"};
     }
 
     namespace game
@@ -129,7 +130,6 @@ export namespace carrotRide::config
 
     namespace sprite
     {
-        const std::string folder{"assets"};
         constexpr float scale{2.0f};
         const std::string playerFile{"player.png"};
         constexpr Point playerCell{.x = 64.0f, .y = 64.0f};
@@ -161,6 +161,12 @@ export namespace carrotRide::config
         const Layer hills{.file = "bg_hills.png", .scroll = 0.72f};
         const Layer ground{.file = "ground.png", .scroll = 1.0f, .y = 588.0f};
         constexpr float ceilingShade{0.5f};
+    }
+
+    namespace sound
+    {
+        constexpr float volume{0.8f};
+        const std::array<std::string, 3> screamFiles{"scream_1.mp3", "scream_2.mp3", "scream_3.mp3"};
     }
 
     namespace message

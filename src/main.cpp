@@ -3,6 +3,7 @@ import carrotRide.config;
 import carrotRide.game;
 import carrotRide.player;
 import carrotRide.renderer;
+import carrotRide.sound;
 import carrotRide.window;
 
 namespace
@@ -16,6 +17,7 @@ namespace
             config::window::title, config::window::targetFps
         };
         const auto renderer = Renderer{};
+        auto soundEffects = SoundEffects{};
 
         auto randomDevice = std::random_device{};
         auto game = Game{randomDevice()};
@@ -30,9 +32,14 @@ namespace
 
             const auto currentTime = std::chrono::steady_clock::now();
             const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
+            const auto wasPlaying = game.GetState() == GameState::PLAYING;
             game.Update(std::min<std::chrono::nanoseconds>(currentTime - previousTime, config::game::maxFrameTime),
                         jetpack);
             previousTime = currentTime;
+            if (wasPlaying && game.GetState() == GameState::CRASHING)
+            {
+                soundEffects.PlayScream();
+            }
 
             renderer.Draw(game);
         }

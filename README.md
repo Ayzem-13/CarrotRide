@@ -30,7 +30,8 @@ longtemps pour que le missile soit passé et que le joueur revienne sur le chemi
 barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
-Toucher une barre ou un missile fait perdre : la joueuse est projetée, rebondit de moins en moins haut
+Toucher une barre ou un missile fait perdre : la joueuse crie (un cri tiré au hasard parmi trois),
+est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter, et seulement alors « Perdu ! » s'affiche.
 Le but est d'aller **le plus loin possible**.
 
@@ -52,7 +53,7 @@ une barre sans faire perdre. Le générateur réserve la hauteur de ce rectangle
 Les bornes des barres et le fer à cheval dépassent un peu de leur zone de collision : ces
 frôlements-là sont pardonnés.
 
-Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, clavier, caméra 2D).
+Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, son, clavier, caméra 2D).
 
 Périmètre volontairement réduit pour tenir dans le délai (rendu le 3 décembre, oral le
 4 décembre) : pas de pièces, pas de pouvoirs, pas de véhicules, pas de niveaux
@@ -89,6 +90,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
+- [x] Cri au moment du choc, tiré au hasard parmi trois sons
 
 ## Critères d'évaluation
 
@@ -140,14 +142,14 @@ Sous CLion : ouvrir le dossier, puis lancer la cible `CarrotRide` ou `tests`.
 ```
 CarrotRide/
 ├── CMakeLists.txt        # Configuration du projet (C++23, modules, warnings = erreurs)
-├── assets/               # Images du jeu (pixel art), copiées à côté de l'exécutable à chaque compilation
+├── assets/               # Images (pixel art) et sons du jeu, copiés à côté de l'exécutable à chaque compilation
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, recommencer, dessin) et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, cri au moment du choc, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
@@ -169,9 +171,11 @@ CarrotRide/
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, barres, missiles, personnage, distance, message de défaite
 │       ├── renderer.cpp
+│       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
+│       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique (RAII : chargée à la construction, libérée à la destruction)
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII)
+│       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
@@ -182,7 +186,7 @@ Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.
 constantes ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `MetresToPixels`
 font un petit calcul, écrit directement dans `config.ixx`.
 Tous les réglages du jeu sont des constantes rangées par thème dans `config.ixx` (`config::player`,
-`config::generator`, `config::background`, `config::sprite`, `config::message`…) : on règle le jeu à un seul
+`config::generator`, `config::background`, `config::sprite`, `config::sound`, `config::message`…) : on règle le jeu à un seul
 endroit et les fichiers de code restent légers. Un réglage qui évolue avec la difficulté est une rampe, comme
 `constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`, et un message affiché est un `Label`, comme
 `const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};`. Les distances annoncées plus haut sont écrites en mètres,
