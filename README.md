@@ -47,11 +47,15 @@ course, avec des images rangées dans `assets/` :
   l'angle de la barre (ils suivent aussi les barres tournantes) ;
 - le missile est un **fer à cheval** qui tourne sur lui-même, avec des traits de vitesse derrière lui.
 
-La zone de collision de la joueuse est un rectangle de 50 × 100 px qui la couvre de la tête aux
-pieds : seuls les cheveux qui flottent, la queue, la flamme et l'arrière du jetpack peuvent frôler
-une barre sans faire perdre. Le générateur réserve la hauteur de ce rectangle sur le chemin caché.
-Les bornes des barres et le fer à cheval dépassent un peu de leur zone de collision : ces
-frôlements-là sont pardonnés.
+Les collisions sont **au pixel près** : on perd seulement quand un pixel plein de la joueuse touche
+un pixel plein d'une borne, de l'éclair ou du fer à cheval, tels qu'ils sont dessinés à l'écran
+(même image d'animation, rotation, agrandissement ×2 et décalage de la caméra compris). Les cheveux
+et le jetpack comptent ; on peut en revanche passer dans le trou du fer à cheval ou entre les
+zigzags de l'éclair. Le test se fait en deux temps, comme dans les jeux 2D classiques : d'abord des
+formes englobantes simples et rapides, puis, seulement si elles se touchent, la comparaison des
+pixels. Les masques de pixels sont lus une fois dans les PNG. Le générateur réserve la place du
+dessin entier de la joueuse (110 × 116 px) et des bornes, donc le chemin caché reste toujours
+franchissable. Les traits de vitesse et le panneau d'alerte sont des effets : ils ne touchent pas.
 
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, son, clavier, caméra 2D).
 
@@ -71,6 +75,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Couloir : sol et plafond, départ en courant au sol
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
 - [x] Collisions : toucher une barre fait perdre
+- [x] Collisions au pixel près : masques lus dans les sprites, rotation et agrandissement compris
 - [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
@@ -152,14 +157,14 @@ CarrotRide/
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, cri au moment du choc, recommencer, dessin) et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
-│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien) et `Animation` (quelle case selon le temps)
+│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
 │   │   ├── level.cpp
@@ -169,7 +174,7 @@ CarrotRide/
 │   │   │   ├── zapper.cpp
 │   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
 │   │   │   └── missile.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), temps pour changer de hauteur
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
@@ -177,9 +182,9 @@ CarrotRide/
 │       ├── renderer.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp
-│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique (RAII : chargée à la construction, libérée à la destruction)
+│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre, image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace et Entrée), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
@@ -201,7 +206,7 @@ fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichi
 - les dimensions du monde (taille de l'écran, murs, pixels par mètre), partagées par tout le jeu et presque
   jamais modifiées, sont dans `world`, dans `geometry.ixx`.
 
-Un réglage qui évolue avec la difficulté est une rampe, comme `static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};`.
+Un réglage qui évolue avec la difficulté est une rampe, comme `static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.2f};`.
 Les distances annoncées plus haut sont écrites en mètres, comptés depuis le départ comme le compteur :
 `Player::startX + world::MetresToPixels(200.0f)` pour les barres tournantes, `world::MetresToPixels(1500.0f)`
 pour la difficulté maximale.

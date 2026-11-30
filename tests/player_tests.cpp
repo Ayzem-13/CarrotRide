@@ -170,8 +170,8 @@ TEST_CASE("Contact", "[Player]")
     const auto height = Player::height;
     const auto box = player.GetBox();
     REQUIRE(Zapper{Point{.x = x + 50.0f, .y = y - 35.0f}, Point{.x = x + 50.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
-    REQUIRE_FALSE(Zapper{Point{.x = x + width + 30.0f, .y = y - 35.0f},
-                         Point{.x = x + width + 30.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
-    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + height + 30.0f},
-                         Point{.x = x + 50.0f, .y = y + height + 130.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + width + 45.0f, .y = y - 35.0f},
+                         Point{.x = x + width + 45.0f, .y = y + 65.0f}, 60.0f}.Touches(box));
+    REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + height + 45.0f},
+                         Point{.x = x + 50.0f, .y = y + height + 145.0f}, 60.0f}.Touches(box));
 }

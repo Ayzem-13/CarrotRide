@@ -14,8 +14,8 @@ export namespace carrotRide
     class Player
     {
     public:
-        static constexpr float width{50.0f};
-        static constexpr float height{100.0f};
+        static constexpr float width{110.0f};
+        static constexpr float height{116.0f};
         static constexpr float startX{200.0f};
         static constexpr float ceilingY{world::wallThickness};
         static constexpr float floorY{world::height - world::wallThickness - height};

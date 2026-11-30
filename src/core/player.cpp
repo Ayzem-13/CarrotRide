@@ -21,7 +21,7 @@ namespace carrotRide
         }
 
         constexpr Point cell{.x = 64.0f, .y = 64.0f};
-        constexpr Point torso{.x = 41.5f, .y = 32.0f};
+        constexpr Point visibleCorner{.x = 2.0f, .y = 2.0f};
 
         namespace animation
         {
@@ -92,8 +92,8 @@ namespace carrotRide
         return Sprite{
             .sheet = Sheet::PLAYER,
             .cell = CurrentAnimation().CellAt(cell, time),
-            .center = Point{.x = x + width / 2.0f + (cell.x / 2.0f - torso.x) * Sprite::scale,
-                            .y = y + height / 2.0f + (cell.y / 2.0f - torso.y) * Sprite::scale}
+            .center = Point{.x = x + (cell.x / 2.0f - visibleCorner.x) * Sprite::scale,
+                            .y = y + (cell.y / 2.0f - visibleCorner.y) * Sprite::scale}
         };
     }
 

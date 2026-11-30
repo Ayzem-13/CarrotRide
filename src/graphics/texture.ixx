@@ -3,13 +3,14 @@ export module carrotRide.texture;
 import std;
 import raylib;
 import carrotRide.geometry;
+import carrotRide.sprite;
 
 export namespace carrotRide
 {
-    class TextureLoadError : public std::runtime_error
+    class ImageLoadError : public std::runtime_error
     {
     public:
-        explicit TextureLoadError(const std::string& file);
+        explicit ImageLoadError(const std::string& file);
     };
 
     class Texture
@@ -31,4 +32,24 @@ export namespace carrotRide
     private:
         raylib::Texture2D texture;
     };
+
+    class Image
+    {
+    public:
+        Mask ToMask() const;
+
+        explicit Image(const std::string& file);
+        ~Image();
+
+        Image(const Image&) = delete;
+        Image& operator=(const Image&) = delete;
+        Image(Image&&) = delete;
+        Image& operator=(Image&&) = delete;
+
+    private:
+        raylib::Image image;
+    };
+
+    std::string SheetFile(Sheet sheet);
+    Masks LoadMasks();
 }

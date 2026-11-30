@@ -3,6 +3,7 @@ export module carrotRide.game;
 import std;
 import carrotRide.level;
 import carrotRide.player;
+import carrotRide.sprite;
 
 export namespace carrotRide
 {
@@ -27,12 +28,13 @@ export namespace carrotRide
         inline const Level& GetLevel() const { return level; }
         inline GameState GetState() const { return state; }
 
-        explicit Game(unsigned int seed);
+        Game(unsigned int seed, const Masks& masks);
 
     private:
         void StepPlaying(Jetpack jetpack);
         void StepCrashing();
 
+        std::reference_wrapper<const Masks> masks;
         Player player{};
         Level level;
         GameState state{GameState::PLAYING};

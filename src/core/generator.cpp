@@ -11,7 +11,7 @@ namespace carrotRide
 {
     namespace
     {
-        constexpr float barThickness{30.0f};
+        constexpr float barThickness{32.0f};
         constexpr float wallMargin{10.0f};
         constexpr float minY{world::wallThickness + wallMargin};
         constexpr float maxY{world::height - world::wallThickness - wallMargin};
@@ -145,6 +145,14 @@ namespace carrotRide
         {
             top = std::uniform_real_distribution{std::max(minY, routeY - shape.height),
                                                  std::min(maxY - shape.height, routeY + Player::height)}(random);
+        }
+        const auto lastTopWithRoomBelow = Player::floorY - laneSlack - shape.height;
+        const auto firstTopWithRoomAbove = Player::ceilingY + Player::height + laneSlack;
+        if (top > lastTopWithRoomBelow && top < firstTopWithRoomAbove)
+        {
+            top = top - lastTopWithRoomBelow < firstTopWithRoomAbove - top
+                      ? lastTopWithRoomBelow
+                      : firstTopWithRoomAbove;
         }
         const auto fromY = routeY;
         const auto above = top - Player::height - laneSlack;

@@ -81,6 +81,7 @@ target_sources(tests
 # bibliothèque pour les tests unitaires
 include(cmake/catch2.cmake)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain std-cxx-modules raylib)
+add_dependencies(tests assets)
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)

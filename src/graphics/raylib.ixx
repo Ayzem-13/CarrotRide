@@ -10,6 +10,7 @@ export namespace raylib
     using ::Vector2;
     using ::Rectangle;
     using ::Texture2D;
+    using ::Image;
     using ::Sound;
     using ::Camera2D;
 
@@ -34,6 +35,10 @@ export namespace raylib
     using ::DrawRectangleV;
     using ::DrawText;
     using ::MeasureText;
+    using ::LoadImage;
+    using ::IsImageValid;
+    using ::UnloadImage;
+    using ::GetImageColor;
     using ::LoadTexture;
     using ::IsTextureValid;
     using ::UnloadTexture;

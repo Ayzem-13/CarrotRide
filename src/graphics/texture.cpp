@@ -3,11 +3,12 @@ module carrotRide.texture;
 import std;
 import raylib;
 import carrotRide.geometry;
+import carrotRide.sprite;
 import carrotRide.window;
 
 namespace carrotRide
 {
-    TextureLoadError::TextureLoadError(const std::string& file)
+    ImageLoadError::ImageLoadError(const std::string& file)
         : std::runtime_error{std::format("L'image {} n'a pas pu etre chargee", file)}
     {
     }
@@ -29,12 +30,65 @@ namespace carrotRide
     {
         if (!raylib::IsTextureValid(texture))
         {
-            throw TextureLoadError{file};
+            throw ImageLoadError{file};
         }
     }
 
     Texture::~Texture()
     {
         raylib::UnloadTexture(texture);
+    }
+
+    Mask Image::ToMask() const
+    {
+        auto alpha = std::vector<std::uint8_t>{};
+        alpha.reserve(static_cast<std::size_t>(image.width * image.height));
+        for (auto y = 0; y < image.height; ++y)
+        {
+            for (auto x = 0; x < image.width; ++x)
+            {
+                alpha.push_back(raylib::GetImageColor(image, x, y).a);
+            }
+        }
+        return Mask{image.width, image.height, std::move(alpha)};
+    }
+
+    Image::Image(const std::string& file) : image{raylib::LoadImage(AssetPath(file).c_str())}
+    {
+        if (!raylib::IsImageValid(image))
+        {
+            throw ImageLoadError{file};
+        }
+    }
+
+    Image::~Image()
+    {
+        raylib::UnloadImage(image);
+    }
+
+    std::string SheetFile(const Sheet sheet)
+    {
+        switch (sheet)
+        {
+        case Sheet::PLAYER:
+            return "sprites/player.png";
+        case Sheet::POST:
+            return "sprites/barrier_post.png";
+        case Sheet::BEAM:
+            return "sprites/barrier_beam.png";
+        case Sheet::HORSESHOE:
+            return "sprites/horseshoe.png";
+        }
+        std::unreachable();
+    }
+
+    Masks LoadMasks()
+    {
+        return Masks{
+            .player = Image{SheetFile(Sheet::PLAYER)}.ToMask(),
+            .post = Image{SheetFile(Sheet::POST)}.ToMask(),
+            .beam = Image{SheetFile(Sheet::BEAM)}.ToMask(),
+            .horseshoe = Image{SheetFile(Sheet::HORSESHOE)}.ToMask()
+        };
     }
 }

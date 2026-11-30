@@ -18,8 +18,8 @@ export namespace carrotRide
     class Missile : public Obstacle
     {
     public:
-        static constexpr float width{60.0f};
-        static constexpr float height{30.0f};
+        static constexpr float width{68.0f};
+        static constexpr float height{68.0f};
         static constexpr float warningAhead{1040.0f};
         static constexpr float warningTime{1.0f};
         static constexpr float lockTime{0.3f};

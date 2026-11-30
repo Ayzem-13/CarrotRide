@@ -2,6 +2,7 @@
 
 import std;
 import carrotRide.geometry;
+import carrotRide.sprite;
 import carrotRide.zapper;
 
 using namespace carrotRide;
@@ -63,38 +64,51 @@ TEST_CASE("Coins vides de la boite englobante", "[Zapper]")
     REQUIRE_FALSE(bar.Touches(Square(0.0f, 250.0f)));
 }
 
-TEST_CASE("Bout rond", "[Zapper]")
+TEST_CASE("Bouts ronds qui couvrent les bornes", "[Zapper]")
 {
     const auto diagonal = Diagonal();
     REQUIRE(diagonal.Touches(Square(290.0f, 290.0f)));
-    REQUIRE(diagonal.Touches(Square(310.0f, 310.0f)));
-    REQUIRE_FALSE(diagonal.Touches(Square(311.0f, 311.0f)));
+    REQUIRE(diagonal.Touches(Square(329.0f, 329.0f)));
+    REQUIRE_FALSE(diagonal.Touches(Square(330.0f, 330.0f)));
 
     const auto horizontal = Horizontal();
-    REQUIRE(horizontal.Touches(Square(310.0f, 175.0f)));
-    REQUIRE_FALSE(horizontal.Touches(Square(311.0f, 211.0f)));
+    REQUIRE(horizontal.Touches(Square(329.0f, 229.0f)));
+    REQUIRE_FALSE(horizontal.Touches(Square(330.0f, 230.0f)));
 }
 
 TEST_CASE("Bords qui se touchent", "[Zapper]")
 {
     const auto horizontal = Horizontal();
-    REQUIRE_FALSE(horizontal.Touches(Square(35.0f, 160.0f)));
-    REQUIRE_FALSE(horizontal.Touches(Square(315.0f, 160.0f)));
+    REQUIRE_FALSE(horizontal.Touches(Square(8.0f, 160.0f)));
+    REQUIRE_FALSE(horizontal.Touches(Square(342.0f, 160.0f)));
     REQUIRE_FALSE(horizontal.Touches(Square(150.0f, 135.0f)));
     REQUIRE_FALSE(horizontal.Touches(Square(150.0f, 215.0f)));
 
     const auto vertical = Vertical();
     REQUIRE_FALSE(vertical.Touches(Square(135.0f, 150.0f)));
     REQUIRE_FALSE(vertical.Touches(Square(215.0f, 150.0f)));
-    REQUIRE_FALSE(vertical.Touches(Square(160.0f, 35.0f)));
-    REQUIRE_FALSE(vertical.Touches(Square(160.0f, 315.0f)));
+    REQUIRE_FALSE(vertical.Touches(Square(160.0f, 8.0f)));
+    REQUIRE_FALSE(vertical.Touches(Square(160.0f, 342.0f)));
 }
 
-TEST_CASE("Boite englobante", "[Zapper]")
+TEST_CASE("La boite englobante contient tout le dessin", "[Zapper]")
 {
-    REQUIRE(Horizontal().GetBounds() == Box{.x = 85.0f, .y = 185.0f, .width = 230.0f, .height = 30.0f});
-    REQUIRE(Vertical().GetBounds() == Box{.x = 185.0f, .y = 85.0f, .width = 30.0f, .height = 230.0f});
-    REQUIRE(Diagonal().GetBounds() == Box{.x = -15.0f, .y = -15.0f, .width = 330.0f, .height = 330.0f});
+    for (const auto& bar : {Horizontal(), Vertical(), Diagonal()})
+    {
+        const auto bounds = bar.GetBounds();
+        for (const auto& sprite : bar.GetSprites(0.0f))
+        {
+            const auto angle = sprite.rotation * std::numbers::pi_v<float> / 180.0f;
+            const auto halfWidth = sprite.cell.width * Sprite::scale / 2.0f;
+            const auto halfHeight = sprite.cell.height * Sprite::scale / 2.0f;
+            const auto reachX = std::abs(halfWidth * std::cos(angle)) + std::abs(halfHeight * std::sin(angle));
+            const auto reachY = std::abs(halfWidth * std::sin(angle)) + std::abs(halfHeight * std::cos(angle));
+            REQUIRE(sprite.center.x - reachX >= Catch::Approx(bounds.x).margin(0.01f));
+            REQUIRE(sprite.center.y - reachY >= Catch::Approx(bounds.y).margin(0.01f));
+            REQUIRE(sprite.center.x + reachX <= Catch::Approx(bounds.x + bounds.width).margin(0.01f));
+            REQUIRE(sprite.center.y + reachY <= Catch::Approx(bounds.y + bounds.height).margin(0.01f));
+        }
+    }
 }
 
 TEST_CASE("Barre tournante", "[Zapper]")
@@ -130,6 +144,6 @@ TEST_CASE("Barre tournante en biais", "[Zapper]")
     auto bar = Turning(std::numbers::pi_v<float> / 4.0f);
     bar.Update(1.0f, Box{});
     REQUIRE(bar.Touches(Square(40.0f, 40.0f)));
-    REQUIRE_FALSE(bar.Touches(Square(86.0f, 50.0f)));
-    REQUIRE_FALSE(bar.Touches(Square(50.0f, 86.0f)));
+    REQUIRE_FALSE(bar.Touches(Square(115.0f, 50.0f)));
+    REQUIRE_FALSE(bar.Touches(Square(50.0f, 115.0f)));
 }

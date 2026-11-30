@@ -1,5 +1,6 @@
 export module carrotRide.sprite;
 
+import std;
 import carrotRide.geometry;
 
 export namespace carrotRide
@@ -31,4 +32,33 @@ export namespace carrotRide
         Point center{};
         float rotation{};
     };
+
+    class Mask
+    {
+    public:
+        bool IsSolid(int x, int y) const;
+
+        inline int GetWidth() const { return width; }
+        inline int GetHeight() const { return height; }
+
+        Mask(int width, int height, std::vector<std::uint8_t> alpha);
+
+    private:
+        int width;
+        int height;
+        std::vector<std::uint8_t> alpha;
+    };
+
+    struct Masks
+    {
+        Mask player;
+        Mask post;
+        Mask beam;
+        Mask horseshoe;
+
+        const Mask& Of(Sheet sheet) const;
+    };
+
+    std::optional<Point> FindContact(const Sprite& first, const Mask& firstMask,
+                                     const Sprite& second, const Mask& secondMask, Point pixelGrid = {});
 }

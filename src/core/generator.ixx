@@ -32,7 +32,7 @@ export namespace carrotRide
         };
         static constexpr Ramp maxLength{.easy = 180.0f, .hard = 300.0f};
         static constexpr Ramp aimChance{.easy = 0.7f, .hard = 1.0f};
-        static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.25f};
+        static constexpr Ramp barPause{.easy = 1.0f, .hard = 0.2f};
         static constexpr Ramp rotatingChance{.easy = 0.0f, .hard = 0.25f};
         static constexpr float difficultyDistance{world::MetresToPixels(1500.0f)};
         static constexpr float missileFromX{Player::startX + world::MetresToPixels(100.0f)};

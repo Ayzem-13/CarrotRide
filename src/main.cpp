@@ -4,6 +4,7 @@ import carrotRide.geometry;
 import carrotRide.player;
 import carrotRide.renderer;
 import carrotRide.sound;
+import carrotRide.texture;
 import carrotRide.window;
 
 namespace
@@ -21,16 +22,17 @@ namespace
         };
         const auto renderer = Renderer{};
         auto soundEffects = SoundEffects{};
+        const auto masks = LoadMasks();
 
         auto randomDevice = std::random_device{};
-        auto game = Game{randomDevice()};
+        auto game = Game{randomDevice(), masks};
         auto previousTime = std::chrono::steady_clock::now();
 
         while (window.IsOpen())
         {
             if (game.GetState() == GameState::LOST && window.IsEnterPressed())
             {
-                game = Game{randomDevice()};
+                game = Game{randomDevice(), masks};
             }
 
             const auto currentTime = std::chrono::steady_clock::now();

@@ -2,9 +2,11 @@ module carrotRide.game;
 
 import std;
 import carrotRide.geometry;
+import carrotRide.geometry;
 import carrotRide.level;
 import carrotRide.obstacle;
 import carrotRide.player;
+import carrotRide.sprite;
 
 namespace carrotRide
 {
@@ -18,6 +20,7 @@ namespace carrotRide
         pendingTime += elapsed;
         while (state != GameState::LOST && pendingTime >= timeStep)
         {
+            ++steps;
             if (state == GameState::PLAYING)
             {
                 StepPlaying(jetpack);
@@ -27,7 +30,6 @@ namespace carrotRide
                 StepCrashing();
             }
             pendingTime -= timeStep;
-            ++steps;
         }
     }
 
@@ -41,7 +43,7 @@ namespace carrotRide
         return static_cast<float>(steps) * stepSeconds;
     }
 
-    Game::Game(const unsigned int seed) : level{seed}
+    Game::Game(const unsigned int seed, const Masks& masks) : masks{masks}, level{seed}
     {
     }
 
@@ -50,9 +52,19 @@ namespace carrotRide
         player.Update(stepSeconds, jetpack);
         level.Update(stepSeconds, player.GetBox());
 
+        const auto box = player.GetBox();
+        const auto sprite = player.GetSprite(GetTime());
+        const auto cameraX = player.GetX() - Player::startX;
+        const auto screenPixels = Point{.x = cameraX - std::floor(cameraX)};
+        const auto& playerMask = masks.get().Of(sprite.sheet);
         const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
         {
-            return obstacle->Touches(player.GetBox());
+            return obstacle->Touches(box)
+                   && std::ranges::any_of(obstacle->GetSprites(GetTime()), [&](const Sprite& part)
+                   {
+                       return FindContact(sprite, playerMask, part, masks.get().Of(part.sheet), screenPixels)
+                           .has_value();
+                   });
         });
         if (touchesObstacle)
         {

@@ -31,10 +31,6 @@ namespace carrotRide
 
         namespace art
         {
-            const std::string playerFile{"sprites/player.png"};
-            const std::string postFile{"sprites/barrier_post.png"};
-            const std::string beamFile{"sprites/barrier_beam.png"};
-            const std::string horseshoeFile{"sprites/horseshoe.png"};
             const std::string speedLinesFile{"sprites/speed_lines.png"};
             const std::string warningFile{"sprites/warning.png"};
             constexpr Point warningCell{.x = 26.0f, .y = 26.0f};
@@ -117,8 +113,8 @@ namespace carrotRide
 
     Renderer::Renderer()
         : sky{background::sky.file}, stadium{background::stadium.file}, hills{background::hills.file},
-          ground{background::ground.file}, playerSheet{art::playerFile}, post{art::postFile},
-          beam{art::beamFile}, horseshoe{art::horseshoeFile}, speedLines{art::speedLinesFile},
+          ground{background::ground.file}, playerSheet{SheetFile(Sheet::PLAYER)}, post{SheetFile(Sheet::POST)},
+          beam{SheetFile(Sheet::BEAM)}, horseshoe{SheetFile(Sheet::HORSESHOE)}, speedLines{art::speedLinesFile},
           warning{art::warningFile}
     {
     }

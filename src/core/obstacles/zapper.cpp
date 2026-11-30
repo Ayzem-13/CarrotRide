@@ -14,6 +14,11 @@ namespace carrotRide
         constexpr Animation beam{.frameCount = 3, .frameTime = 0.1f};
         constexpr float beamOverlap{1.0f};
 
+        float PostReach()
+        {
+            return std::hypot(postCell.x, postCell.y) * Sprite::scale / 2.0f;
+        }
+
         bool CircleTouches(const Point center, const float radius, const Box& box)
         {
             const auto nearestX = std::clamp(center.x, box.x, box.x + box.width);
@@ -46,13 +51,12 @@ namespace carrotRide
         const auto overlapsAlong = distanceAlong < length / 2.0f + boxReachAlong;
         const auto overlapsAcross = distanceAcross < thickness / 2.0f + boxReachAcross;
         const auto touchesBar = overlapsX && overlapsY && overlapsAlong && overlapsAcross;
-        const auto radius = thickness / 2.0f;
-        return touchesBar || CircleTouches(start, radius, box) || CircleTouches(end, radius, box);
+        return touchesBar || CircleTouches(start, PostReach(), box) || CircleTouches(end, PostReach(), box);
     }
 
     Box Zapper::GetBounds() const
     {
-        const auto radius = thickness / 2.0f;
+        const auto radius = PostReach();
         const auto left = std::min(start.x, end.x) - radius;
         const auto top = std::min(start.y, end.y) - radius;
         return Box{
@@ -100,7 +104,7 @@ namespace carrotRide
 
     Box RotatingZapper::GetBounds() const
     {
-        const auto radius = halfLength + thickness / 2.0f;
+        const auto radius = halfLength + PostReach();
         return Box{
             .x = center.x - radius,
             .y = center.y - radius,

@@ -6,12 +6,19 @@ import carrotRide.geometry;
 import carrotRide.missile;
 import carrotRide.player;
 import carrotRide.sprite;
+import carrotRide.texture;
 import carrotRide.zapper;
 
 using namespace carrotRide;
 
 namespace
 {
+    const Masks& TestMasks()
+    {
+        static const auto masks = LoadMasks();
+        return masks;
+    }
+
     constexpr auto timeStep = std::chrono::duration<float>{Game::timeStep}.count();
     constexpr auto playerCell = 64.0f;
 
@@ -57,7 +64,7 @@ TEST_CASE("Animation de la joueuse selon son etat", "[Sprite]")
 
 TEST_CASE("L'horloge du jeu avance par pas fixes", "[Sprite]")
 {
-    auto game = Game{42};
+    auto game = Game{42, TestMasks()};
     REQUIRE(game.GetTime() == 0.0f);
     game.Update(std::chrono::milliseconds{12}, Jetpack::OFF);
     REQUIRE(game.GetTime() == Catch::Approx(2.0f * timeStep));
@@ -102,4 +109,40 @@ TEST_CASE("Fer a cheval seulement en vol", "[Sprite]")
     REQUIRE(sprites.size() == 1);
     REQUIRE(sprites.front().sheet == Sheet::HORSESHOE);
     REQUIRE(sprites.front().center == missile.GetPosition());
+}
+
+TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")
+{
+    const auto& mask = TestMasks().player;
+    auto running = Player{};
+    running.Update(timeStep, Jetpack::OFF);
+    auto flying = Player{};
+    flying.Update(0.3f, Jetpack::ON);
+    auto falling = flying;
+    falling.Update(timeStep, Jetpack::OFF);
+    for (const auto& player : {running, flying, falling})
+    {
+        const auto box = player.GetBox();
+        for (auto step = 0; step < 100; ++step)
+        {
+            const auto sprite = player.GetSprite(static_cast<float>(step) * 0.01f);
+            const auto left = sprite.center.x - sprite.cell.width * Sprite::scale / 2.0f;
+            const auto top = sprite.center.y - sprite.cell.height * Sprite::scale / 2.0f;
+            for (auto y = 0; y < static_cast<int>(sprite.cell.height); ++y)
+            {
+                for (auto x = 0; x < static_cast<int>(sprite.cell.width); ++x)
+                {
+                    if (mask.IsSolid(static_cast<int>(sprite.cell.x) + x, static_cast<int>(sprite.cell.y) + y))
+                    {
+                        const auto pixelX = left + static_cast<float>(x) * Sprite::scale;
+                        const auto pixelY = top + static_cast<float>(y) * Sprite::scale;
+                        REQUIRE(pixelX >= box.x);
+                        REQUIRE(pixelX + Sprite::scale <= box.x + box.width);
+                        REQUIRE(pixelY >= box.y);
+                        REQUIRE(pixelY + Sprite::scale <= box.y + box.height);
+                    }
+                }
+            }
+        }
+    }
 }
