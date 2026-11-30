@@ -143,6 +143,9 @@ Sous CLion : ouvrir le dossier, puis lancer la cible `CarrotRide` ou `tests`.
 CarrotRide/
 ├── CMakeLists.txt        # Configuration du projet (C++23, modules, warnings = erreurs)
 ├── assets/               # Images (pixel art) et sons du jeu, copiés à côté de l'exécutable à chaque compilation
+│   ├── background/       # Décor en parallaxe : ciel, stade, collines, piste
+│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte
+│   └── sounds/           # Cris au moment du choc
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake

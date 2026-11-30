@@ -131,7 +131,7 @@ export namespace carrotRide::config
     namespace sprite
     {
         constexpr float scale{2.0f};
-        const std::string playerFile{"player.png"};
+        const std::string playerFile{"sprites/player.png"};
         constexpr Point playerCell{.x = 64.0f, .y = 64.0f};
         constexpr Point playerTorso{.x = 41.5f, .y = 32.0f};
         constexpr Animation run{.row = 0, .frameCount = 8, .frameTime = 0.08f};
@@ -139,16 +139,16 @@ export namespace carrotRide::config
         constexpr Animation fall{.row = 3, .frameCount = 4, .frameTime = 0.1f};
         constexpr Animation tumble{.row = 6, .frameCount = 3, .frameTime = 0.1f};
         constexpr Animation stunned{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
-        const std::string postFile{"barrier_post.png"};
-        const std::string beamFile{"barrier_beam.png"};
+        const std::string postFile{"sprites/barrier_post.png"};
+        const std::string beamFile{"sprites/barrier_beam.png"};
         constexpr Point beamCell{.x = 22.0f, .y = 16.0f};
         constexpr Animation beam{.frameCount = 3, .frameTime = 0.1f};
         constexpr float beamOverlap{1.0f};
-        const std::string horseshoeFile{"horseshoe.png"};
+        const std::string horseshoeFile{"sprites/horseshoe.png"};
         constexpr Point horseshoeCell{.x = 34.0f, .y = 34.0f};
         constexpr Animation horseshoe{.frameCount = 4, .frameTime = 0.07f};
-        const std::string speedLinesFile{"speed_lines.png"};
-        const std::string warningFile{"warning.png"};
+        const std::string speedLinesFile{"sprites/speed_lines.png"};
+        const std::string warningFile{"sprites/warning.png"};
         constexpr Point warningCell{.x = 26.0f, .y = 26.0f};
         constexpr Animation warning{.frameCount = 2, .frameTime = 0.15f};
         constexpr Animation locked{.frameCount = 1, .frameTime = 1.0f};
@@ -156,17 +156,19 @@ export namespace carrotRide::config
 
     namespace background
     {
-        const Layer sky{.file = "bg_sky.png", .scroll = 0.12f};
-        const Layer stadium{.file = "bg_stadium.png", .scroll = 0.38f};
-        const Layer hills{.file = "bg_hills.png", .scroll = 0.72f};
-        const Layer ground{.file = "ground.png", .scroll = 1.0f, .y = 588.0f};
+        const Layer sky{.file = "background/sky.png", .scroll = 0.12f};
+        const Layer stadium{.file = "background/stadium.png", .scroll = 0.38f};
+        const Layer hills{.file = "background/hills.png", .scroll = 0.72f};
+        const Layer ground{.file = "background/ground.png", .scroll = 1.0f, .y = 588.0f};
         constexpr float ceilingShade{0.5f};
     }
 
     namespace sound
     {
         constexpr float volume{0.8f};
-        const std::array<std::string, 3> screamFiles{"scream_1.mp3", "scream_2.mp3", "scream_3.mp3"};
+        const std::array<std::string, 3> screamFiles{
+            "sounds/scream_1.mp3", "sounds/scream_2.mp3", "sounds/scream_3.mp3"
+        };
     }
 
     namespace message
