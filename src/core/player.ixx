@@ -15,6 +15,10 @@ export namespace carrotRide
     {
     public:
         void Update(float deltaTime, Jetpack jetpack);
+        void Crash();
+        void Tumble(float deltaTime);
+        bool IsStopped() const;
+        bool IsOnFloor() const;
         Box GetBox() const;
 
         inline float GetX() const { return x; }
@@ -24,6 +28,8 @@ export namespace carrotRide
         inline Jetpack GetJetpack() const { return jetpack; }
 
     private:
+        void Move(float deltaTime, float acceleration);
+
         float x{config::player::startX};
         float y{config::player::floorY};
         float speed{config::player::runSpeed};

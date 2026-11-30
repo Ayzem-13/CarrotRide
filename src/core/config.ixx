@@ -78,6 +78,14 @@ export namespace carrotRide::config
         constexpr float runAcceleration{6.0f};
     }
 
+    namespace crash
+    {
+        constexpr float kick{600.0f};
+        constexpr float bounce{0.5f};
+        constexpr float minBounceSpeed{100.0f};
+        constexpr float friction{400.0f};
+    }
+
     namespace generator
     {
         constexpr std::array directions{
@@ -128,7 +136,8 @@ export namespace carrotRide::config
         constexpr Animation run{.row = 0, .frameCount = 8, .frameTime = 0.08f};
         constexpr Animation fly{.row = 2, .frameCount = 8, .frameTime = 0.08f};
         constexpr Animation fall{.row = 3, .frameCount = 4, .frameTime = 0.1f};
-        constexpr Animation hit{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
+        constexpr Animation tumble{.row = 6, .frameCount = 3, .frameTime = 0.1f};
+        constexpr Animation stunned{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
         const std::string postFile{"barrier_post.png"};
         const std::string beamFile{"barrier_beam.png"};
         constexpr Point beamCell{.x = 22.0f, .y = 16.0f};

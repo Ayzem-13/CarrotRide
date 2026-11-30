@@ -29,15 +29,15 @@ namespace carrotRide
         const config::Animation& ChooseAnimation(const Game& game)
         {
             const auto& player = game.GetPlayer();
-            if (game.GetState() == GameState::LOST)
+            if (game.GetState() != GameState::PLAYING)
             {
-                return config::sprite::hit;
+                return player.IsOnFloor() ? config::sprite::stunned : config::sprite::tumble;
             }
             if (player.GetJetpack() == Jetpack::ON)
             {
                 return config::sprite::fly;
             }
-            if (player.GetY() >= config::player::floorY)
+            if (player.IsOnFloor())
             {
                 return config::sprite::run;
             }

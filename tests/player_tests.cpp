@@ -107,6 +107,32 @@ TEST_CASE("Chute apres le plafond", "[Player]")
     REQUIRE(player.GetY() > config::player::ceilingY);
 }
 
+TEST_CASE("Rebonds puis glissade apres un choc", "[Player]")
+{
+    auto atCeiling = Player{};
+    atCeiling.Update(10.0f, Jetpack::ON);
+    for (auto player : {Player{}, atCeiling})
+    {
+        const auto crashX = player.GetX();
+        player.Crash();
+        auto bounces = 0;
+        for (auto step = 0; step < 2000 && !player.IsStopped(); ++step)
+        {
+            const auto wasFalling = player.GetVelocityY() > 0.0f;
+            player.Tumble(timeStep);
+            if (wasFalling && player.GetVelocityY() < 0.0f)
+            {
+                ++bounces;
+            }
+        }
+        REQUIRE(player.IsStopped());
+        REQUIRE(bounces >= 2);
+        REQUIRE(player.GetY() == config::player::floorY);
+        REQUIRE(player.GetSpeed() == 0.0f);
+        REQUIRE(player.GetX() > crashX);
+    }
+}
+
 TEST_CASE("Temps pour changer de hauteur", "[Player]")
 {
     auto atCeiling = Player{};

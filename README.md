@@ -30,7 +30,9 @@ longtemps pour que le missile soit passé et que le joueur revienne sur le chemi
 barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
-La partie s'arrête dès qu'on touche une barre ou un missile : le but est d'aller **le plus loin possible**.
+Toucher une barre ou un missile fait perdre : la joueuse est projetée, rebondit de moins en moins haut
+sur la piste, puis glisse sur le dos jusqu'à s'arrêter, et seulement alors « Perdu ! » s'affiche.
+Le but est d'aller **le plus loin possible**.
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
 concentrer sur la logique. Il a maintenant son habillage en pixel art, sur le thème d'une piste de
@@ -39,7 +41,7 @@ course, avec des images rangées dans `assets/` :
 - le décor (ciel, stade, collines et piste) défile en **parallaxe** : chaque couche avance à sa
   propre vitesse, plus lentement quand elle est loin, ce qui donne de la profondeur ;
 - la joueuse est **animée** : elle court au sol, vole quand le jetpack est allumé, tombe quand on le
-  relâche et reste assommée à la défaite ;
+  relâche, se débat pendant les rebonds après un choc et finit allongée sur la piste ;
 - chaque barre est faite de deux **bornes** reliées par un **arc électrique animé**, tournés selon
   l'angle de la barre (ils suivent aussi les barres tournantes) ;
 - le missile est un **fer à cheval** qui tourne sur lui-même, avec des traits de vitesse derrière lui.
@@ -85,6 +87,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
+- [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
 
 ## Critères d'évaluation
 
@@ -146,7 +149,7 @@ CarrotRide/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── config.ixx    # Tous les réglages du jeu (constantes et rampes de difficulté)
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état, distance
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
@@ -159,7 +162,7 @@ CarrotRide/
 │   │   │   ├── zapper.cpp
 │   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol)
 │   │   │   └── missile.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), temps pour changer de hauteur
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)

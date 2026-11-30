@@ -8,25 +8,25 @@ import carrotRide.player;
 
 namespace carrotRide
 {
-    void Game::Update(const std::chrono::nanoseconds elapsed, const Jetpack jetpack)
+    namespace
     {
         constexpr auto timeStep = std::chrono::duration<float>{config::game::timeStep}.count();
+    }
 
+    void Game::Update(const std::chrono::nanoseconds elapsed, const Jetpack jetpack)
+    {
         pendingTime += elapsed;
-        while (state == GameState::PLAYING && pendingTime >= config::game::timeStep)
+        while (state != GameState::LOST && pendingTime >= config::game::timeStep)
         {
-            player.Update(timeStep, jetpack);
-            level.Update(timeStep, player.GetBox());
-            pendingTime -= config::game::timeStep;
-
-            const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
+            if (state == GameState::PLAYING)
             {
-                return obstacle->Touches(player.GetBox());
-            });
-            if (touchesObstacle)
-            {
-                state = GameState::LOST;
+                StepPlaying(jetpack);
             }
+            else
+            {
+                StepCrashing();
+            }
+            pendingTime -= config::game::timeStep;
         }
     }
 
@@ -37,5 +37,31 @@ namespace carrotRide
 
     Game::Game(const unsigned int seed) : level{seed}
     {
+    }
+
+    void Game::StepPlaying(const Jetpack jetpack)
+    {
+        player.Update(timeStep, jetpack);
+        level.Update(timeStep, player.GetBox());
+
+        const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
+        {
+            return obstacle->Touches(player.GetBox());
+        });
+        if (touchesObstacle)
+        {
+            player.Crash();
+            state = GameState::CRASHING;
+        }
+    }
+
+    void Game::StepCrashing()
+    {
+        player.Tumble(timeStep);
+        level.Update(timeStep, player.GetBox());
+        if (player.IsStopped())
+        {
+            state = GameState::LOST;
+        }
     }
 }

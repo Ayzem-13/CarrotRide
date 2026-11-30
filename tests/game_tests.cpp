@@ -72,8 +72,23 @@ TEST_CASE("Rester au milieu fait perdre", "[Game]")
             const auto belowMiddle = player.GetY() + 0.1f * player.GetVelocityY() > middleY;
             game.Update(config::game::timeStep, belowMiddle ? Jetpack::ON : Jetpack::OFF);
         }
-        REQUIRE(game.GetState() == GameState::LOST);
+        REQUIRE(game.GetState() == GameState::CRASHING);
     }
+}
+
+TEST_CASE("Rebonds avant de perdre", "[Game]")
+{
+    auto game = Game{42};
+    while (game.GetState() == GameState::PLAYING)
+    {
+        game.Update(config::game::timeStep, Jetpack::OFF);
+    }
+    REQUIRE(game.GetState() == GameState::CRASHING);
+    const auto crashDistance = game.GetDistance();
+    game.Update(std::chrono::seconds{10}, Jetpack::ON);
+    REQUIRE(game.GetState() == GameState::LOST);
+    REQUIRE(game.GetDistance() > crashDistance);
+    REQUIRE(game.GetPlayer().GetY() == config::player::floorY);
 }
 
 TEST_CASE("Distance", "[Game]")

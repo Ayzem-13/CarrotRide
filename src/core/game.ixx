@@ -9,6 +9,7 @@ export namespace carrotRide
     enum class GameState
     {
         PLAYING,
+        CRASHING,
         LOST
     };
 
@@ -25,6 +26,9 @@ export namespace carrotRide
         explicit Game(unsigned int seed);
 
     private:
+        void StepPlaying(Jetpack jetpack);
+        void StepCrashing();
+
         Player player{};
         Level level;
         GameState state{GameState::PLAYING};
