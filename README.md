@@ -35,7 +35,9 @@ Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 15
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 Toucher une barre ou un missile fait perdre : la joueuse crie (un cri tiré au hasard parmi trois),
 est projetée, rebondit de moins en moins haut
-sur la piste, puis glisse sur le dos jusqu'à s'arrêter, et seulement alors « Perdu ! » s'affiche.
+sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
+résultats de la Satsuma Cup, dessiné en pixel art : « PERDU ! », la distance parcourue, le record
+de la session et un bouton « REJOUER » qui clignote (touche Entrée).
 Le but est d'aller **le plus loin possible**.
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -82,6 +84,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
+- [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
 - [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
@@ -154,14 +157,15 @@ CarrotRide/
 ├── assets/               # Images (pixel art) et sons du jeu, copiés à côté de l'exécutable à chaque compilation
 │   ├── background/       # Décor en parallaxe : ciel, stade, collines, piste
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte
-│   └── sounds/           # Cris au moment du choc
+│   ├── sounds/           # Cris au moment du choc
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER »
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, recommencer, dessin) et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
@@ -182,7 +186,7 @@ CarrotRide/
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, sprites donnés par le cœur, panneau d'alerte, distance, message de défaite
+│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, sprites donnés par le cœur, panneau d'alerte, distance, tableau de résultats
 │       ├── renderer.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp

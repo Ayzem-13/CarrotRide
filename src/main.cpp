@@ -27,6 +27,7 @@ namespace
         auto randomDevice = std::random_device{};
         auto game = Game{randomDevice(), masks};
         auto previousTime = std::chrono::steady_clock::now();
+        auto record = 0;
 
         while (window.IsOpen())
         {
@@ -46,7 +47,11 @@ namespace
                 soundEffects.PlayScream();
             }
 
-            renderer.Draw(game);
+            if (game.GetState() == GameState::LOST)
+            {
+                record = std::max(record, game.GetDistance());
+            }
+            renderer.Draw(game, record);
         }
     }
 }

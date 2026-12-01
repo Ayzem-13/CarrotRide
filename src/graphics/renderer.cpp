@@ -22,13 +22,6 @@ namespace carrotRide
             float y{};
         };
 
-        struct Label
-        {
-            std::string text{};
-            int y{};
-            int fontSize{};
-        };
-
         namespace art
         {
             const std::string speedLinesFile{"sprites/speed_lines.png"};
@@ -49,11 +42,31 @@ namespace carrotRide
 
         namespace message
         {
-            const Label lost{.text = "Perdu !", .y = 280, .fontSize = 80};
-            const Label restart{.text = "Appuie sur Entrée pour rejouer", .y = 380, .fontSize = 30};
             constexpr int distanceY{5};
             constexpr int distanceFontSize{30};
             constexpr float lostShade{0.4f};
+        }
+
+        namespace board
+        {
+            const std::string panelFile{"ui/panel.png"};
+            const std::string titleFile{"ui/title_lost.png"};
+            const std::string distanceLabelFile{"ui/label_distance.png"};
+            const std::string recordLabelFile{"ui/label_record.png"};
+            const std::string digitsFile{"ui/digits.png"};
+            const std::string buttonFile{"ui/button_retry.png"};
+            constexpr Point title{.x = 30.0f, .y = 23.0f};
+            constexpr Point distanceLabel{.x = 28.0f, .y = 64.0f};
+            constexpr Point recordLabel{.x = 28.0f, .y = 82.0f};
+            constexpr float distanceRow{60.0f};
+            constexpr float recordRow{78.0f};
+            constexpr float unitX{182.0f};
+            constexpr float unitGap{3.0f};
+            constexpr Point digitCell{.x = 10.0f, .y = 14.0f};
+            constexpr int unitGlyph{10};
+            constexpr Point button{.x = 46.0f, .y = 101.0f};
+            constexpr Point buttonCell{.x = 128.0f, .y = 28.0f};
+            constexpr float buttonBlink{0.5f};
         }
 
         Box Around(const Point center, const float width, const float height)
@@ -105,9 +118,34 @@ namespace carrotRide
             }
         }
 
-        void DrawLabel(const Frame& frame, const Label& label, const raylib::Color color)
+        void DrawOnBoard(const Texture& texture, const Box& source, const Point origin, const Point position)
         {
-            frame.DrawCenteredText(label.text, label.y, label.fontSize, color);
+            texture.Draw(source, Box{.x = origin.x + position.x * Sprite::scale,
+                                     .y = origin.y + position.y * Sprite::scale,
+                                     .width = source.width * Sprite::scale,
+                                     .height = source.height * Sprite::scale});
+        }
+
+        Box Whole(const Texture& texture)
+        {
+            return Box{.width = texture.GetWidth(), .height = texture.GetHeight()};
+        }
+
+        void DrawNumber(const Texture& digits, const int value, const Point origin, const float row)
+        {
+            const auto text = std::to_string(value);
+            const auto left = board::unitX - board::unitGap - board::digitCell.x * static_cast<float>(text.size());
+            const auto glyph = [&](const int index)
+            {
+                return Box{.x = static_cast<float>(index) * board::digitCell.x, .width = board::digitCell.x,
+                           .height = board::digitCell.y};
+            };
+            for (auto index = std::size_t{0}; index < text.size(); ++index)
+            {
+                const auto x = left + board::digitCell.x * static_cast<float>(index);
+                DrawOnBoard(digits, glyph(text[index] - '0'), origin, Point{.x = x, .y = row});
+            }
+            DrawOnBoard(digits, glyph(board::unitGlyph), origin, Point{.x = board::unitX, .y = row});
         }
     }
 
@@ -115,11 +153,13 @@ namespace carrotRide
         : sky{background::sky.file}, stadium{background::stadium.file}, hills{background::hills.file},
           ground{background::ground.file}, playerSheet{SheetFile(Sheet::PLAYER)}, post{SheetFile(Sheet::POST)},
           beam{SheetFile(Sheet::BEAM)}, horseshoe{SheetFile(Sheet::HORSESHOE)}, speedLines{art::speedLinesFile},
-          warning{art::warningFile}
+          warning{art::warningFile}, panel{board::panelFile}, titleLost{board::titleFile},
+          labelDistance{board::distanceLabelFile}, labelRecord{board::recordLabelFile}, digits{board::digitsFile},
+          retryButton{board::buttonFile}
     {
     }
 
-    void Renderer::Draw(const Game& game) const
+    void Renderer::Draw(const Game& game, const int record) const
     {
         constexpr auto screenWidth = world::width;
         constexpr auto wallThickness = world::wallThickness;
@@ -155,9 +195,24 @@ namespace carrotRide
         {
             frame.DrawRectangle(0.0f, 0.0f, screenWidth, world::height,
                                 raylib::Fade(raylib::black, message::lostShade));
-            DrawLabel(frame, message::lost, raylib::red);
-            DrawLabel(frame, message::restart, raylib::rayWhite);
+            DrawResultBoard(game.GetDistance(), record);
         }
+    }
+
+    void Renderer::DrawResultBoard(const int distance, const int record) const
+    {
+        const auto origin = Point{.x = (world::width - panel.GetWidth() * Sprite::scale) / 2.0f,
+                                  .y = (world::height - panel.GetHeight() * Sprite::scale) / 2.0f};
+        DrawOnBoard(panel, Whole(panel), origin, Point{});
+        DrawOnBoard(titleLost, Whole(titleLost), origin, board::title);
+        DrawOnBoard(labelDistance, Whole(labelDistance), origin, board::distanceLabel);
+        DrawOnBoard(labelRecord, Whole(labelRecord), origin, board::recordLabel);
+        DrawNumber(digits, distance, origin, board::distanceRow);
+        DrawNumber(digits, record, origin, board::recordRow);
+        const auto highlighted = static_cast<int>(raylib::GetTime() / board::buttonBlink) % 2;
+        const auto buttonFrame = Box{.y = static_cast<float>(highlighted) * board::buttonCell.y,
+                                     .width = board::buttonCell.x, .height = board::buttonCell.y};
+        DrawOnBoard(retryButton, buttonFrame, origin, board::button);
     }
 
     const Texture& Renderer::TextureOf(const Sheet sheet) const
