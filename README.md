@@ -46,6 +46,8 @@ course, avec des images rangées dans `assets/` :
 
 - le décor (ciel, stade, collines et piste) défile en **parallaxe** : chaque couche avance à sa
   propre vitesse, plus lentement quand elle est loin, ce qui donne de la profondeur ;
+- la **nuit tombe** à partir de 500 m : le même hippodrome passe en fondu sur 100 m du jour au
+  crépuscule, puis à une course nocturne sous les projecteurs ;
 - la joueuse est **animée** : elle court au sol, vole quand le jetpack est allumé, tombe quand on le
   relâche, se débat pendant les rebonds après un choc et finit allongée sur la piste ;
 - chaque barre est faite de deux **bornes** reliées par un **arc électrique animé**, tournés selon
@@ -99,6 +101,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
 - [x] Salves de missiles : de 1 à 3 missiles espacés de 0,7 s selon la distance
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
+- [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -156,6 +159,8 @@ CarrotRide/
 ├── CMakeLists.txt        # Configuration du projet (C++23, modules, warnings = erreurs)
 ├── assets/               # Images (pixel art) et sons du jeu, copiés à côté de l'exécutable à chaque compilation
 │   ├── background/       # Décor en parallaxe : ciel, stade, collines, piste
+│   │   ├── day/          # L'hippodrome de jour
+│   │   └── night/        # Le même hippodrome de nuit, sous les projecteurs
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte
 │   ├── sounds/           # Cris au moment du choc
 │   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER »
@@ -167,9 +172,9 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance, tombée de la nuit (`GetNightfall`)
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
@@ -187,9 +192,9 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor, plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour puis de nuit par-dessus selon la tombée de la nuit, plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
 │       │   ├── renderer.cpp
-│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur)
+│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
 │       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse et des obstacles, dessine un `Sprite` donné par le cœur
 │       │   ├── sprite_sheets.cpp

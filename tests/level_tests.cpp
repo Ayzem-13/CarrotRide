@@ -324,6 +324,27 @@ TEST_CASE("Missiles seulement apres 100 m", "[Level]")
     }
 }
 
+TEST_CASE("La nuit tombe progressivement a partir de 500 m", "[Level]")
+{
+    constexpr auto nightfallX = Player::startX + world::MetresToPixels(500.0f);
+    REQUIRE(Generator::nightfallX == nightfallX);
+    REQUIRE(NightfallAt(Player::startX) == 0.0f);
+    REQUIRE(NightfallAt(nightfallX) == 0.0f);
+    REQUIRE(NightfallAt(hardEndX) == 1.0f);
+
+    auto previous = 0.0f;
+    auto dusk = false;
+    for (auto x = nightfallX; x < hardEndX; x += 10.0f)
+    {
+        const auto nightfall = NightfallAt(x);
+        REQUIRE(nightfall >= previous);
+        REQUIRE(nightfall - previous < 0.01f);
+        dusk = dusk || (nightfall > 0.4f && nightfall < 0.6f);
+        previous = nightfall;
+    }
+    REQUIRE(dusk);
+}
+
 TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")
 {
     for (auto seed = 1u; seed <= 20u; ++seed)

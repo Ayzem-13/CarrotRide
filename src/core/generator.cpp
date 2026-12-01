@@ -26,6 +26,7 @@ namespace carrotRide
         constexpr float maxRotatingLength{200.0f};
         constexpr float rotationSpeed{2.0f};
         constexpr float clockwiseChance{0.5f};
+        constexpr float duskLength{world::MetresToPixels(100.0f)};
 
         Point GetHalfBar(const Point direction, const float length)
         {
@@ -89,6 +90,11 @@ namespace carrotRide
         const auto bounds = obstacles.back()->GetBounds();
         endX = bounds.x + bounds.width;
         return obstacles;
+    }
+
+    float NightfallAt(const float x)
+    {
+        return std::clamp((x - Generator::nightfallX) / duskLength, 0.0f, 1.0f);
     }
 
     Generator::Generator(const unsigned int seed) : random{seed}

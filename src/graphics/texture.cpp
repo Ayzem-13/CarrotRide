@@ -13,7 +13,7 @@ namespace carrotRide
     {
     }
 
-    void Texture::Draw(const Box& source, const Box& destination, const float rotation) const
+    void Texture::Draw(const Box& source, const Box& destination, const float rotation, const float opacity) const
     {
         const auto origin = raylib::Vector2{.x = destination.width / 2.0f, .y = destination.height / 2.0f};
         raylib::DrawTexturePro(
@@ -23,7 +23,7 @@ namespace carrotRide
                 .x = destination.x + origin.x, .y = destination.y + origin.y,
                 .width = destination.width, .height = destination.height
             },
-            origin, rotation, raylib::white);
+            origin, rotation, raylib::Fade(raylib::white, opacity));
     }
 
     void Texture::DrawCentered(const Box& source, const Point center, const float rotation) const

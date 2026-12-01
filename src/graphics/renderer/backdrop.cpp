@@ -11,13 +11,14 @@ namespace carrotRide
     {
     }
 
-    void ParallaxLayer::Draw(const float cameraX) const
+    void ParallaxLayer::Draw(const float cameraX, const float opacity) const
     {
         const auto width = texture.GetWidth() * Sprite::scale;
         const auto height = texture.GetHeight() * Sprite::scale;
         const auto left = -std::fmod(cameraX * scroll, width);
-        texture.Draw(texture.GetBounds(), Box{.x = left, .y = y, .width = width, .height = height});
-        texture.Draw(texture.GetBounds(), Box{.x = left + width, .y = y, .width = width, .height = height});
+        texture.Draw(texture.GetBounds(), Box{.x = left, .y = y, .width = width, .height = height}, 0.0f, opacity);
+        texture.Draw(texture.GetBounds(), Box{.x = left + width, .y = y, .width = width, .height = height}, 0.0f,
+                     opacity);
     }
 
     Backdrop::Backdrop(const Scenery& scenery)
@@ -25,11 +26,11 @@ namespace carrotRide
     {
     }
 
-    void Backdrop::Draw(const float cameraX) const
+    void Backdrop::Draw(const float cameraX, const float opacity) const
     {
-        sky.Draw(cameraX);
-        stadium.Draw(cameraX);
-        hills.Draw(cameraX);
-        ground.Draw(cameraX);
+        sky.Draw(cameraX, opacity);
+        stadium.Draw(cameraX, opacity);
+        hills.Draw(cameraX, opacity);
+        ground.Draw(cameraX, opacity);
     }
 }

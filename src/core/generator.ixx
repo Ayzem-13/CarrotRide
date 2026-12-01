@@ -39,6 +39,7 @@ export namespace carrotRide
         static constexpr Ramp missileChance{.easy = 0.3f, .hard = 1.0f};
         static constexpr Ramp missileCount{.easy = 1.0f, .hard = 3.0f};
         static constexpr float missileInterval{0.7f};
+        static constexpr float nightfallX{Player::startX + world::MetresToPixels(500.0f)};
 
         std::vector<std::unique_ptr<Obstacle>> Next();
 
@@ -62,4 +63,6 @@ export namespace carrotRide
         bool previousBarRotated{false};
         int barsBeforeCalm{0};
     };
+
+    float NightfallAt(float x);
 }

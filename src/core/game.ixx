@@ -23,6 +23,7 @@ export namespace carrotRide
         void Update(std::chrono::nanoseconds elapsed, Jetpack jetpack);
         int GetDistance() const;
         float GetTime() const;
+        float GetNightfall() const;
 
         inline const Player& GetPlayer() const { return player; }
         inline const Level& GetLevel() const { return level; }

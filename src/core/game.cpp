@@ -1,7 +1,7 @@
 module carrotRide.game;
 
 import std;
-import carrotRide.geometry;
+import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.level;
 import carrotRide.obstacle;
@@ -41,6 +41,11 @@ namespace carrotRide
     float Game::GetTime() const
     {
         return static_cast<float>(steps) * stepSeconds;
+    }
+
+    float Game::GetNightfall() const
+    {
+        return NightfallAt(player.GetX());
     }
 
     Game::Game(const unsigned int seed, const Masks& masks) : masks{masks}, level{seed}

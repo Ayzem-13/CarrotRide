@@ -13,12 +13,22 @@ namespace carrotRide
 {
     namespace
     {
-        const Scenery daytime{
-            .sky = {.file = "background/sky.png", .scroll = 0.12f},
-            .stadium = {.file = "background/stadium.png", .scroll = 0.38f},
-            .hills = {.file = "background/hills.png", .scroll = 0.72f},
-            .ground = {.file = "background/ground.png", .scroll = 1.0f, .y = 588.0f}
-        };
+        constexpr float skyScroll{0.12f};
+        constexpr float stadiumScroll{0.38f};
+        constexpr float hillsScroll{0.72f};
+        constexpr float groundScroll{1.0f};
+        constexpr float groundY{588.0f};
+
+        Scenery SceneryIn(const std::string& folder)
+        {
+            return Scenery{
+                .sky = {.file = folder + "/sky.png", .scroll = skyScroll},
+                .stadium = {.file = folder + "/stadium.png", .scroll = stadiumScroll},
+                .hills = {.file = folder + "/hills.png", .scroll = hillsScroll},
+                .ground = {.file = folder + "/ground.png", .scroll = groundScroll, .y = groundY}
+            };
+        }
+
         constexpr float ceilingShade{0.5f};
 
         namespace message
@@ -29,7 +39,7 @@ namespace carrotRide
         }
     }
 
-    Renderer::Renderer() : backdrop{daytime}
+    Renderer::Renderer() : daytime{SceneryIn("background/day")}, night{SceneryIn("background/night")}
     {
     }
 
@@ -38,7 +48,8 @@ namespace carrotRide
         const auto& player = game.GetPlayer();
         const auto time = game.GetTime();
         const auto frame = Frame{raylib::rayWhite};
-        backdrop.Draw(player.GetX());
+        daytime.Draw(player.GetX());
+        night.Draw(player.GetX(), game.GetNightfall());
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::wallThickness, raylib::Fade(raylib::black, ceilingShade));
         {
             const auto camera = Camera{player.GetX(), Player::startX};

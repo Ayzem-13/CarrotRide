@@ -16,7 +16,7 @@ export namespace carrotRide
     class Texture
     {
     public:
-        void Draw(const Box& source, const Box& destination, float rotation = 0.0f) const;
+        void Draw(const Box& source, const Box& destination, float rotation = 0.0f, float opacity = 1.0f) const;
         void DrawCentered(const Box& source, Point center, float rotation = 0.0f) const;
 
         inline float GetWidth() const { return static_cast<float>(texture.width); }

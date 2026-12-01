@@ -26,7 +26,7 @@ namespace carrotRide
     class ParallaxLayer
     {
     public:
-        void Draw(float cameraX) const;
+        void Draw(float cameraX, float opacity) const;
 
         explicit ParallaxLayer(const Layer& layer);
 
@@ -42,7 +42,7 @@ export namespace carrotRide
     class Backdrop
     {
     public:
-        void Draw(float cameraX) const;
+        void Draw(float cameraX, float opacity = 1.0f) const;
 
         explicit Backdrop(const Scenery& scenery);
 

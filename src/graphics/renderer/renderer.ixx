@@ -16,7 +16,8 @@ export namespace carrotRide
         Renderer();
 
     private:
-        Backdrop backdrop;
+        Backdrop daytime;
+        Backdrop night;
         SpriteSheets sheets;
         MissileEffects missileEffects;
         ResultBoard resultBoard;
