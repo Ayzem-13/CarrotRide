@@ -10,6 +10,7 @@ export namespace carrotRide
         std::string file{};
         float scroll{};
         float y{};
+        int frames{1};
     };
 
     struct Scenery
@@ -26,7 +27,7 @@ namespace carrotRide
     class ParallaxLayer
     {
     public:
-        void Draw(float cameraX, float opacity) const;
+        void Draw(float cameraX, float opacity, int frame) const;
 
         explicit ParallaxLayer(const Layer& layer);
 
@@ -34,6 +35,7 @@ namespace carrotRide
         Texture texture;
         float scroll;
         float y;
+        int frames;
     };
 }
 
@@ -42,7 +44,7 @@ export namespace carrotRide
     class Backdrop
     {
     public:
-        void Draw(float cameraX, float opacity = 1.0f) const;
+        void Draw(float cameraX, float opacity = 1.0f, int frame = 0) const;
 
         explicit Backdrop(const Scenery& scenery);
 

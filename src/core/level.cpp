@@ -27,6 +27,28 @@ namespace carrotRide
         });
     }
 
+    void Level::Remove(const Obstacle& obstacle)
+    {
+        std::erase_if(obstacles, [&](const auto& kept)
+        {
+            return kept.get() == &obstacle;
+        });
+    }
+
+    void Level::StartLive(const float playerX)
+    {
+        ClearAhead(playerX);
+        generator.StartLive(playerX);
+        FillUntil(playerX + lookAhead);
+    }
+
+    void Level::EndLive(const float playerX)
+    {
+        ClearAhead(playerX);
+        generator.Resume(playerX);
+        FillUntil(playerX + lookAhead);
+    }
+
     Level::Level(const unsigned int seed) : generator{seed}
     {
         FillUntil(Player::startX + lookAhead);
@@ -38,5 +60,14 @@ namespace carrotRide
         {
             std::ranges::move(generator.Next(), std::back_inserter(obstacles));
         }
+    }
+
+    void Level::ClearAhead(const float playerX)
+    {
+        std::erase_if(obstacles, [&](const auto& obstacle)
+        {
+            const auto bounds = obstacle->GetBounds();
+            return bounds.x + bounds.width > playerX;
+        });
     }
 }

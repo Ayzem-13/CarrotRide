@@ -3,6 +3,7 @@ export module carrotRide.renderer;
 import carrotRide.backdrop;
 import carrotRide.game;
 import carrotRide.missileEffects;
+import carrotRide.popups;
 import carrotRide.resultBoard;
 import carrotRide.spriteSheets;
 
@@ -18,8 +19,10 @@ export namespace carrotRide
     private:
         Backdrop daytime;
         Backdrop night;
+        Backdrop liveStage;
         SpriteSheets sheets;
         MissileEffects missileEffects;
+        Popups popups;
         ResultBoard resultBoard;
     };
 }

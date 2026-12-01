@@ -40,8 +40,11 @@ export namespace carrotRide
         static constexpr Ramp missileCount{.easy = 1.0f, .hard = 3.0f};
         static constexpr float missileInterval{0.7f};
         static constexpr float nightfallX{Player::startX + world::MetresToPixels(500.0f)};
+        static constexpr float goldenCarrotFromX{Player::startX + world::MetresToPixels(150.0f)};
 
         std::vector<std::unique_ptr<Obstacle>> Next();
+        void StartLive(float x);
+        void Resume(float x);
 
         inline float GetEndX() const { return endX; }
 
@@ -50,6 +53,7 @@ export namespace carrotRide
     private:
         Pause NextPause(float difficulty);
         bool ChooseMissile(float difficulty);
+        bool ChooseGoldenCarrot();
         BarChoice ChooseBar(bool warmUp, float difficulty);
         std::size_t PickDirection(std::size_t avoided, std::size_t alsoAvoided);
         Box PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);
@@ -64,6 +68,7 @@ export namespace carrotRide
         std::size_t directionIndex{0};
         bool previousBarRotated{false};
         int barsBeforeCalm{0};
+        bool livePending{false};
     };
 
     float NightfallAt(float x);

@@ -35,6 +35,14 @@ Quand la **nuit tombe**, à partir de 500 m, la course devient un steeple : des 
 décor** apparaissent dans les pauses. Sur la piste, ce sont des haies, des rivières et des bottes de
 foin ; au plafond, des banderoles et des guirlandes de lanternes. Ils sont posés hors du chemin
 caché et à l'écart des barres. Courir au sol ou frôler le plafond devient encore plus risqué.
+Après 150 m, un calme peut cacher une **carotte dorée**, posée sur le chemin caché. L'attraper lance
+le **live de la Satsuma Cup**, un niveau bonus en rythme : le décor passe en fondu à une scène de
+concert où trois danseuses dansent sur les temps d'un morceau de 16 mesures à 138 BPM. Des **notes
+dorées** arrivent sur la joueuse exactement sur les temps, à la hauteur de la mélodie : chacune
+rapporte 5 m, et un « +5 m » doré s'envole de l'endroit où on l'a attrapée. Sur les silences, des
+**gens du concert** se mettent en travers, loin du chemin des notes dorées : un fan qui fait du
+crowd-surfing en bas, un drone caméra en haut. En toucher un arrête le live, sans faire perdre : on
+revient à la course, qui reprend par un calme. À la fin des 16 mesures, la course reprend aussi.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse crie (un cri tiré
@@ -71,8 +79,8 @@ franchissable. Les traits de vitesse et le panneau d'alerte sont des effets : il
 Bibliothèque externe : **Raylib** uniquement (fenêtre, sprites, son, clavier, caméra 2D).
 
 Périmètre volontairement réduit pour tenir dans le délai (rendu le 3 décembre, oral le
-4 décembre) : pas de pièces, pas de pouvoirs, pas de véhicules, pas de niveaux
-supplémentaires.
+4 décembre) : pas de pièces, pas de pouvoirs, pas de véhicules, et un seul niveau bonus (le
+live).
 
 Le projet est construit par petites étapes : d'abord une version minimale qui fonctionne,
 puis une fonctionnalité à la fois, avec un commit à chaque étape. La logique du jeu
@@ -107,6 +115,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
 - [x] Steeple de nuit : haies, rivières et bottes de foin sur la piste, banderoles et lanternes au plafond
+- [x] Niveau bonus en rythme : carotte dorée, live avec danseuses, notes dorées sur les temps (« +5 m » affiché), gens du concert (crowd-surfer, drone caméra) qui ramènent à la course
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -165,10 +174,11 @@ CarrotRide/
 ├── assets/               # Images (pixel art) et sons du jeu, copiés à côté de l'exécutable à chaque compilation
 │   ├── background/       # Décor en parallaxe : ciel, stade, collines, piste
 │   │   ├── day/          # L'hippodrome de jour
-│   │   └── night/        # Le même hippodrome de nuit, sous les projecteurs
-│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit
+│   │   ├── night/        # Le même hippodrome de nuit, sous les projecteurs
+│   │   └── live/         # La scène du live : la couche du stade a quatre images, une par pas de danse
+│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes et gens du concert du live
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER »
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER » ; chiffres dorés des « +5 m »
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
@@ -177,21 +187,25 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance, tombée de la nuit (`GetNightfall`)
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live)
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, le live à la place de la course (`StartLive`) et la reprise après un calme (`Resume`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
-│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
+│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`)
 │   │   ├── level.cpp
+│   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) et `MakeLiveStage` (les notes de la chorégraphie, placées là où sera la joueuse à chaque temps)
+│   │   ├── live.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
-│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures
+│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures ; `GetEffect` (ce qui arrive quand on le touche, un choc par défaut)
 │   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
 │   │   │   ├── zapper.cpp
 │   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
 │   │   │   ├── missile.cpp
+│   │   │   ├── item.ixx      # `Item` : un objet du live qui flotte (`ItemKind` : image animée, taille, effet) : la carotte dorée, la note dorée, le crowd-surfer et le drone caméra
+│   │   │   ├── item.cpp
 │   │   │   ├── prop.ixx      # `Prop` : un obstacle du décor (`PropKind` : son image, sa taille, posé sur la piste ou accroché au plafond), toutes les sortes dans `Prop::kinds`
 │   │   │   └── prop.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur
@@ -199,17 +213,19 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour puis de nuit par-dessus selon la tombée de la nuit, plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
 │       │   ├── renderer.cpp
-│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur), dessinées plus ou moins opaques
+│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
 │       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse et des obstacles, dessine un `Sprite` donné par le cœur
 │       │   ├── sprite_sheets.cpp
 │       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
 │       │   ├── missile_effects.cpp
 │       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record et le bouton « REJOUER »
-│       │   └── result_board.cpp
-│       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
+│       │   ├── result_board.cpp
+│       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
+│       │   └── popups.cpp
+│       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp

@@ -24,5 +24,9 @@ export namespace carrotRide
         Texture hayBales;
         Texture banner;
         Texture lanterns;
+        Texture goldenCarrot;
+        Texture note;
+        Texture crowdSurfer;
+        Texture cameraDrone;
     };
 }

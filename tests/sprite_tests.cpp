@@ -3,6 +3,7 @@
 import std;
 import carrotRide.game;
 import carrotRide.geometry;
+import carrotRide.item;
 import carrotRide.missile;
 import carrotRide.player;
 import carrotRide.prop;
@@ -143,6 +144,16 @@ TEST_CASE("L'image d'un obstacle du decor touche la piste ou le plafond", "[Spri
             solid = solid || mask.IsSolid(x, row);
         }
         REQUIRE(solid);
+    }
+}
+
+TEST_CASE("L'image d'un objet du live a la taille de ses cases", "[Sprite]")
+{
+    for (const auto& kind : {Item::goldenCarrot, Item::note, Item::crowdSurfer, Item::cameraDrone})
+    {
+        const auto& mask = TestMasks().Of(kind.sheet);
+        REQUIRE(static_cast<float>(mask.GetWidth()) == kind.size.x * static_cast<float>(kind.animation.frameCount));
+        REQUIRE(static_cast<float>(mask.GetHeight()) == kind.size.y);
     }
 }
 

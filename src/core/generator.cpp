@@ -2,6 +2,8 @@ module carrotRide.generator;
 
 import std;
 import carrotRide.geometry;
+import carrotRide.item;
+import carrotRide.live;
 import carrotRide.obstacle;
 import carrotRide.missile;
 import carrotRide.prop;
@@ -30,6 +32,7 @@ namespace carrotRide
         constexpr float clockwiseChance{0.5f};
         constexpr float duskLength{world::MetresToPixels(100.0f)};
         constexpr Ramp propChance{.easy = 0.5f, .hard = 0.9f};
+        constexpr float goldenCarrotChance{0.5f};
 
         Point GetHalfBar(const Point direction, const float length)
         {
@@ -56,6 +59,14 @@ namespace carrotRide
 
     std::vector<std::unique_ptr<Obstacle>> Generator::Next()
     {
+        if (livePending)
+        {
+            livePending = false;
+            barsBeforeCalm = 0;
+            auto stage = MakeLiveStage(endX);
+            endX = stage.endX;
+            return std::move(stage.items);
+        }
         const auto difficulty = std::min((endX - Player::startX) / difficultyDistance, 1.0f);
         auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
         auto pause = NextPause(difficulty);
@@ -68,6 +79,12 @@ namespace carrotRide
                 obstacles.push_back(std::make_unique<Missile>(endX + static_cast<float>(index) * spacing));
             }
             pause.seconds = std::max(pause.seconds, MissileSeconds() + static_cast<float>(count - 1) * missileInterval);
+        }
+        else if (pause.calm && ChooseGoldenCarrot())
+        {
+            const auto center = Point{.x = endX + Player::width / 2.0f + pause.seconds / 2.0f * RunSpeedAt(endX),
+                                      .y = routeY + Player::height / 2.0f};
+            obstacles.push_back(std::make_unique<Item>(Item::goldenCarrot, center));
         }
         const auto choice = ChooseBar(pause.calm, difficulty);
         previousBarRotated = choice.rotates;
@@ -104,6 +121,19 @@ namespace carrotRide
         return std::clamp((x - Generator::nightfallX) / duskLength, 0.0f, 1.0f);
     }
 
+    void Generator::StartLive(const float x)
+    {
+        endX = x;
+        livePending = true;
+    }
+
+    void Generator::Resume(const float x)
+    {
+        endX = x;
+        livePending = false;
+        barsBeforeCalm = 0;
+    }
+
     Generator::Generator(const unsigned int seed) : random{seed}
     {
     }
@@ -123,6 +153,11 @@ namespace carrotRide
     {
         return endX >= missileFromX
                && std::bernoulli_distribution{missileChance.At(difficulty)}(random);
+    }
+
+    bool Generator::ChooseGoldenCarrot()
+    {
+        return endX >= goldenCarrotFromX && std::bernoulli_distribution{goldenCarrotChance}(random);
     }
 
     BarChoice Generator::ChooseBar(const bool warmUp, const float difficulty)

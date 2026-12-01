@@ -11,6 +11,9 @@ export namespace carrotRide
     {
     public:
         void Update(float deltaTime, const Box& player);
+        void Remove(const Obstacle& obstacle);
+        void StartLive(float playerX);
+        void EndLive(float playerX);
 
         inline const std::vector<std::unique_ptr<Obstacle>>& GetObstacles() const { return obstacles; }
 
@@ -18,6 +21,7 @@ export namespace carrotRide
 
     private:
         void FillUntil(float x);
+        void ClearAhead(float playerX);
 
         Generator generator;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};

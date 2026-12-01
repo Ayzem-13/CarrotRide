@@ -4,6 +4,7 @@ import std;
 import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.level;
+import carrotRide.live;
 import carrotRide.obstacle;
 import carrotRide.player;
 import carrotRide.sprite;
@@ -35,7 +36,7 @@ namespace carrotRide
 
     int Game::GetDistance() const
     {
-        return static_cast<int>((player.GetX() - Player::startX) / world::pixelsPerMeter);
+        return static_cast<int>((player.GetX() - Player::startX) / world::pixelsPerMeter) + live.GetBonusMetres();
     }
 
     float Game::GetTime() const
@@ -56,32 +57,69 @@ namespace carrotRide
     {
         player.Update(stepSeconds, jetpack);
         level.Update(stepSeconds, player.GetBox());
+        live.Update(stepSeconds);
 
-        const auto box = player.GetBox();
+        auto contacts = std::vector<std::pair<const Obstacle*, Effect>>{};
+        for (const auto& obstacle : level.GetObstacles())
+        {
+            if (TouchesPlayer(*obstacle))
+            {
+                contacts.emplace_back(obstacle.get(), obstacle->GetEffect());
+            }
+        }
+        const auto touched = [&](const Effect effect)
+        {
+            return std::ranges::any_of(contacts, [&](const auto& contact)
+            {
+                return contact.second == effect;
+            });
+        };
+        if (touched(Effect::CRASH))
+        {
+            player.Crash();
+            live.Stop();
+            state = GameState::CRASHING;
+            return;
+        }
+        for (const auto& [obstacle, effect] : contacts)
+        {
+            if (effect == Effect::COLLECT)
+            {
+                const auto bounds = obstacle->GetBounds();
+                live.Collect(Point{.x = bounds.x + bounds.width / 2.0f, .y = bounds.y + bounds.height / 2.0f});
+                level.Remove(*obstacle);
+            }
+        }
+        if (touched(Effect::START_LIVE))
+        {
+            live.Start();
+            level.StartLive(player.GetX());
+        }
+        else if (touched(Effect::END_LIVE))
+        {
+            live.Stop();
+            level.EndLive(player.GetX());
+        }
+    }
+
+    bool Game::TouchesPlayer(const Obstacle& obstacle) const
+    {
         const auto sprite = player.GetSprite(GetTime());
         const auto cameraX = player.GetX() - Player::startX;
         const auto screenPixels = Point{.x = cameraX - std::floor(cameraX)};
         const auto& playerMask = masks.get().Of(sprite.sheet);
-        const auto touchesObstacle = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
-        {
-            return obstacle->Touches(box)
-                   && std::ranges::any_of(obstacle->GetSprites(GetTime()), [&](const Sprite& part)
-                   {
-                       return FindContact(sprite, playerMask, part, masks.get().Of(part.sheet), screenPixels)
-                           .has_value();
-                   });
-        });
-        if (touchesObstacle)
-        {
-            player.Crash();
-            state = GameState::CRASHING;
-        }
+        return obstacle.Touches(player.GetBox())
+               && std::ranges::any_of(obstacle.GetSprites(GetTime()), [&](const Sprite& part)
+               {
+                   return FindContact(sprite, playerMask, part, masks.get().Of(part.sheet), screenPixels).has_value();
+               });
     }
 
     void Game::StepCrashing()
     {
         player.Tumble(stepSeconds);
         level.Update(stepSeconds, player.GetBox());
+        live.Update(stepSeconds);
         if (player.IsStopped())
         {
             state = GameState::LOST;

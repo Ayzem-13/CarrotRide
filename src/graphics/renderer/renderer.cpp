@@ -18,13 +18,26 @@ namespace carrotRide
         constexpr float hillsScroll{0.72f};
         constexpr float groundScroll{1.0f};
         constexpr float groundY{588.0f};
+        constexpr float crowdScroll{0.25f};
+        constexpr int danceFrames{8};
+        constexpr int crowdFrames{2};
 
-        Scenery SceneryIn(const std::string& folder)
+        Scenery RacecourseIn(const std::string& folder)
         {
             return Scenery{
                 .sky = {.file = folder + "/sky.png", .scroll = skyScroll},
                 .stadium = {.file = folder + "/stadium.png", .scroll = stadiumScroll},
                 .hills = {.file = folder + "/hills.png", .scroll = hillsScroll},
+                .ground = {.file = folder + "/ground.png", .scroll = groundScroll, .y = groundY}
+            };
+        }
+
+        Scenery ConcertIn(const std::string& folder)
+        {
+            return Scenery{
+                .sky = {.file = folder + "/sky.png"},
+                .stadium = {.file = folder + "/stadium.png", .frames = danceFrames},
+                .hills = {.file = folder + "/hills.png", .scroll = crowdScroll, .frames = crowdFrames},
                 .ground = {.file = folder + "/ground.png", .scroll = groundScroll, .y = groundY}
             };
         }
@@ -39,7 +52,9 @@ namespace carrotRide
         }
     }
 
-    Renderer::Renderer() : daytime{SceneryIn("background/day")}, night{SceneryIn("background/night")}
+    Renderer::Renderer()
+        : daytime{RacecourseIn("background/day")}, night{RacecourseIn("background/night")},
+          liveStage{ConcertIn("background/live")}
     {
     }
 
@@ -50,6 +65,7 @@ namespace carrotRide
         const auto frame = Frame{raylib::rayWhite};
         daytime.Draw(player.GetX());
         night.Draw(player.GetX(), game.GetNightfall());
+        liveStage.Draw(player.GetX(), game.GetLiveFade(), game.GetLiveBeat());
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::wallThickness, raylib::Fade(raylib::black, ceilingShade));
         {
             const auto camera = Camera{player.GetX(), Player::startX};
@@ -65,6 +81,7 @@ namespace carrotRide
                 }
             }
             sheets.Draw(player.GetSprite(time));
+            popups.Draw(game.GetRewards());
         }
         frame.DrawCenteredText(std::format("{} m", game.GetDistance()), message::distanceY,
                                message::distanceFontSize, raylib::rayWhite);

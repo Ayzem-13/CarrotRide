@@ -2,6 +2,8 @@ export module carrotRide.game;
 
 import std;
 import carrotRide.level;
+import carrotRide.live;
+import carrotRide.obstacle;
 import carrotRide.player;
 import carrotRide.sprite;
 
@@ -25,6 +27,11 @@ export namespace carrotRide
         float GetTime() const;
         float GetNightfall() const;
 
+        inline bool IsLive() const { return live.IsOn(); }
+        inline int GetLiveBeat() const { return live.GetBeat(); }
+        inline float GetLiveFade() const { return live.GetFade(); }
+        inline const std::vector<Reward>& GetRewards() const { return live.GetRewards(); }
+
         inline const Player& GetPlayer() const { return player; }
         inline const Level& GetLevel() const { return level; }
         inline GameState GetState() const { return state; }
@@ -34,10 +41,12 @@ export namespace carrotRide
     private:
         void StepPlaying(Jetpack jetpack);
         void StepCrashing();
+        bool TouchesPlayer(const Obstacle& obstacle) const;
 
         std::reference_wrapper<const Masks> masks;
         Player player{};
         Level level;
+        Live live{};
         GameState state{GameState::PLAYING};
         std::chrono::nanoseconds pendingTime{0};
         int steps{0};

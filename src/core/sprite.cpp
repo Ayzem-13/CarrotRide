@@ -98,6 +98,14 @@ namespace carrotRide
             return banner;
         case Sheet::LANTERNS:
             return lanterns;
+        case Sheet::GOLDEN_CARROT:
+            return goldenCarrot;
+        case Sheet::NOTE:
+            return note;
+        case Sheet::CROWD_SURFER:
+            return crowdSurfer;
+        case Sheet::CAMERA_DRONE:
+            return cameraDrone;
         }
         std::unreachable();
     }

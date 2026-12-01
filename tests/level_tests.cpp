@@ -4,7 +4,9 @@ import std;
 import carrotRide.game;
 import carrotRide.generator;
 import carrotRide.geometry;
+import carrotRide.item;
 import carrotRide.level;
+import carrotRide.live;
 import carrotRide.obstacle;
 import carrotRide.missile;
 import carrotRide.prop;
@@ -89,7 +91,8 @@ namespace
         {
             const auto bounds = obstacle->GetBounds();
             const auto isMissile = dynamic_cast<const Missile*>(obstacle.get()) != nullptr;
-            if (!isMissile && bounds.x < playerX + Player::width && bounds.x + bounds.width > playerX)
+            const auto deadly = obstacle->GetEffect() == Effect::CRASH;
+            if (deadly && !isMissile && bounds.x < playerX + Player::width && bounds.x + bounds.width > playerX)
             {
                 beside.push_back(obstacle.get());
             }
@@ -222,7 +225,7 @@ namespace
             level.Update(timeStep, box);
             hit = std::ranges::any_of(level.GetObstacles(), [&](const auto& obstacle)
             {
-                return obstacle->Touches(box);
+                return obstacle->GetEffect() == Effect::CRASH && obstacle->Touches(box);
             });
         }
         return (runner.GetX() - Player::startX) / world::pixelsPerMeter;
@@ -431,6 +434,88 @@ TEST_CASE("Obstacles du decor a l'ecart des barres", "[Level]")
             }
         }
     }
+}
+
+TEST_CASE("Carotte doree seule dans un calme, apres 150 m", "[Level]")
+{
+    auto carrots = 0;
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX);
+        for (const auto* item : GetAll<Item>(obstacles))
+        {
+            REQUIRE(item->GetEffect() == Effect::START_LIVE);
+            ++carrots;
+            const auto carrot = item->GetBounds();
+            REQUIRE(carrot.x >= Generator::goldenCarrotFromX);
+            const auto column = Box{.x = carrot.x - Player::width, .y = world::wallThickness,
+                                    .width = carrot.width + 2.0f * Player::width,
+                                    .height = world::height - 2.0f * world::wallThickness};
+            for (const auto& obstacle : obstacles)
+            {
+                if (obstacle.get() != item && dynamic_cast<const Missile*>(obstacle.get()) == nullptr)
+                {
+                    REQUIRE_FALSE(obstacle->GetBounds().Overlaps(column));
+                }
+            }
+        }
+    }
+    REQUIRE(carrots >= 20);
+}
+
+TEST_CASE("Le live remplace la course puis elle reprend", "[Level]")
+{
+    constexpr auto startX = 20000.0f;
+    auto level = Level{42};
+    level.Update(timeStep, RunnerAt(startX));
+    level.StartLive(startX);
+    const auto stageEndX = MakeLiveStage(startX).endX;
+    auto items = 0;
+    for (const auto& obstacle : level.GetObstacles())
+    {
+        const auto bounds = obstacle->GetBounds();
+        if (bounds.x + bounds.width > startX)
+        {
+            REQUIRE(dynamic_cast<const Item*>(obstacle.get()) != nullptr);
+            REQUIRE(bounds.x < stageEndX);
+            ++items;
+        }
+    }
+    REQUIRE(items == Live::beats - Live::introBeats);
+    for (auto x = startX; x < stageEndX + 3000.0f; x += 500.0f)
+    {
+        level.Update(timeStep, RunnerAt(x));
+    }
+    REQUIRE_FALSE(GetAll<Zapper>(level).empty());
+    for (const auto* zapper : GetAll<Zapper>(level))
+    {
+        REQUIRE(zapper->GetBounds().x > stageEndX);
+    }
+}
+
+TEST_CASE("Un ennemi du concert ramene a la course apres un calme", "[Level]")
+{
+    constexpr auto startX = 20000.0f;
+    constexpr auto hitX = 23000.0f;
+    auto level = Level{42};
+    level.Update(timeStep, RunnerAt(startX));
+    level.StartLive(startX);
+    level.EndLive(hitX);
+    for (const auto* item : GetAll<Item>(level))
+    {
+        const auto ahead = item->GetBounds().x > hitX;
+        REQUIRE((!ahead || item->GetEffect() == Effect::START_LIVE));
+    }
+    auto zappersAhead = 0;
+    for (const auto* zapper : GetAll<Zapper>(level))
+    {
+        if (zapper->GetBounds().x > hitX)
+        {
+            REQUIRE(zapper->GetBounds().x > hitX + RunSpeedAt(hitX));
+            ++zappersAhead;
+        }
+    }
+    REQUIRE(zappersAhead > 0);
 }
 
 TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")

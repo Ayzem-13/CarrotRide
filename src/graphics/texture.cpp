@@ -96,6 +96,14 @@ namespace carrotRide
             return "sprites/banner.png";
         case Sheet::LANTERNS:
             return "sprites/lanterns.png";
+        case Sheet::GOLDEN_CARROT:
+            return "sprites/golden_carrot.png";
+        case Sheet::NOTE:
+            return "sprites/note.png";
+        case Sheet::CROWD_SURFER:
+            return "sprites/crowd_surfer.png";
+        case Sheet::CAMERA_DRONE:
+            return "sprites/camera_drone.png";
         }
         std::unreachable();
     }
@@ -111,7 +119,11 @@ namespace carrotRide
             .waterJump = Image{SheetFile(Sheet::WATER_JUMP)}.ToMask(),
             .hayBales = Image{SheetFile(Sheet::HAY_BALES)}.ToMask(),
             .banner = Image{SheetFile(Sheet::BANNER)}.ToMask(),
-            .lanterns = Image{SheetFile(Sheet::LANTERNS)}.ToMask()
+            .lanterns = Image{SheetFile(Sheet::LANTERNS)}.ToMask(),
+            .goldenCarrot = Image{SheetFile(Sheet::GOLDEN_CARROT)}.ToMask(),
+            .note = Image{SheetFile(Sheet::NOTE)}.ToMask(),
+            .crowdSurfer = Image{SheetFile(Sheet::CROWD_SURFER)}.ToMask(),
+            .cameraDrone = Image{SheetFile(Sheet::CAMERA_DRONE)}.ToMask()
         };
     }
 }

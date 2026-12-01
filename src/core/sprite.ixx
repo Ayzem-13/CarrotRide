@@ -15,7 +15,11 @@ export namespace carrotRide
         WATER_JUMP,
         HAY_BALES,
         BANNER,
-        LANTERNS
+        LANTERNS,
+        GOLDEN_CARROT,
+        NOTE,
+        CROWD_SURFER,
+        CAMERA_DRONE
     };
 
     struct Animation
@@ -65,6 +69,10 @@ export namespace carrotRide
         Mask hayBales;
         Mask banner;
         Mask lanterns;
+        Mask goldenCarrot;
+        Mask note;
+        Mask crowdSurfer;
+        Mask cameraDrone;
 
         const Mask& Of(Sheet sheet) const;
     };

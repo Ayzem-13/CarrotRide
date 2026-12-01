@@ -10,7 +10,9 @@ namespace carrotRide
         : player{SheetFile(Sheet::PLAYER)}, post{SheetFile(Sheet::POST)}, beam{SheetFile(Sheet::BEAM)},
           horseshoe{SheetFile(Sheet::HORSESHOE)}, hurdle{SheetFile(Sheet::HURDLE)},
           waterJump{SheetFile(Sheet::WATER_JUMP)}, hayBales{SheetFile(Sheet::HAY_BALES)},
-          banner{SheetFile(Sheet::BANNER)}, lanterns{SheetFile(Sheet::LANTERNS)}
+          banner{SheetFile(Sheet::BANNER)}, lanterns{SheetFile(Sheet::LANTERNS)},
+          goldenCarrot{SheetFile(Sheet::GOLDEN_CARROT)}, note{SheetFile(Sheet::NOTE)},
+          crowdSurfer{SheetFile(Sheet::CROWD_SURFER)}, cameraDrone{SheetFile(Sheet::CAMERA_DRONE)}
     {
     }
 
@@ -41,6 +43,14 @@ namespace carrotRide
             return banner;
         case Sheet::LANTERNS:
             return lanterns;
+        case Sheet::GOLDEN_CARROT:
+            return goldenCarrot;
+        case Sheet::NOTE:
+            return note;
+        case Sheet::CROWD_SURFER:
+            return crowdSurfer;
+        case Sheet::CAMERA_DRONE:
+            return cameraDrone;
         }
         std::unreachable();
     }
