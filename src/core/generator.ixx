@@ -37,6 +37,8 @@ export namespace carrotRide
         static constexpr float difficultyDistance{world::MetresToPixels(1500.0f)};
         static constexpr float missileFromX{Player::startX + world::MetresToPixels(100.0f)};
         static constexpr Ramp missileChance{.easy = 0.3f, .hard = 1.0f};
+        static constexpr Ramp missileCount{.easy = 1.0f, .hard = 3.0f};
+        static constexpr float missileInterval{0.7f};
 
         std::vector<std::unique_ptr<Obstacle>> Next();
 

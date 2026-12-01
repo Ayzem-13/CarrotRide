@@ -22,12 +22,15 @@ barre d'échauffement, courte et contre un mur, annonce la reprise. La partie co
 par un calme.
 Après 200 m arrivent aussi des barres tournantes, plus courtes, qui pivotent autour de leur centre :
 le chemin caché contourne tout le disque qu'elles balaient.
-Après 100 m, un calme peut amener un **missile** : un panneau d'alerte apparaît au bord droit de
-l'écran et suit la hauteur du joueur pendant une seconde en clignotant, puis se bloque : il cesse de
-clignoter et reste rouge vif ; 0,3 s plus tard le missile, un fer à cheval, part vers la gauche à
-cette hauteur. Monter ou descendre un peu suffit pour l'esquiver. Pendant un missile, aucune barre n'est à côté du joueur, et le calme dure assez
-longtemps pour que le missile soit passé et que le joueur revienne sur le chemin caché avant la
-barre d'échauffement. Plus on avance, plus les calmes ont un missile, jusqu'à tous en fin de partie.
+Après 100 m, un calme peut amener une **salve de missiles** : un seul au début, deux vers le
+milieu, puis trois en fin de partie, espacés de 0,7 s. Pour chacun, un panneau d'alerte apparaît
+au bord droit de l'écran et suit la hauteur du joueur pendant une seconde en clignotant, puis se
+bloque : il cesse de clignoter et reste rouge vif ; 0,3 s plus tard le missile, un fer à cheval,
+part vers la gauche à cette hauteur. Monter ou descendre un peu suffit pour l'esquiver, puis il
+faut bouger de nouveau pour le suivant. Pendant une salve, aucune barre n'est à côté du joueur, et
+le calme dure assez longtemps pour que tous les missiles soient passés et que le joueur revienne
+sur le chemin caché avant la barre d'échauffement. Plus on avance, plus les calmes ont une salve,
+jusqu'à tous en fin de partie.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 Toucher une barre ou un missile fait perdre : la joueuse crie (un cri tiré au hasard parmi trois),
@@ -91,6 +94,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Calmes réguliers : longue pause après cinq à huit barres (sans compter l'encadrement), puis une barre d'échauffement
 - [x] Barres tournantes après 200 m, de plus en plus fréquentes
 - [x] Missiles après 100 m : alerte qui suit le joueur, se bloque, puis missile qui traverse l'écran
+- [x] Salves de missiles : de 1 à 3 missiles espacés de 0,7 s selon la distance
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
@@ -161,7 +165,7 @@ CarrotRide/
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), un missile dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)

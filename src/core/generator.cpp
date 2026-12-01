@@ -57,8 +57,13 @@ namespace carrotRide
         auto pause = NextPause(difficulty);
         if (pause.calm && ChooseMissile(difficulty))
         {
-            obstacles.push_back(std::make_unique<Missile>(endX));
-            pause.seconds = std::max(pause.seconds, MissileSeconds());
+            const auto count = static_cast<int>(std::round(missileCount.At(difficulty)));
+            const auto spacing = missileInterval * RunSpeedAt(endX);
+            for (auto index = 0; index < count; ++index)
+            {
+                obstacles.push_back(std::make_unique<Missile>(endX + static_cast<float>(index) * spacing));
+            }
+            pause.seconds = std::max(pause.seconds, MissileSeconds() + static_cast<float>(count - 1) * missileInterval);
         }
         const auto choice = ChooseBar(pause.calm, difficulty);
         previousBarRotated = choice.rotates;

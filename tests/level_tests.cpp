@@ -154,7 +154,21 @@ namespace
         return result;
     }
 
-    float BarsPerSecond(const std::vector<Box>& bars, const float fromX, const float toX)
+    std::vector<Box> GetObstaclesUntil(const unsigned int seed, const float untilX)
+    {
+        auto generator = Generator{seed};
+        auto obstacles = std::vector<Box>{};
+        while (generator.GetEndX() < untilX)
+        {
+            for (const auto& obstacle : generator.Next())
+            {
+                obstacles.push_back(obstacle->GetBounds());
+            }
+        }
+        return obstacles;
+    }
+
+    float PerSecond(const std::vector<Box>& boxes, const float fromX, const float toX)
     {
         auto player = Player{};
         auto seconds = 0.0f;
@@ -166,9 +180,9 @@ namespace
                 seconds += timeStep;
             }
         }
-        const auto count = std::ranges::count_if(bars, [&](const Box& bar)
+        const auto count = std::ranges::count_if(boxes, [&](const Box& box)
         {
-            return bar.x >= fromX && bar.x < toX;
+            return box.x >= fromX && box.x < toX;
         });
         return static_cast<float>(count) / seconds;
     }
@@ -351,6 +365,45 @@ TEST_CASE("Aucune barre pendant un missile", "[Level]")
     }
 }
 
+TEST_CASE("Salves de missiles de plus en plus longues", "[Level]")
+{
+    auto longestEarly = 0;
+    auto longestLate = 0;
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        auto generator = Generator{seed};
+        while (generator.GetEndX() < hardEndX)
+        {
+            const auto fromX = generator.GetEndX();
+            const auto obstacles = generator.Next();
+            auto missiles = std::vector<const Missile*>{};
+            for (const auto& obstacle : obstacles)
+            {
+                if (const auto* missile = dynamic_cast<const Missile*>(obstacle.get()))
+                {
+                    missiles.push_back(missile);
+                }
+            }
+            const auto count = static_cast<int>(missiles.size());
+            if (fromX < Player::startX + world::MetresToPixels(300.0f))
+            {
+                longestEarly = std::max(longestEarly, count);
+            }
+            if (fromX > hardX)
+            {
+                longestLate = std::max(longestLate, count);
+            }
+            for (auto index = std::size_t{1}; index < missiles.size(); ++index)
+            {
+                const auto gap = missiles[index]->GetBounds().x - missiles[index - 1]->GetBounds().x;
+                REQUIRE(gap == Catch::Approx(Generator::missileInterval * RunSpeedAt(fromX)).epsilon(0.01));
+            }
+        }
+    }
+    REQUIRE(longestEarly == 1);
+    REQUIRE(longestLate == 3);
+}
+
 TEST_CASE("Missiles plus rares au debut qu'a la fin", "[Level]")
 {
     constexpr auto distance = 200.0f * world::pixelsPerMeter;
@@ -394,8 +447,8 @@ TEST_CASE("Difficulte", "[Level]")
     auto gain = 0.0f;
     for (auto seed = 1u; seed <= seeds; ++seed)
     {
-        const auto bars = GetBarsUntil(seed, hardEndX);
-        gain += BarsPerSecond(bars, hardX, hardEndX) - BarsPerSecond(bars, Player::startX, 15000.0f);
+        const auto obstacles = GetObstaclesUntil(seed, hardEndX);
+        gain += PerSecond(obstacles, hardX, hardEndX) - PerSecond(obstacles, Player::startX, 15000.0f);
     }
     REQUIRE(gain / static_cast<float>(seeds) > 0.1f);
 }
