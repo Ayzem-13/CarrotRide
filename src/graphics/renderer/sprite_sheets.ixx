@@ -19,5 +19,10 @@ export namespace carrotRide
         Texture post;
         Texture beam;
         Texture horseshoe;
+        Texture hurdle;
+        Texture waterJump;
+        Texture hayBales;
+        Texture banner;
+        Texture lanterns;
     };
 }

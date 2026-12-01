@@ -86,6 +86,16 @@ namespace carrotRide
             return "sprites/barrier_beam.png";
         case Sheet::HORSESHOE:
             return "sprites/horseshoe.png";
+        case Sheet::HURDLE:
+            return "sprites/hurdle.png";
+        case Sheet::WATER_JUMP:
+            return "sprites/water_jump.png";
+        case Sheet::HAY_BALES:
+            return "sprites/hay_bales.png";
+        case Sheet::BANNER:
+            return "sprites/banner.png";
+        case Sheet::LANTERNS:
+            return "sprites/lanterns.png";
         }
         std::unreachable();
     }
@@ -96,7 +106,12 @@ namespace carrotRide
             .player = Image{SheetFile(Sheet::PLAYER)}.ToMask(),
             .post = Image{SheetFile(Sheet::POST)}.ToMask(),
             .beam = Image{SheetFile(Sheet::BEAM)}.ToMask(),
-            .horseshoe = Image{SheetFile(Sheet::HORSESHOE)}.ToMask()
+            .horseshoe = Image{SheetFile(Sheet::HORSESHOE)}.ToMask(),
+            .hurdle = Image{SheetFile(Sheet::HURDLE)}.ToMask(),
+            .waterJump = Image{SheetFile(Sheet::WATER_JUMP)}.ToMask(),
+            .hayBales = Image{SheetFile(Sheet::HAY_BALES)}.ToMask(),
+            .banner = Image{SheetFile(Sheet::BANNER)}.ToMask(),
+            .lanterns = Image{SheetFile(Sheet::LANTERNS)}.ToMask()
         };
     }
 }

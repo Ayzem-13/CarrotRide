@@ -31,10 +31,14 @@ faut bouger de nouveau pour le suivant. Pendant une salve, aucune barre n'est à
 le calme dure assez longtemps pour que tous les missiles soient passés et que le joueur revienne
 sur le chemin caché avant la barre d'échauffement. Plus on avance, plus les calmes ont une salve,
 jusqu'à tous en fin de partie.
+Quand la **nuit tombe**, à partir de 500 m, la course devient un steeple : des **obstacles du
+décor** apparaissent dans les pauses. Sur la piste, ce sont des haies, des rivières et des bottes de
+foin ; au plafond, des banderoles et des guirlandes de lanternes. Ils sont posés hors du chemin
+caché et à l'écart des barres. Courir au sol ou frôler le plafond devient encore plus risqué.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
-Toucher une barre ou un missile fait perdre : la joueuse crie (un cri tiré au hasard parmi trois),
-est projetée, rebondit de moins en moins haut
+Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse crie (un cri tiré
+au hasard parmi trois), est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
 résultats de la Satsuma Cup, dessiné en pixel art : « PERDU ! », la distance parcourue, le record
 de la session et un bouton « REJOUER » qui clignote (touche Entrée).
@@ -83,7 +87,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Niveau sans fin : barres électriques par motifs tirés au hasard
 - [x] Collisions : toucher une barre fait perdre
 - [x] Collisions au pixel près : masques lus dans les sprites, rotation et agrandissement compris
-- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`
+- [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`, obstacle du décor `Prop`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
 - [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
@@ -102,6 +106,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Salves de missiles : de 1 à 3 missiles espacés de 0,7 s selon la distance
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
+- [x] Steeple de nuit : haies, rivières et bottes de foin sur la piste, banderoles et lanternes au plafond
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -161,7 +166,7 @@ CarrotRide/
 │   ├── background/       # Décor en parallaxe : ciel, stade, collines, piste
 │   │   ├── day/          # L'hippodrome de jour
 │   │   └── night/        # Le même hippodrome de nuit, sous les projecteurs
-│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte
+│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit
 │   ├── sounds/           # Cris au moment du choc
 │   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER »
 ├── cmake/
@@ -174,9 +179,9 @@ CarrotRide/
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance, tombée de la nuit (`GetNightfall`)
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`)
 │   │   ├── generator.cpp
-│   │   ├── geometry.ixx  # Types simples `Point`, `Box`, `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
+│   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés
@@ -186,7 +191,9 @@ CarrotRide/
 │   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
 │   │   │   ├── zapper.cpp
 │   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
-│   │   │   └── missile.cpp
+│   │   │   ├── missile.cpp
+│   │   │   ├── prop.ixx      # `Prop` : un obstacle du décor (`PropKind` : son image, sa taille, posé sur la piste ou accroché au plafond), toutes les sortes dans `Prop::kinds`
+│   │   │   └── prop.cpp
 │   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib

@@ -55,6 +55,8 @@ export namespace carrotRide
         Box PlaceBarAndShiftRoute(const Box& shape, bool aimed, float pauseSeconds);
         std::unique_ptr<Obstacle> MakeFrame(Point frameDirection, const Box& passage, float difficulty);
         std::unique_ptr<Obstacle> MakeBar(Point half, const Box& area, bool rotates);
+        std::unique_ptr<Obstacle> MakeProp(const Box& passage, const std::vector<std::unique_ptr<Obstacle>>& placed,
+                                           float difficulty);
 
         std::mt19937 random;
         float endX{Player::startX};

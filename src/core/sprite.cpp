@@ -88,6 +88,16 @@ namespace carrotRide
             return beam;
         case Sheet::HORSESHOE:
             return horseshoe;
+        case Sheet::HURDLE:
+            return hurdle;
+        case Sheet::WATER_JUMP:
+            return waterJump;
+        case Sheet::HAY_BALES:
+            return hayBales;
+        case Sheet::BANNER:
+            return banner;
+        case Sheet::LANTERNS:
+            return lanterns;
         }
         std::unreachable();
     }

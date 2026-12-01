@@ -4,6 +4,8 @@ import std;
 import carrotRide.geometry;
 import carrotRide.obstacle;
 import carrotRide.missile;
+import carrotRide.prop;
+import carrotRide.sprite;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -27,6 +29,7 @@ namespace carrotRide
         constexpr float rotationSpeed{2.0f};
         constexpr float clockwiseChance{0.5f};
         constexpr float duskLength{world::MetresToPixels(100.0f)};
+        constexpr Ramp propChance{.easy = 0.5f, .hard = 0.9f};
 
         Point GetHalfBar(const Point direction, const float length)
         {
@@ -84,6 +87,10 @@ namespace carrotRide
             if (auto frame = MakeFrame(frameDirection, passage, difficulty); frame != nullptr)
             {
                 obstacles.push_back(std::move(frame));
+            }
+            if (auto prop = MakeProp(passage, obstacles, difficulty); prop != nullptr)
+            {
+                obstacles.push_back(std::move(prop));
             }
         }
         obstacles.push_back(MakeBar(half, area, choice.rotates));
@@ -216,5 +223,34 @@ namespace carrotRide
                                                     clockwise ? rotationSpeed : -rotationSpeed);
         }
         return std::make_unique<Zapper>(start, end, barThickness);
+    }
+
+    std::unique_ptr<Obstacle> Generator::MakeProp(const Box& passage,
+                                                  const std::vector<std::unique_ptr<Obstacle>>& placed,
+                                                  const float difficulty)
+    {
+        if (endX < nightfallX || !std::bernoulli_distribution{propChance.At(difficulty)}(random))
+        {
+            return nullptr;
+        }
+        const auto& kind = Prop::kinds[std::uniform_int_distribution<std::size_t>{0, Prop::kinds.size() - 1}(random)];
+        const auto spareWidth = passage.width - kind.size.x * Sprite::scale - 2.0f * Player::width;
+        if (spareWidth < 0.0f)
+        {
+            return nullptr;
+        }
+        const auto left = passage.x + Player::width + std::uniform_real_distribution{0.0f, spareWidth}(random);
+        auto prop = std::make_unique<Prop>(kind, left);
+        const auto bounds = prop->GetBounds();
+        const auto clearOfPassage = bounds.y + bounds.height <= passage.y || bounds.y >= passage.y + passage.height;
+        const auto clearOfOthers = std::ranges::none_of(placed, [&](const auto& obstacle)
+        {
+            return obstacle->GetBounds().Overlaps(bounds);
+        });
+        if (!clearOfPassage || !clearOfOthers)
+        {
+            return nullptr;
+        }
+        return prop;
     }
 }

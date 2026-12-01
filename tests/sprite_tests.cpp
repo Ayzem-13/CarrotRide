@@ -5,6 +5,7 @@ import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.missile;
 import carrotRide.player;
+import carrotRide.prop;
 import carrotRide.sprite;
 import carrotRide.texture;
 import carrotRide.zapper;
@@ -109,6 +110,40 @@ TEST_CASE("Fer a cheval seulement en vol", "[Sprite]")
     REQUIRE(sprites.size() == 1);
     REQUIRE(sprites.front().sheet == Sheet::HORSESHOE);
     REQUIRE(sprites.front().center == missile.GetPosition());
+}
+
+TEST_CASE("Sprite d'un obstacle du decor", "[Sprite]")
+{
+    for (const auto& kind : Prop::kinds)
+    {
+        const auto prop = Prop{kind, 1000.0f};
+        const auto bounds = prop.GetBounds();
+        const auto sprites = prop.GetSprites(0.0f);
+        REQUIRE(sprites.size() == 1);
+        REQUIRE(sprites.front().sheet == kind.sheet);
+        REQUIRE(sprites.front().cell == Box{.width = kind.size.x, .height = kind.size.y});
+        REQUIRE(sprites.front().center == Point{.x = bounds.x + bounds.width / 2.0f,
+                                                .y = bounds.y + bounds.height / 2.0f});
+        REQUIRE(bounds.width == kind.size.x * Sprite::scale);
+        REQUIRE(bounds.height == kind.size.y * Sprite::scale);
+    }
+}
+
+TEST_CASE("L'image d'un obstacle du decor touche la piste ou le plafond", "[Sprite]")
+{
+    for (const auto& kind : Prop::kinds)
+    {
+        const auto& mask = TestMasks().Of(kind.sheet);
+        REQUIRE(static_cast<float>(mask.GetWidth()) == kind.size.x);
+        REQUIRE(static_cast<float>(mask.GetHeight()) == kind.size.y);
+        const auto row = kind.anchor == Anchor::TRACK ? mask.GetHeight() - 1 : 0;
+        auto solid = false;
+        for (auto x = 0; x < mask.GetWidth(); ++x)
+        {
+            solid = solid || mask.IsSolid(x, row);
+        }
+        REQUIRE(solid);
+    }
 }
 
 TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")

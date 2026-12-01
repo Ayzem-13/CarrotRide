@@ -47,10 +47,7 @@ namespace carrotRide
 
     bool Missile::Touches(const Box& box) const
     {
-        const auto rocket = GetBounds();
-        const auto overlapsX = rocket.x < box.x + box.width && box.x < rocket.x + rocket.width;
-        const auto overlapsY = rocket.y < box.y + box.height && box.y < rocket.y + rocket.height;
-        return state == MissileState::FLYING && overlapsX && overlapsY;
+        return state == MissileState::FLYING && GetBounds().Overlaps(box);
     }
 
     Box Missile::GetBounds() const

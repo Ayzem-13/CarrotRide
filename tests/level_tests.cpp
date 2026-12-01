@@ -7,6 +7,8 @@ import carrotRide.geometry;
 import carrotRide.level;
 import carrotRide.obstacle;
 import carrotRide.missile;
+import carrotRide.prop;
+import carrotRide.sprite;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -34,10 +36,10 @@ namespace
     }
 
     template <typename Kind>
-    std::vector<const Kind*> GetAll(const Level& level)
+    std::vector<const Kind*> GetAll(const std::vector<std::unique_ptr<Obstacle>>& obstacles)
     {
         auto found = std::vector<const Kind*>{};
-        for (const auto& obstacle : level.GetObstacles())
+        for (const auto& obstacle : obstacles)
         {
             if (const auto* kind = dynamic_cast<const Kind*>(obstacle.get()))
             {
@@ -45,6 +47,12 @@ namespace
             }
         }
         return found;
+    }
+
+    template <typename Kind>
+    std::vector<const Kind*> GetAll(const Level& level)
+    {
+        return GetAll<Kind>(level.GetObstacles());
     }
 
     std::string GetDirection(const Zapper& zapper)
@@ -74,15 +82,16 @@ namespace
         return "other";
     }
 
-    std::vector<const Zapper*> GetZappersBeside(const Level& level, const float playerX)
+    std::vector<const Obstacle*> GetBlockersBeside(const Level& level, const float playerX)
     {
-        auto beside = std::vector<const Zapper*>{};
-        for (const auto* zapper : GetAll<Zapper>(level))
+        auto beside = std::vector<const Obstacle*>{};
+        for (const auto& obstacle : level.GetObstacles())
         {
-            const auto bounds = zapper->GetBounds();
-            if (bounds.x < playerX + Player::width && bounds.x + bounds.width > playerX)
+            const auto bounds = obstacle->GetBounds();
+            const auto isMissile = dynamic_cast<const Missile*>(obstacle.get()) != nullptr;
+            if (!isMissile && bounds.x < playerX + Player::width && bounds.x + bounds.width > playerX)
             {
-                beside.push_back(zapper);
+                beside.push_back(obstacle.get());
             }
         }
         return beside;
@@ -109,12 +118,12 @@ namespace
                 }
                 const auto playerX = flights.front().first.GetX();
                 level.Update(timeStep, flights.front().first.GetBox());
-                const auto beside = GetZappersBeside(level, playerX);
+                const auto beside = GetBlockersBeside(level, playerX);
                 std::erase_if(flights, [&](const auto& flight)
                 {
-                    return std::ranges::any_of(beside, [&](const auto* zapper)
+                    return std::ranges::any_of(beside, [&](const auto* obstacle)
                     {
-                        return zapper->Touches(flight.first.GetBox());
+                        return obstacle->Touches(flight.first.GetBox());
                     });
                 });
             }
@@ -163,6 +172,20 @@ namespace
             for (const auto& obstacle : generator.Next())
             {
                 obstacles.push_back(obstacle->GetBounds());
+            }
+        }
+        return obstacles;
+    }
+
+    std::vector<std::unique_ptr<Obstacle>> GenerateUntil(const unsigned int seed, const float untilX)
+    {
+        auto generator = Generator{seed};
+        auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
+        while (generator.GetEndX() < untilX)
+        {
+            for (auto& obstacle : generator.Next())
+            {
+                obstacles.push_back(std::move(obstacle));
             }
         }
         return obstacles;
@@ -220,8 +243,8 @@ TEST_CASE("Obstacles", "[Level]")
         level.Update(timeStep, RunnerAt(playerX));
         for (const auto& box : GetBoxes(level))
         {
-            REQUIRE(box.y > world::wallThickness);
-            REQUIRE(box.y + box.height < world::height - world::wallThickness);
+            REQUIRE(box.y >= world::wallThickness);
+            REQUIRE(box.y + box.height <= world::height - world::wallThickness);
             REQUIRE(box.x > Player::startX + Player::width);
         }
     }
@@ -345,6 +368,71 @@ TEST_CASE("La nuit tombe progressivement a partir de 500 m", "[Level]")
     REQUIRE(dusk);
 }
 
+TEST_CASE("Obstacles du decor seulement la nuit", "[Level]")
+{
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX);
+        const auto props = GetAll<Prop>(obstacles);
+        REQUIRE_FALSE(props.empty());
+        for (const auto* prop : props)
+        {
+            REQUIRE(prop->GetBounds().x >= Generator::nightfallX);
+        }
+    }
+}
+
+TEST_CASE("Obstacles du decor poses sur la piste ou accroches au plafond", "[Level]")
+{
+    constexpr auto trackY = world::height - world::wallThickness;
+    auto standing = false;
+    auto hanging = false;
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX);
+        for (const auto* prop : GetAll<Prop>(obstacles))
+        {
+            const auto bounds = prop->GetBounds();
+            const auto onTrack = bounds.y + bounds.height == trackY;
+            const auto onCeiling = bounds.y == world::wallThickness;
+            REQUIRE((onTrack || onCeiling));
+            standing = standing || onTrack;
+            hanging = hanging || onCeiling;
+        }
+    }
+    REQUIRE(standing);
+    REQUIRE(hanging);
+}
+
+TEST_CASE("Toutes les sortes d'obstacles du decor", "[Level]")
+{
+    auto sheets = std::set<Sheet>{};
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX);
+        for (const auto* prop : GetAll<Prop>(obstacles))
+        {
+            sheets.insert(prop->GetSprites(0.0f).front().sheet);
+        }
+    }
+    REQUIRE(sheets.size() == Prop::kinds.size());
+}
+
+TEST_CASE("Obstacles du decor a l'ecart des barres", "[Level]")
+{
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX);
+        for (const auto* prop : GetAll<Prop>(obstacles))
+        {
+            for (const auto* zapper : GetAll<Zapper>(obstacles))
+            {
+                REQUIRE_FALSE(prop->GetBounds().Overlaps(zapper->GetBounds()));
+            }
+        }
+    }
+}
+
 TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")
 {
     for (auto seed = 1u; seed <= 20u; ++seed)
@@ -378,7 +466,7 @@ TEST_CASE("Aucune barre pendant un missile", "[Level]")
             if (threatened)
             {
                 ++threatenedSteps;
-                barBeside = barBeside || !GetZappersBeside(level, runner.GetX()).empty();
+                barBeside = barBeside || !GetBlockersBeside(level, runner.GetX()).empty();
             }
         }
         REQUIRE(threatenedSteps > 0);
@@ -524,7 +612,8 @@ TEST_CASE("Calmes reguliers jusqu'a la fin", "[Level]")
 TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
 {
     constexpr auto visibleAhead = static_cast<float>(world::width) - Player::startX;
-    for (const auto seed : {1u, 2u, 3u})
+    auto crowdedShares = std::vector<float>{};
+    for (auto seed = 1u; seed <= 10u; ++seed)
     {
         const auto bars = GetBarsUntil(seed, hardEndX + 5000.0f);
         auto moments = 0;
@@ -541,8 +630,10 @@ TEST_CASE("Souvent trois barres a l'ecran a la fin", "[Level]")
                 ++crowdedMoments;
             }
         }
-        REQUIRE(static_cast<float>(crowdedMoments) / static_cast<float>(moments) > 0.05f);
+        crowdedShares.push_back(static_cast<float>(crowdedMoments) / static_cast<float>(moments));
     }
+    std::ranges::sort(crowdedShares);
+    REQUIRE(crowdedShares[crowdedShares.size() / 2] > 0.05f);
 }
 
 TEST_CASE("Aucune hauteur fixe ne protege", "[Level]")

@@ -19,6 +19,12 @@ export namespace carrotRide
         float width{};
         float height{};
 
+        bool Overlaps(const Box& other) const
+        {
+            return x < other.x + other.width && other.x < x + width
+                   && y < other.y + other.height && other.y < y + height;
+        }
+
         bool operator==(const Box&) const = default;
     };
 

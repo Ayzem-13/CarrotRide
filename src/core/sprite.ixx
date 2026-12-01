@@ -10,7 +10,12 @@ export namespace carrotRide
         PLAYER,
         POST,
         BEAM,
-        HORSESHOE
+        HORSESHOE,
+        HURDLE,
+        WATER_JUMP,
+        HAY_BALES,
+        BANNER,
+        LANTERNS
     };
 
     struct Animation
@@ -55,6 +60,11 @@ export namespace carrotRide
         Mask post;
         Mask beam;
         Mask horseshoe;
+        Mask hurdle;
+        Mask waterJump;
+        Mask hayBales;
+        Mask banner;
+        Mask lanterns;
 
         const Mask& Of(Sheet sheet) const;
     };
