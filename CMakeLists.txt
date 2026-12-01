@@ -36,12 +36,14 @@ file(GLOB SRC_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/core/*.cpp"
         "${SRC_DIR}/core/obstacles/*.cpp"
         "${SRC_DIR}/graphics/*.cpp"
+        "${SRC_DIR}/graphics/renderer/*.cpp"
 )
 file(GLOB MODULE_FILES CONFIGURE_DEPENDS
         "${SRC_DIR}/*.ixx"
         "${SRC_DIR}/core/*.ixx"
         "${SRC_DIR}/core/obstacles/*.ixx"
         "${SRC_DIR}/graphics/*.ixx"
+        "${SRC_DIR}/graphics/renderer/*.ixx"
 )
 file(GLOB TEST_FILES CONFIGURE_DEPENDS
         "${TESTS_DIR}/*.cpp"

@@ -17,9 +17,11 @@ export namespace carrotRide
     {
     public:
         void Draw(const Box& source, const Box& destination, float rotation = 0.0f) const;
+        void DrawCentered(const Box& source, Point center, float rotation = 0.0f) const;
 
         inline float GetWidth() const { return static_cast<float>(texture.width); }
         inline float GetHeight() const { return static_cast<float>(texture.height); }
+        inline Box GetBounds() const { return Box{.width = GetWidth(), .height = GetHeight()}; }
 
         explicit Texture(const std::string& file);
         ~Texture();

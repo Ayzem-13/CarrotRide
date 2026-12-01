@@ -186,11 +186,20 @@ CarrotRide/
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer.ixx  # `Renderer` possède les images et dessine une partie : décor en parallaxe, sprites donnés par le cœur, panneau d'alerte, distance, tableau de résultats
-│       ├── renderer.cpp
+│       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor, plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
+│       │   ├── renderer.cpp
+│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur)
+│       │   ├── backdrop.cpp
+│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse et des obstacles, dessine un `Sprite` donné par le cœur
+│       │   ├── sprite_sheets.cpp
+│       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
+│       │   ├── missile_effects.cpp
+│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record et le bouton « REJOUER »
+│       │   └── result_board.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp
-│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
+│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
 │       ├── window.ixx    # Fenêtre (touches Espace et Entrée), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
@@ -209,8 +218,9 @@ fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichi
 - un réglage lu par d'autres modules ou par les tests est une constante publique de sa classe, comme
   `Player::floorY`, `Missile::speed`, `Generator::barPause` ou `Game::timeStep` ;
 - un réglage lu par un seul fichier est dans le namespace anonyme de ce `.cpp` : la gravité et le choc dans
-  `player.cpp`, le placement des barres dans `generator.cpp`, les sprites, le décor et les messages dans
-  `renderer.cpp`, les cris dans `sound.cpp`. Le modifier ne recompile que ce fichier ;
+  `player.cpp`, le placement des barres dans `generator.cpp`, le décor et les messages dans
+  `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`, les cris dans `sound.cpp`.
+  Le modifier ne recompile que ce fichier ;
 - les dimensions du monde (taille de l'écran, murs, pixels par mètre), partagées par tout le jeu et presque
   jamais modifiées, sont dans `world`, dans `geometry.ixx`.
 
@@ -219,6 +229,7 @@ Les distances annoncées plus haut sont écrites en mètres, comptés depuis le 
 `Player::startX + world::MetresToPixels(200.0f)` pour les barres tournantes, `world::MetresToPixels(1500.0f)`
 pour la difficulté maximale.
 
-Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/` et `tests/` sont détectés automatiquement.
+Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/`, `src/graphics/renderer/` et `tests/`
+sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
 

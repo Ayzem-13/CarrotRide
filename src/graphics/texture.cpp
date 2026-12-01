@@ -26,6 +26,14 @@ namespace carrotRide
             origin, rotation, raylib::white);
     }
 
+    void Texture::DrawCentered(const Box& source, const Point center, const float rotation) const
+    {
+        const auto width = source.width * Sprite::scale;
+        const auto height = source.height * Sprite::scale;
+        Draw(source, Box{.x = center.x - width / 2.0f, .y = center.y - height / 2.0f, .width = width, .height = height},
+             rotation);
+    }
+
     Texture::Texture(const std::string& file) : texture{raylib::LoadTexture(AssetPath(file).c_str())}
     {
         if (!raylib::IsTextureValid(texture))
