@@ -32,7 +32,7 @@ namespace carrotRide
         constexpr float clockwiseChance{0.5f};
         constexpr float duskLength{world::MetresToPixels(100.0f)};
         constexpr Ramp propChance{.easy = 0.5f, .hard = 0.9f};
-        constexpr float goldenCarrotChance{0.5f};
+        constexpr float goldenCarrotChance{0.75f};
 
         Point GetHalfBar(const Point direction, const float length)
         {
@@ -66,6 +66,7 @@ namespace carrotRide
             barsBeforeCalm = 0;
             auto stage = MakeLiveStage(endX, random, difficulty);
             endX = stage.endX;
+            goldenCarrotX = endX + goldenCarrotAfterLive;
             return std::move(stage.items);
         }
         auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
@@ -80,7 +81,7 @@ namespace carrotRide
             }
             pause.seconds = std::max(pause.seconds, MissileSeconds() + static_cast<float>(count - 1) * missileInterval);
         }
-        else if (pause.calm && ChooseGoldenCarrot())
+        if (pause.calm && ChooseGoldenCarrot())
         {
             const auto center = Point{.x = endX + Player::width / 2.0f + pause.seconds / 2.0f * RunSpeedAt(endX),
                                       .y = routeY + Player::height / 2.0f};
@@ -132,6 +133,7 @@ namespace carrotRide
         endX = x;
         livePending = false;
         barsBeforeCalm = 0;
+        goldenCarrotX = x + goldenCarrotAfterLive;
     }
 
     Generator::Generator(const unsigned int seed) : random{seed}
@@ -157,7 +159,7 @@ namespace carrotRide
 
     bool Generator::ChooseGoldenCarrot()
     {
-        return endX >= goldenCarrotFromX && std::bernoulli_distribution{goldenCarrotChance}(random);
+        return endX >= goldenCarrotX && std::bernoulli_distribution{goldenCarrotChance}(random);
     }
 
     BarChoice Generator::ChooseBar(const bool warmUp, const float difficulty)

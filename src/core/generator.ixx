@@ -41,6 +41,7 @@ export namespace carrotRide
         static constexpr float missileInterval{0.7f};
         static constexpr float nightfallX{Player::startX + world::MetresToPixels(500.0f)};
         static constexpr float goldenCarrotFromX{Player::startX + world::MetresToPixels(150.0f)};
+        static constexpr float goldenCarrotAfterLive{world::MetresToPixels(200.0f)};
 
         std::vector<std::unique_ptr<Obstacle>> Next();
         void StartLive(float x);
@@ -69,6 +70,7 @@ export namespace carrotRide
         bool previousBarRotated{false};
         int barsBeforeCalm{0};
         bool livePending{false};
+        float goldenCarrotX{goldenCarrotFromX};
     };
 
     float NightfallAt(float x);

@@ -35,20 +35,21 @@ Quand la **nuit tombe**, à partir de 500 m, la course devient un steeple : des 
 décor** apparaissent dans les pauses. Sur la piste, ce sont des haies, des rivières et des bottes de
 foin ; au plafond, des banderoles et des guirlandes de lanternes. Ils sont posés hors du chemin
 caché et à l'écart des barres. Courir au sol ou frôler le plafond devient encore plus risqué.
-Après 150 m, un calme peut cacher une **carotte dorée**, posée sur le chemin caché. L'attraper lance
-le **live de la Satsuma Cup**, un niveau bonus en rythme : le décor passe en fondu à une scène de
-concert où trois danseuses dansent sur les temps d'un morceau de 16 mesures à 138 BPM. Chaque live
-tire au hasard sa **mélodie** : elle monte ou descend d'un cran par temps et alterne, toutes les
-deux mesures, une phrase dans les graves et une phrase dans les aigus. Plus on est loin, plus elle a
-de silences. Des **notes dorées** arrivent sur la joueuse exactement sur les temps, à la hauteur de
-la mélodie : chacune rapporte 5 m, et un « +5 m » doré s'envole de l'endroit où on l'a attrapée. Le
-concert a ses obstacles, posés au hasard comme ceux de la course : des **rampes de projecteurs** qui
-pendent du plafond, des **drones caméra**, et surtout des **volées de bâtons lumineux** que les fans
-lancent depuis la foule. Chaque bâton tourne sur lui-même et suit un arc de cercle tiré au hasard,
-dont il atteint le sommet en passant à hauteur de la joueuse. La scène est chargée : il y a presque
-toujours plusieurs obstacles à l'écran, et encore plus dans les lives lointains. Aucun obstacle ne
-coupe jamais la ligne des notes : qui suit la mélodie finit le live, et c'est en s'en écartant qu'on
-se fait toucher. Toucher un obstacle arrête le live, sans faire perdre : on revient à la course, qui
+Après 150 m, la plupart des calmes cachent une **carotte dorée** sur le chemin caché, même quand une
+salve de missiles arrive, sauf dans les 200 m qui suivent un live. L'attraper lance le **live de la
+Satsuma Cup**, un niveau bonus en rythme : le décor passe en fondu à une scène de concert où trois
+danseuses dansent sur les temps d'un morceau de 16 mesures à 138 BPM. Chaque live tire au hasard sa
+**mélodie** : elle monte ou descend d'un cran par temps et alterne, toutes les deux mesures, une
+phrase dans les graves et une phrase dans les aigus. Plus on est loin, plus elle a de silences. Des
+**notes dorées** arrivent sur la joueuse exactement sur les temps, à la hauteur de la mélodie :
+chacune rapporte 5 m, et un « +5 m » doré s'envole de l'endroit où on l'a attrapée. Le concert a ses
+obstacles, posés au hasard comme ceux de la course : des **rampes de projecteurs** qui pendent du
+plafond, des **drones caméra**, et surtout des **volées de bâtons lumineux** que les fans lancent
+depuis la foule. Chaque bâton tourne sur lui-même et suit un arc de cercle tiré au hasard, dont il
+atteint le sommet en passant à hauteur de la joueuse. La scène est chargée : il y a presque toujours
+plusieurs obstacles à l'écran, et encore plus dans les lives lointains. Aucun obstacle ne coupe
+jamais la ligne des notes : qui suit la mélodie finit le live, et c'est en s'en écartant qu'on se
+fait toucher. Toucher un obstacle arrête le live, sans faire perdre : on revient à la course, qui
 reprend par un calme. À la fin des 16 mesures, la course reprend aussi.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
@@ -122,7 +123,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Décor en pixel art : ciel, stade, collines et piste qui défilent en parallaxe
 - [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
 - [x] Steeple de nuit : haies, rivières et bottes de foin sur la piste, banderoles et lanternes au plafond
-- [x] Niveau bonus en rythme : carotte dorée, live avec danseuses, mélodie tirée au hasard, notes dorées sur les temps (« +5 m » affiché), rampes de projecteurs, drones caméra et volées de bâtons lumineux en arc, au hasard mais jamais sur la ligne des notes, qui ramènent à la course
+- [x] Niveau bonus en rythme : carotte dorée fréquente, live avec danseuses, mélodie tirée au hasard, notes dorées sur les temps (« +5 m » affiché), rampes de projecteurs, drones caméra et volées de bâtons lumineux en arc, au hasard mais jamais sur la ligne des notes, qui ramènent à la course
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -196,7 +197,7 @@ CarrotRide/
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live)
 │   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
+│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, mais pas dans les 200 m après un live (`goldenCarrotAfterLive`), le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)

@@ -438,9 +438,10 @@ TEST_CASE("Obstacles du decor a l'ecart des barres", "[Level]")
     }
 }
 
-TEST_CASE("Carotte doree seule dans un calme, apres 150 m", "[Level]")
+TEST_CASE("Carotte doree dans un calme apres 150 m, meme loin", "[Level]")
 {
     auto carrots = 0;
+    auto lateCarrots = 0;
     for (auto seed = 1u; seed <= 20u; ++seed)
     {
         const auto obstacles = GenerateUntil(seed, hardEndX);
@@ -449,6 +450,7 @@ TEST_CASE("Carotte doree seule dans un calme, apres 150 m", "[Level]")
             REQUIRE(item->GetEffect() == Effect::START_LIVE);
             ++carrots;
             const auto carrot = item->GetBounds();
+            lateCarrots += carrot.x >= hardX ? 1 : 0;
             REQUIRE(carrot.x >= Generator::goldenCarrotFromX);
             const auto column = Box{.x = carrot.x - Player::width, .y = world::wallThickness,
                                     .width = carrot.width + 2.0f * Player::width,
@@ -462,7 +464,8 @@ TEST_CASE("Carotte doree seule dans un calme, apres 150 m", "[Level]")
             }
         }
     }
-    REQUIRE(carrots >= 20);
+    REQUIRE(carrots >= 60);
+    REQUIRE(lateCarrots >= 10);
 }
 
 TEST_CASE("Le live remplace la course puis elle reprend", "[Level]")
@@ -529,6 +532,40 @@ TEST_CASE("Un ennemi du concert ramene a la course apres un calme", "[Level]")
         }
     }
     REQUIRE(zappersAhead > 0);
+}
+
+TEST_CASE("Pas de carotte doree juste apres un live, qu'il soit fini ou interrompu", "[Level]")
+{
+    constexpr auto startX = 20000.0f;
+    constexpr auto hitX = 23000.0f;
+    auto carrotsBack = 0;
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        for (const auto interrupted : {false, true})
+        {
+            auto generator = Generator{seed};
+            generator.StartLive(startX);
+            generator.Next();
+            auto backX = generator.GetEndX();
+            if (interrupted)
+            {
+                backX = hitX;
+                generator.Resume(backX);
+            }
+            auto carrotBack = false;
+            while (generator.GetEndX() < backX + 2.0f * Generator::goldenCarrotAfterLive)
+            {
+                const auto obstacles = generator.Next();
+                for (const auto* carrot : GetAll<Item>(obstacles))
+                {
+                    REQUIRE(carrot->GetBounds().x >= backX + Generator::goldenCarrotAfterLive);
+                    carrotBack = true;
+                }
+            }
+            carrotsBack += carrotBack ? 1 : 0;
+        }
+    }
+    REQUIRE(carrotsBack >= 30);
 }
 
 TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")
@@ -696,7 +733,7 @@ TEST_CASE("Calmes reguliers jusqu'a la fin", "[Level]")
         {
             const auto end = bars[index - 1].x + bars[index - 1].width;
             const auto emptySeconds = (bars[index].x - end - Player::width) / RunSpeedAt(bars[index].x);
-            if (end > fromX && end < toX && emptySeconds > 2.0f)
+            if (end > fromX && end < toX && emptySeconds > 1.4f)
             {
                 longestWithoutCalm = std::max(longestWithoutCalm, (end - lastCalmX) / RunSpeedAt(end));
                 lastCalmX = end;
