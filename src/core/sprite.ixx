@@ -18,8 +18,9 @@ export namespace carrotRide
         LANTERNS,
         GOLDEN_CARROT,
         NOTE,
-        CROWD_SURFER,
-        CAMERA_DRONE
+        CAMERA_DRONE,
+        LIGHT_RIG,
+        GLOWSTICK
     };
 
     struct Animation
@@ -71,8 +72,9 @@ export namespace carrotRide
         Mask lanterns;
         Mask goldenCarrot;
         Mask note;
-        Mask crowdSurfer;
         Mask cameraDrone;
+        Mask lightRig;
+        Mask glowstick;
 
         const Mask& Of(Sheet sheet) const;
     };

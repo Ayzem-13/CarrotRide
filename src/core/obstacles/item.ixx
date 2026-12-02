@@ -26,10 +26,6 @@ export namespace carrotRide
             .sheet = Sheet::NOTE, .size = {.x = 20.0f, .y = 24.0f},
             .animation = {.frameCount = 1, .frameTime = 1.0f}, .effect = Effect::COLLECT
         };
-        static constexpr ItemKind crowdSurfer{
-            .sheet = Sheet::CROWD_SURFER, .size = {.x = 40.0f, .y = 24.0f},
-            .animation = {.frameCount = 2, .frameTime = 0.22f}, .effect = Effect::END_LIVE
-        };
         static constexpr ItemKind cameraDrone{
             .sheet = Sheet::CAMERA_DRONE, .size = {.x = 36.0f, .y = 27.0f},
             .animation = {.frameCount = 2, .frameTime = 0.1f}, .effect = Effect::END_LIVE

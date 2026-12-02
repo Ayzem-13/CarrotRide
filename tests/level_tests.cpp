@@ -1,8 +1,10 @@
 #include <catch2/catch_all.hpp>
 
 import std;
+import carrotRide.column;
 import carrotRide.game;
 import carrotRide.generator;
+import carrotRide.glowstick;
 import carrotRide.geometry;
 import carrotRide.item;
 import carrotRide.level;
@@ -469,19 +471,26 @@ TEST_CASE("Le live remplace la course puis elle reprend", "[Level]")
     auto level = Level{42};
     level.Update(timeStep, RunnerAt(startX));
     level.StartLive(startX);
-    const auto stageEndX = MakeLiveStage(startX).endX;
-    auto items = 0;
+    auto random = std::mt19937{1};
+    const auto stageEndX = MakeLiveStage(startX, random, 0.0f).endX;
+    auto notes = 0;
+    auto columns = 0;
     for (const auto& obstacle : level.GetObstacles())
     {
         const auto bounds = obstacle->GetBounds();
         if (bounds.x + bounds.width > startX)
         {
-            REQUIRE(dynamic_cast<const Item*>(obstacle.get()) != nullptr);
+            const auto* note = dynamic_cast<const Item*>(obstacle.get());
+            const auto* column = dynamic_cast<const Column*>(obstacle.get());
+            const auto* stick = dynamic_cast<const Glowstick*>(obstacle.get());
+            REQUIRE((note != nullptr || column != nullptr || stick != nullptr));
             REQUIRE(bounds.x < stageEndX);
-            ++items;
+            notes += note != nullptr ? 1 : 0;
+            columns += column != nullptr ? 1 : 0;
         }
     }
-    REQUIRE(items == Live::beats - Live::introBeats);
+    REQUIRE(notes >= 40);
+    REQUIRE(columns > 0);
     for (auto x = startX; x < stageEndX + 3000.0f; x += 500.0f)
     {
         level.Update(timeStep, RunnerAt(x));
@@ -505,6 +514,10 @@ TEST_CASE("Un ennemi du concert ramene a la course apres un calme", "[Level]")
     {
         const auto ahead = item->GetBounds().x > hitX;
         REQUIRE((!ahead || item->GetEffect() == Effect::START_LIVE));
+    }
+    for (const auto* column : GetAll<Column>(level))
+    {
+        REQUIRE(column->GetBounds().x + column->GetBounds().width <= hitX);
     }
     auto zappersAhead = 0;
     for (const auto* zapper : GetAll<Zapper>(level))

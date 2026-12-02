@@ -1,7 +1,9 @@
 #include <catch2/catch_all.hpp>
 
 import std;
+import carrotRide.column;
 import carrotRide.game;
+import carrotRide.glowstick;
 import carrotRide.geometry;
 import carrotRide.item;
 import carrotRide.missile;
@@ -149,12 +151,36 @@ TEST_CASE("L'image d'un obstacle du decor touche la piste ou le plafond", "[Spri
 
 TEST_CASE("L'image d'un objet du live a la taille de ses cases", "[Sprite]")
 {
-    for (const auto& kind : {Item::goldenCarrot, Item::note, Item::crowdSurfer, Item::cameraDrone})
+    for (const auto& kind : {Item::goldenCarrot, Item::note, Item::cameraDrone})
     {
         const auto& mask = TestMasks().Of(kind.sheet);
         REQUIRE(static_cast<float>(mask.GetWidth()) == kind.size.x * static_cast<float>(kind.animation.frameCount));
         REQUIRE(static_cast<float>(mask.GetHeight()) == kind.size.y);
     }
+}
+
+TEST_CASE("L'image de la rampe de projecteurs empile ses trois morceaux et touche le plafond", "[Sprite]")
+{
+    const auto& kind = Column::lightRig;
+    const auto& mask = TestMasks().Of(kind.sheet);
+    REQUIRE(static_cast<float>(mask.GetWidth()) == kind.width * static_cast<float>(kind.animation.frameCount));
+    REQUIRE(static_cast<float>(mask.GetHeight()) == kind.topEnd + kind.middle + kind.bottomEnd);
+    for (auto frame = 0; frame < kind.animation.frameCount; ++frame)
+    {
+        auto solid = false;
+        for (auto x = 0; x < static_cast<int>(kind.width); ++x)
+        {
+            solid = solid || mask.IsSolid(frame * static_cast<int>(kind.width) + x, 0);
+        }
+        REQUIRE(solid);
+    }
+}
+
+TEST_CASE("L'image du baton lumineux a deux images par couleur", "[Sprite]")
+{
+    const auto& mask = TestMasks().glowstick;
+    REQUIRE(static_cast<float>(mask.GetWidth()) == 2.0f * Glowstick::size.x);
+    REQUIRE(static_cast<float>(mask.GetHeight()) == static_cast<float>(Glowstick::colours) * Glowstick::size.y);
 }
 
 TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")

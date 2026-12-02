@@ -26,7 +26,8 @@ export namespace carrotRide
         Texture lanterns;
         Texture goldenCarrot;
         Texture note;
-        Texture crowdSurfer;
         Texture cameraDrone;
+        Texture lightRig;
+        Texture glowstick;
     };
 }

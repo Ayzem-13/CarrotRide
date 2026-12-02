@@ -102,10 +102,12 @@ namespace carrotRide
             return goldenCarrot;
         case Sheet::NOTE:
             return note;
-        case Sheet::CROWD_SURFER:
-            return crowdSurfer;
         case Sheet::CAMERA_DRONE:
             return cameraDrone;
+        case Sheet::LIGHT_RIG:
+            return lightRig;
+        case Sheet::GLOWSTICK:
+            return glowstick;
         }
         std::unreachable();
     }

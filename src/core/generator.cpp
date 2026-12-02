@@ -59,15 +59,15 @@ namespace carrotRide
 
     std::vector<std::unique_ptr<Obstacle>> Generator::Next()
     {
+        const auto difficulty = std::min((endX - Player::startX) / difficultyDistance, 1.0f);
         if (livePending)
         {
             livePending = false;
             barsBeforeCalm = 0;
-            auto stage = MakeLiveStage(endX);
+            auto stage = MakeLiveStage(endX, random, difficulty);
             endX = stage.endX;
             return std::move(stage.items);
         }
-        const auto difficulty = std::min((endX - Player::startX) / difficultyDistance, 1.0f);
         auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
         auto pause = NextPause(difficulty);
         if (pause.calm && ChooseMissile(difficulty))

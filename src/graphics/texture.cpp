@@ -100,10 +100,12 @@ namespace carrotRide
             return "sprites/golden_carrot.png";
         case Sheet::NOTE:
             return "sprites/note.png";
-        case Sheet::CROWD_SURFER:
-            return "sprites/crowd_surfer.png";
         case Sheet::CAMERA_DRONE:
             return "sprites/camera_drone.png";
+        case Sheet::LIGHT_RIG:
+            return "sprites/light_rig.png";
+        case Sheet::GLOWSTICK:
+            return "sprites/glowstick.png";
         }
         std::unreachable();
     }
@@ -122,8 +124,9 @@ namespace carrotRide
             .lanterns = Image{SheetFile(Sheet::LANTERNS)}.ToMask(),
             .goldenCarrot = Image{SheetFile(Sheet::GOLDEN_CARROT)}.ToMask(),
             .note = Image{SheetFile(Sheet::NOTE)}.ToMask(),
-            .crowdSurfer = Image{SheetFile(Sheet::CROWD_SURFER)}.ToMask(),
-            .cameraDrone = Image{SheetFile(Sheet::CAMERA_DRONE)}.ToMask()
+            .cameraDrone = Image{SheetFile(Sheet::CAMERA_DRONE)}.ToMask(),
+            .lightRig = Image{SheetFile(Sheet::LIGHT_RIG)}.ToMask(),
+            .glowstick = Image{SheetFile(Sheet::GLOWSTICK)}.ToMask()
         };
     }
 }

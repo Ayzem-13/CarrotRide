@@ -20,6 +20,9 @@ export namespace carrotRide
         static constexpr float beatSeconds{60.0f / tempo};
         static constexpr int beats{64};
         static constexpr int introBeats{8};
+        static constexpr int beatsPerBar{4};
+        static constexpr int beatsPerPhrase{8};
+        static constexpr int topLevel{7};
         static constexpr float duration{static_cast<float>(beats) * beatSeconds};
         static constexpr int noteMetres{5};
         static constexpr float rewardSeconds{0.8f};
@@ -43,11 +46,20 @@ export namespace carrotRide
         std::vector<Reward> rewards{};
     };
 
+    struct Beat
+    {
+        int level{};
+        bool sung{};
+    };
+
+    using Melody = std::array<Beat, Live::beats - Live::introBeats>;
+
     struct LiveStage
     {
         std::vector<std::unique_ptr<Obstacle>> items{};
         float endX{};
     };
 
-    LiveStage MakeLiveStage(float startX);
+    Melody MakeMelody(std::mt19937& random, float difficulty);
+    LiveStage MakeLiveStage(float startX, std::mt19937& random, float difficulty);
 }
