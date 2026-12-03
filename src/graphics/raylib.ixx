@@ -40,6 +40,7 @@ export namespace raylib
     using ::KEY_A;
     using ::KEY_S;
     using ::KEY_D;
+    using ::KEY_T;
     using ::KEY_F11;
 
     using ::LoadRenderTexture;

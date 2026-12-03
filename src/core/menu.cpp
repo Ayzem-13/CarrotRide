@@ -6,7 +6,7 @@ namespace carrotRide
 {
     void Menu::SelectPrevious()
     {
-        if (selected > 0)
+        if (!showingControls && selected > 0)
         {
             --selected;
         }
@@ -14,7 +14,10 @@ namespace carrotRide
 
     void Menu::SelectNext()
     {
-        selected = std::min(selected + 1, courses.size() - 1);
+        if (!showingControls)
+        {
+            selected = std::min(selected + 1, courses.size() - 1);
+        }
     }
 
     bool Menu::IsUnlocked(const Course course) const
@@ -24,10 +27,20 @@ namespace carrotRide
 
     std::optional<Course> Menu::Choose() const
     {
-        if (!IsUnlocked(GetSelected()))
+        if (showingControls || !IsUnlocked(GetSelected()))
         {
             return std::nullopt;
         }
         return GetSelected();
+    }
+
+    void Menu::OpenControls()
+    {
+        showingControls = true;
+    }
+
+    void Menu::CloseControls()
+    {
+        showingControls = false;
     }
 }

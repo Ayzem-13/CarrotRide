@@ -33,3 +33,24 @@ TEST_CASE("Entree lance seulement un niveau debloque", "[Menu]")
     menu.SelectNext();
     REQUIRE_FALSE(menu.Choose().has_value());
 }
+
+TEST_CASE("T ouvre l'ecran des touches et Echap le referme", "[Menu]")
+{
+    auto menu = Menu{};
+    REQUIRE_FALSE(menu.IsShowingControls());
+    menu.OpenControls();
+    REQUIRE(menu.IsShowingControls());
+    menu.CloseControls();
+    REQUIRE_FALSE(menu.IsShowingControls());
+}
+
+TEST_CASE("Sur l'ecran des touches, les fleches et Entree ne font rien", "[Menu]")
+{
+    auto menu = Menu{};
+    menu.OpenControls();
+    menu.SelectNext();
+    REQUIRE(menu.GetSelected() == Course::HIPPODROME);
+    REQUIRE_FALSE(menu.Choose().has_value());
+    menu.CloseControls();
+    REQUIRE(menu.Choose() == Course::HIPPODROME);
+}

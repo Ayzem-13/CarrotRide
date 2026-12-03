@@ -19,11 +19,15 @@ export namespace carrotRide
         void SelectNext();
         bool IsUnlocked(Course course) const;
         std::optional<Course> Choose() const;
+        void OpenControls();
+        void CloseControls();
 
         inline Course GetSelected() const { return courses[selected]; }
+        inline bool IsShowingControls() const { return showingControls; }
 
     private:
         std::size_t selected{0};
         std::set<Course> unlocked{Course::HIPPODROME};
+        bool showingControls{false};
     };
 }

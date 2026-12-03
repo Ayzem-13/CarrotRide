@@ -126,6 +126,13 @@ namespace carrotRide
         const auto frame = Frame{window, raylib::rayWhite};
         daytime.Draw(static_cast<float>(raylib::GetTime()) * menuScrollSpeed);
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, menuShade));
-        menuScreen.Draw(menu, record);
+        if (menu.IsShowingControls())
+        {
+            controlsScreen.Draw();
+        }
+        else
+        {
+            menuScreen.Draw(menu, record);
+        }
     }
 }

@@ -77,7 +77,8 @@ de la session, un bouton « REJOUER » qui clignote (touche Entrée) et « ECHAP
 menu principal.
 Le jeu s'ouvre sur ce **menu principal** en pixel art, devant l'hippodrome qui défile doucement : le
 logo, deux cartes de niveau et le record. Les flèches ← et → choisissent une carte, Entrée lance la
-course et Échap quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est un
+course, T ouvre l'écran des **touches** qui les rappelle toutes (Échap y ramène au menu) et Échap
+quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est un
 **autre monde**, avec une nouvelle héroïne, encore verrouillé : battre le boss de l'hippodrome le
 débloquera.
 Pendant la course, Échap met le jeu en **pause** sous un voile sombre : Entrée reprend la course et
@@ -133,6 +134,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Recommencer après une défaite
 - [x] Menu principal en pixel art : logo, cartes de niveau (l'hippodrome, un autre monde « ??? » verrouillé), record ; flèches pour choisir, Entrée pour jouer, Échap pour revenir au menu ou quitter
 - [x] Pause en jeu : Échap met en pause, Entrée reprend, Échap revient au menu
+- [x] Écran des touches : T dans le menu affiche toutes les touches du jeu dans le style du menu, Échap revient au menu
 - [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
@@ -218,14 +220,14 @@ CarrotRide/
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss) et sa chute KO, carotte lancée par la joueuse et éclat d'un tir
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran des touches : titre « TOUCHES », tableau des touches et « ECHAP RETOUR » ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
 │   │   ├── game.cpp
@@ -234,7 +236,7 @@ CarrotRide/
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
-│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), les niveaux débloqués, et `Choose` qui ne lance qu'un niveau débloqué (sinon `std::nullopt`)
+│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux débloqués, et `Choose` qui ne lance qu'un niveau débloqué (sinon `std::nullopt`)
 │   │   ├── menu.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
 │   │   ├── level.cpp
@@ -265,7 +267,7 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale, joueuse et tirs vus par la caméra, distance, compteur avant le retour de la rivale, annonce, vie du boss et QTE, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale, joueuse et tirs vus par la caméra, distance, compteur avant le retour de la rivale, annonce, vie du boss et QTE, tableau de résultats, voile et écran de pause ; ou le menu principal, ou l'écran des touches quand il est ouvert (`DrawMenu`), devant le décor de jour qui défile
 │       │   ├── renderer.cpp
 │       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
@@ -279,6 +281,8 @@ CarrotRide/
 │       │   ├── menu_screen.cpp
 │       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
 │       │   ├── pause_screen.cpp
+│       │   ├── controls_screen.ixx  # `ControlsScreen` : l'écran des touches, titre « TOUCHES », tableau de toutes les touches du jeu et « ECHAP RETOUR »
+│       │   ├── controls_screen.cpp
 │       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les flèches du QTE et leur barre de temps au-dessus de l'héroïne, ou sous ses pieds quand elle touche le plafond (`QteArea`), avec ses trois cœurs à côté
 │       │   ├── boss_hud.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
@@ -287,7 +291,7 @@ CarrotRide/
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches et Z Q S D, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches, Z Q S D et T, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2

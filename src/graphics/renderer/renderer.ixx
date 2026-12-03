@@ -3,6 +3,7 @@ export module carrotRide.renderer;
 import std;
 import carrotRide.backdrop;
 import carrotRide.bossHud;
+import carrotRide.controlsScreen;
 import carrotRide.game;
 import carrotRide.menu;
 import carrotRide.menuScreen;
@@ -33,6 +34,7 @@ export namespace carrotRide
         Popups popups;
         ResultBoard resultBoard;
         MenuScreen menuScreen;
+        ControlsScreen controlsScreen;
         BossHud bossHud;
         PauseScreen pauseScreen;
     };

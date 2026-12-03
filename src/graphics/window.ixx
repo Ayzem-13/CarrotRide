@@ -26,6 +26,7 @@ export namespace carrotRide
         bool IsQPressed() const;
         bool IsSPressed() const;
         bool IsDPressed() const;
+        bool IsTPressed() const;
         bool IsF11Pressed() const;
         void ToggleFullscreen();
 

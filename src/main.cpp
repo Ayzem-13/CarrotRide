@@ -23,9 +23,21 @@ namespace
 
     MenuChoice ReadMenu(const carrotRide::Window& window, carrotRide::Menu& menu)
     {
+        if (menu.IsShowingControls())
+        {
+            if (window.IsEscapePressed())
+            {
+                menu.CloseControls();
+            }
+            return MenuChoice::STAY;
+        }
         if (window.IsEscapePressed())
         {
             return MenuChoice::QUIT;
+        }
+        if (window.IsTPressed())
+        {
+            menu.OpenControls();
         }
         if (window.IsLeftPressed())
         {
