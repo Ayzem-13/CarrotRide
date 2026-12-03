@@ -25,19 +25,9 @@ namespace carrotRide
         }
     }
 
-    void Menu::Unlock(const Course course)
-    {
-        unlocked.insert(course);
-    }
-
-    bool Menu::IsUnlocked(const Course course) const
-    {
-        return unlocked.contains(course);
-    }
-
     std::optional<Course> Menu::Choose() const
     {
-        if (showingControls || !IsUnlocked(GetSelected()) || !IsReady(GetSelected()))
+        if (showingControls || !IsReady(GetSelected()))
         {
             return std::nullopt;
         }

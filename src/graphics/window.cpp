@@ -170,8 +170,13 @@ namespace carrotRide
         raylib::EndMode2D();
     }
 
+    std::filesystem::path ApplicationFolder()
+    {
+        return std::filesystem::path{raylib::GetApplicationDirectory()};
+    }
+
     std::string AssetPath(const std::string& file)
     {
-        return (std::filesystem::path{raylib::GetApplicationDirectory()} / assetFolder / file).string();
+        return (ApplicationFolder() / assetFolder / file).string();
     }
 }

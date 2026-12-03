@@ -1,15 +1,10 @@
 export module carrotRide.menu;
 
 import std;
+export import carrotRide.course;
 
 export namespace carrotRide
 {
-    enum class Course
-    {
-        HIPPODROME,
-        MYSTERY
-    };
-
     class Menu
     {
     public:
@@ -19,8 +14,6 @@ export namespace carrotRide
 
         void SelectPrevious();
         void SelectNext();
-        void Unlock(Course course);
-        bool IsUnlocked(Course course) const;
         std::optional<Course> Choose() const;
         void OpenControls();
         void CloseControls();
@@ -30,7 +23,6 @@ export namespace carrotRide
 
     private:
         std::size_t selected{0};
-        std::set<Course> unlocked{Course::HIPPODROME};
         bool showingControls{false};
     };
 }

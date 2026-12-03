@@ -7,6 +7,7 @@ import carrotRide.controlsScreen;
 import carrotRide.game;
 import carrotRide.menu;
 import carrotRide.menuScreen;
+import carrotRide.progress;
 import carrotRide.missileEffects;
 import carrotRide.pauseScreen;
 import carrotRide.popups;
@@ -20,7 +21,7 @@ export namespace carrotRide
     {
     public:
         void Draw(const Game& game, int record, bool paused, bool canUnlock) const;
-        void DrawMenu(const Menu& menu, int record) const;
+        void DrawMenu(const Menu& menu, const PlayerProgress& progress) const;
 
         explicit Renderer(const Window& window);
 

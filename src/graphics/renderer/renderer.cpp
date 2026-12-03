@@ -6,6 +6,7 @@ import carrotRide.backdrop;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.menu;
+import carrotRide.progress;
 import carrotRide.missile;
 import carrotRide.player;
 import carrotRide.window;
@@ -122,7 +123,7 @@ namespace carrotRide
         }
     }
 
-    void Renderer::DrawMenu(const Menu& menu, const int record) const
+    void Renderer::DrawMenu(const Menu& menu, const PlayerProgress& progress) const
     {
         const auto frame = Frame{window, raylib::rayWhite};
         daytime.Draw(static_cast<float>(raylib::GetTime()) * menuScrollSpeed);
@@ -133,7 +134,7 @@ namespace carrotRide
         }
         else
         {
-            menuScreen.Draw(menu, record);
+            menuScreen.Draw(menu, progress);
         }
     }
 }

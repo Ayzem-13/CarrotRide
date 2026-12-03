@@ -3,6 +3,7 @@ module carrotRide.menuScreen;
 import std;
 import carrotRide.geometry;
 import carrotRide.menu;
+import carrotRide.progress;
 import carrotRide.sprite;
 import carrotRide.texture;
 
@@ -61,22 +62,22 @@ namespace carrotRide
     {
     }
 
-    void MenuScreen::Draw(const Menu& menu, const int record) const
+    void MenuScreen::Draw(const Menu& menu, const PlayerProgress& progress) const
     {
         DrawOnScreen(logo, logo.GetBounds(), Point{.x = CenteredX(logo.GetWidth()), .y = layout::logoY});
-        DrawCards(menu);
+        DrawCards(menu, progress);
         DrawOnScreen(hint, hint.GetBounds(), Point{.x = CenteredX(hint.GetWidth()), .y = layout::hintY});
-        DrawRecord(record);
+        DrawRecord(progress.GetRecord());
     }
 
-    void MenuScreen::DrawCards(const Menu& menu) const
+    void MenuScreen::DrawCards(const Menu& menu, const PlayerProgress& progress) const
     {
         const auto count = static_cast<float>(Menu::courses.size());
         auto x = CenteredX(count * layout::card.x + (count - 1.0f) * layout::cardGap);
         for (auto row = std::size_t{0}; row < Menu::courses.size(); ++row)
         {
             const auto course = Menu::courses[row];
-            const auto soon = menu.IsUnlocked(course) && !Menu::IsReady(course);
+            const auto soon = progress.IsUnlocked(course) && !Menu::IsReady(course);
             const auto column = course == menu.GetSelected() ? 1.0f : 0.0f;
             const auto cell = Box{.x = column * layout::card.x,
                                   .y = soon ? 0.0f : static_cast<float>(row) * layout::card.y,

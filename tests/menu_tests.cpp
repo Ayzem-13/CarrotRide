@@ -5,12 +5,10 @@ import carrotRide.menu;
 
 using namespace carrotRide;
 
-TEST_CASE("Le menu commence sur l'hippodrome, seul niveau debloque", "[Menu]")
+TEST_CASE("Le menu commence sur l'hippodrome", "[Menu]")
 {
     const auto menu = Menu{};
     REQUIRE(menu.GetSelected() == Course::HIPPODROME);
-    REQUIRE(menu.IsUnlocked(Course::HIPPODROME));
-    REQUIRE_FALSE(menu.IsUnlocked(Course::MYSTERY));
 }
 
 TEST_CASE("Les fleches passent d'une carte a l'autre sans sortir du menu", "[Menu]")
@@ -26,7 +24,7 @@ TEST_CASE("Les fleches passent d'une carte a l'autre sans sortir du menu", "[Men
     REQUIRE(menu.GetSelected() == Course::HIPPODROME);
 }
 
-TEST_CASE("Entree lance seulement un niveau debloque", "[Menu]")
+TEST_CASE("Entree ne lance qu'un niveau pret a jouer", "[Menu]")
 {
     auto menu = Menu{};
     REQUIRE(menu.Choose() == Course::HIPPODROME);
@@ -55,13 +53,11 @@ TEST_CASE("Sur l'ecran des touches, les fleches et Entree ne font rien", "[Menu]
     REQUIRE(menu.Choose() == Course::HIPPODROME);
 }
 
-TEST_CASE("Debloque, l'autre monde n'est pas encore jouable", "[Menu]")
+TEST_CASE("L'autre monde n'est pas encore jouable", "[Menu]")
 {
-    auto menu = Menu{};
-    menu.Unlock(Course::MYSTERY);
-    REQUIRE(menu.IsUnlocked(Course::MYSTERY));
     REQUIRE_FALSE(Menu::IsReady(Course::MYSTERY));
     REQUIRE(Menu::IsReady(Course::HIPPODROME));
+    auto menu = Menu{};
     menu.SelectNext();
     REQUIRE_FALSE(menu.Choose().has_value());
 }

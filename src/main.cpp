@@ -3,6 +3,7 @@ import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.menu;
 import carrotRide.player;
+import carrotRide.progress;
 import carrotRide.qte;
 import carrotRide.renderer;
 import carrotRide.sound;
@@ -13,6 +14,7 @@ namespace
 {
     constexpr int targetFps{60};
     const std::string title{"CarrotRide"};
+    const std::string saveFileName{"save.txt"};
 
     enum class MenuChoice
     {
@@ -86,16 +88,16 @@ namespace
 
         auto randomDevice = std::random_device{};
         auto menu = Menu{};
+        auto progress = PlayerProgress{ApplicationFolder() / saveFileName};
         auto game = std::optional<Game>{};
         auto canUnlock = false;
         const auto startRun = [&]
         {
             game.emplace(randomDevice(), masks);
-            canUnlock = !menu.IsUnlocked(Course::MYSTERY);
+            canUnlock = !progress.IsUnlocked(Course::MYSTERY);
         };
         auto paused = false;
         auto previousTime = std::chrono::steady_clock::now();
-        auto record = 0;
 
         while (window.IsOpen())
         {
@@ -143,7 +145,7 @@ namespace
 
             if (!game)
             {
-                renderer.DrawMenu(menu, record);
+                renderer.DrawMenu(menu, progress);
                 continue;
             }
 
@@ -162,15 +164,15 @@ namespace
                 }
             }
 
+            if (game->GetBoss().IsBeaten())
+            {
+                progress.Unlock(Course::MYSTERY);
+            }
             if (game->GetState() == GameState::LOST)
             {
-                record = std::max(record, game->GetDistance());
-                if (game->GetBoss().IsBeaten())
-                {
-                    menu.Unlock(Course::MYSTERY);
-                }
+                progress.SubmitDistance(game->GetDistance());
             }
-            renderer.Draw(*game, record, paused, canUnlock);
+            renderer.Draw(*game, progress.GetRecord(), paused, canUnlock);
         }
     }
 }

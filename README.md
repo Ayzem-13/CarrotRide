@@ -73,8 +73,8 @@ course reprend entre-temps par un calme.
 Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse crie (un cri tiré
 au hasard parmi trois), est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
-résultats de la Satsuma Cup, dessiné en pixel art : « PERDU ! », la distance parcourue, le record
-de la session, un bouton « REJOUER » qui clignote (touche Entrée) et « ECHAP MENU » pour revenir au
+résultats de la Satsuma Cup, dessiné en pixel art : « PERDU ! », la distance parcourue, le record,
+un bouton « REJOUER » qui clignote (touche Entrée) et « ECHAP MENU » pour revenir au
 menu principal.
 Le jeu s'ouvre sur ce **menu principal** en pixel art, devant l'hippodrome qui défile doucement : le
 logo, deux cartes de niveau et le record. Les flèches ← et → choisissent une carte, Entrée lance la
@@ -84,8 +84,11 @@ quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est 
 « NIVEAU DEBLOQUE ! » clignote dès qu'elle tombe KO, revient au-dessus du tableau de résultats à la
 fin de la partie (seulement la première fois : une fois le niveau débloqué, les parties suivantes ne
 l'affichent plus), et la carte montre un portail avec « BIENTÔT », car ce niveau n'est pas encore
-jouable (Entrée n'y fait rien). Le déblocage dure le temps de la session ; quitter la partie par la
-pause ne débloque rien.
+jouable (Entrée n'y fait rien).
+Le **record** et le monde débloqué sont **sauvegardés** dans `save.txt`, à côté du jeu : le
+déblocage dès que la rivale tombe KO (même si l'on quitte ensuite par la pause), le record à la fin
+d'une partie qui le bat. C'est un petit texte lisible (`record 1234` puis `mysteryUnlocked true`). Au
+lancement, le jeu le relit ; s'il manque ou est abîmé, on repart de zéro.
 Pendant la course, Échap met le jeu en **pause** sous un voile sombre : Entrée reprend la course et
 Échap revient au menu. **F11** passe en plein écran et revient en fenêtre ; l'image
 garde ses proportions, avec des bandes noires si l'écran est plus large ou plus haut.
@@ -140,8 +143,9 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Menu principal en pixel art : logo, cartes de niveau (l'hippodrome, un autre monde « ??? » verrouillé), record ; flèches pour choisir, Entrée pour jouer, Échap pour revenir au menu ou quitter
 - [x] Pause en jeu : Échap met en pause, Entrée reprend, Échap revient au menu
 - [x] Écran des touches : T dans le menu affiche toutes les touches du jeu dans le style du menu, Échap revient au menu
-- [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
-- [x] Niveau débloqué : battre la rivale débloque l'autre monde pour la session ; « NIVEAU DEBLOQUE ! » clignote dès qu'elle tombe KO et revient au-dessus du tableau de résultats (la première fois seulement), puis carte « BIENTÔT » dans le menu (pas encore jouable)
+- [x] Tableau de résultats en pixel art : « PERDU ! », distance, record, bouton « REJOUER »
+- [x] Niveau débloqué : battre la rivale débloque l'autre monde ; « NIVEAU DEBLOQUE ! » clignote dès qu'elle tombe KO et revient au-dessus du tableau de résultats (la première fois seulement), puis carte « BIENTÔT » dans le menu (pas encore jouable)
+- [x] Sauvegarde : record et monde débloqué dans `save.txt` à côté du jeu, relus au lancement (fichier absent ou abîmé : on repart de zéro)
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
 - [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
@@ -233,7 +237,7 @@ CarrotRide/
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, déblocage de l'autre monde si la rivale a été battue (`canUnlock` : seule la partie qui le débloque l'annonce), recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, progression du joueur chargée au lancement (`PlayerProgress`, fichier `save.txt`) : l'autre monde débloqué dès que la rivale est battue, la distance soumise à la fin de la partie (`canUnlock` : seule la partie qui le débloque l'annonce), recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
 │   │   ├── game.cpp
@@ -242,8 +246,11 @@ CarrotRide/
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
-│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux débloqués (`Unlock`), ceux qui sont prêts à jouer (`IsReady` : pour l'instant l'hippodrome seulement), et `Choose` qui ne lance qu'un niveau débloqué et prêt (sinon `std::nullopt`)
+│   │   ├── course.ixx    # Les niveaux (`Course` : l'hippodrome, puis un autre monde), partagés par le menu et la progression du joueur
+│   │   ├── menu.ixx      # Menu principal, navigation seulement : la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux prêts à jouer (`IsReady` : pour l'instant l'hippodrome seulement), et `Choose` qui ne lance qu'un niveau prêt (sinon `std::nullopt`)
 │   │   ├── menu.cpp
+│   │   ├── progress.ixx  # `PlayerProgress` : la progression du joueur, seule source de vérité de ce qui est sauvegardé d'une partie à l'autre dans un fichier texte lu et écrit avec les flux de la bibliothèque standard (comme le conseille la consigne : pas de JSON ni de dépendance pour deux valeurs) : le record (`SubmitDistance` ne garde qu'une distance plus longue, `GetRecord`) et les niveaux débloqués (`Unlock`, `IsUnlocked`), chacun écrit dès qu'il change ; un fichier absent ou abîmé (clé inconnue, nombre illisible ou négatif) fait repartir de zéro, et l'écriture passe par un fichier temporaire renommé ensuite pour ne jamais laisser une sauvegarde à moitié écrite
+│   │   ├── progress.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
 │   │   ├── level.cpp
 │   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
@@ -283,7 +290,7 @@ CarrotRide/
 │       │   ├── missile_effects.cpp
 │       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU », et au-dessus « NIVEAU DEBLOQUE ! » quand la partie a débloqué le niveau
 │       │   ├── result_board.cpp
-│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance, « BIENTÔT » sur un niveau débloqué pas encore prêt), aide des touches et record
+│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance, « BIENTÔT » sur un niveau débloqué pas encore prêt), aide des touches et record, lus dans la progression du joueur
 │       │   ├── menu_screen.cpp
 │       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
 │       │   ├── pause_screen.cpp
@@ -297,7 +304,7 @@ CarrotRide/
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches, Z Q S D et T, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches, Z Q S D et T, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), dossier du jeu (`ApplicationFolder`, où vit la sauvegarde) et chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
