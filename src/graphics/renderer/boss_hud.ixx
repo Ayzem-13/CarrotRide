@@ -17,13 +17,13 @@ export namespace carrotRide
         BossHud();
 
     private:
-        void DrawQte(const Qte& qte, const Box& area) const;
-        void DrawHearts(int lives, const Box& area) const;
+        void DrawQte(const Qte& qte, Point corner) const;
+        void DrawHearts(int lives) const;
 
         Texture banner;
         Texture label;
         Texture health;
-        Texture arrows;
+        Texture keys;
         Texture timer;
         Texture hearts;
         Texture unlockedBanner;

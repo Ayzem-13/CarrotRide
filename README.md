@@ -57,15 +57,15 @@ Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 15
 se vide, « BOSS ! » clignote et une jockey rivale en jetpack entre par la droite de l'écran. Si un
 live est en cours, elle attend qu'il se termine. Elle plane face à la joueuse en ondulant. Sa
 **barre de vie** en pourcentage est à côté de son nom « RIVALE » en haut à droite, avec une traînée
-claire qui montre les derniers dégâts. Le combat se joue au **QTE** : quatre flèches s'affichent
+claire qui montre les derniers dégâts. Le combat se joue au **QTE** : quatre touches (une grande flèche, sa lettre en petit) s'affichent
 juste au-dessus de la tête de l'héroïne (sous ses pieds quand elle touche le plafond), et les taper
 dans l'ordre avec **Z Q S D** (ou les flèches du clavier) avant que la barre de temps se vide (3 s)
 lui fait lancer une carotte : la rivale clignote en blanc et perd 15 à 25 %, d'autant plus que la
 suite a été tapée vite. Une mauvaise touche passe au rouge, puis une nouvelle suite arrive. La
 rivale lance un **fer à cheval** toutes les 3 s, et aussitôt après une suite ratée : on l'esquive
 avec Espace. Touchée, l'héroïne recule et reste sonnée 1 s (la suite en cours est perdue), et la
-rivale regagne 10 %. Trois cœurs à côté des flèches comptent les fers qu'elle peut encore prendre
-pendant ce combat : au **troisième**, elle chute, la rivale s'en va et la partie est perdue. À 0 %, la rivale tombe
+rivale regagne 10 %. Trois cœurs en haut à gauche, face à la barre de la rivale, comptent les fers
+qu'elle peut encore prendre pendant ce combat : au **troisième**, elle chute, la rivale s'en va et la partie est perdue. À 0 %, la rivale tombe
 **KO** sous l'écran et ne revient plus ; pas battue au bout de 20 s, elle s'enfuit en haut à droite et **revient 500 m plus
 loin** avec la vie qui lui reste, et « RIVALE DANS … m » compte les mètres jusqu'à son retour. La
 course reprend entre-temps par un calme.
@@ -160,8 +160,8 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Niveau bonus en rythme : carotte dorée fréquente, live avec danseuses, mélodie tirée au hasard, notes dorées sur les temps (« +5 m » affiché), rampes de projecteurs, drones caméra et volées de bâtons lumineux en arc, au hasard mais jamais sur la ligne des notes, qui ramènent à la course
 - [x] Boss à 800 m au compteur, son apparition : la piste se vide (après la fin du live en cours), « BOSS ! » clignote, la rivale arrive en jetpack, plane face à la joueuse puis se retourne et repart
 - [x] Vie du boss en pourcentage : barre « RIVALE » en haut à droite avec une traînée des derniers dégâts, flash blanc à chaque coup, chute KO à 0 %
-- [x] Combat au QTE : quatre flèches au-dessus de l'héroïne à taper dans l'ordre avant la fin d'une barre de 3 s, une suite réussie lance une carotte qui retire 15 à 25 % selon la vitesse, une erreur passe au rouge et relance une suite, touches Z Q S D (ou flèches), combat de 20 s puis retour 500 m plus loin avec la vie restante si elle n'est pas battue, annoncé par « RIVALE DANS … m »
-- [x] Attaques de la rivale : un fer à cheval toutes les 3 s et après une suite ratée, à esquiver ; touchée, l'héroïne recule et reste sonnée 1 s, et la rivale regagne 10 % ; au 3e fer d'un combat, la partie est perdue (trois cœurs à côté du QTE)
+- [x] Combat au QTE : quatre touches (flèche et lettre) au-dessus de l'héroïne à taper dans l'ordre avant la fin d'une barre de 3 s, une suite réussie lance une carotte qui retire 15 à 25 % selon la vitesse, une erreur passe au rouge et relance une suite, touches Z Q S D (ou flèches), combat de 20 s puis retour 500 m plus loin avec la vie restante si elle n'est pas battue, annoncé par « RIVALE DANS … m »
+- [x] Attaques de la rivale : un fer à cheval toutes les 3 s et après une suite ratée, à esquiver ; touchée, l'héroïne recule et reste sonnée 1 s, et la rivale regagne 10 % ; au 3e fer d'un combat, la partie est perdue (trois cœurs en haut à gauche)
 - [x] Plein écran avec F11 : l'image du jeu est agrandie au centre de l'écran sans être déformée
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
@@ -225,7 +225,7 @@ CarrotRide/
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss) et sa chute KO, carotte lancée par la joueuse et éclat d'un tir
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », bandeau « NIVEAU DEBLOQUE ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau (dont la carte « BIENTÔT » de l'autre monde débloqué), aide des touches ; écran des touches : titre « TOUCHES », tableau des touches et « ECHAP RETOUR » ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », bandeau « NIVEAU DEBLOQUE ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau (dont la carte « BIENTÔT » de l'autre monde débloqué), aide des touches ; écran des touches : titre « TOUCHES », tableau des touches et « ECHAP RETOUR » ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, touches du QTE (flèche et lettre : à taper, en cours, tapée, fausse), sa barre de temps (rouge dans le dernier quart) et les cœurs de l'héroïne
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
@@ -288,7 +288,7 @@ CarrotRide/
 │       │   ├── pause_screen.cpp
 │       │   ├── controls_screen.ixx  # `ControlsScreen` : l'écran des touches, titre « TOUCHES », tableau de toutes les touches du jeu et « ECHAP RETOUR »
 │       │   ├── controls_screen.cpp
-│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, « NIVEAU DEBLOQUE ! » qui clignote quand elle est battue si la partie débloque le niveau, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les flèches du QTE et leur barre de temps au-dessus de l'héroïne, ou sous ses pieds quand elle touche le plafond (`QteArea`), avec ses trois cœurs à côté
+│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, « NIVEAU DEBLOQUE ! » qui clignote quand elle est battue si la partie débloque le niveau, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les touches du QTE (la prochaine à taper en orange) et leur barre de temps (rouge dans le dernier quart), sans cadre, au-dessus de l'héroïne ou sous ses pieds quand elle touche le plafond (`QteArea`), et ses trois cœurs en haut à gauche
 │       │   ├── boss_hud.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp
