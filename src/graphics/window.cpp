@@ -30,6 +30,21 @@ namespace carrotRide
         return raylib::IsKeyPressed(raylib::KEY_ENTER);
     }
 
+    bool Window::IsEscapePressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_ESCAPE);
+    }
+
+    bool Window::IsLeftPressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_LEFT);
+    }
+
+    bool Window::IsRightPressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_RIGHT);
+    }
+
     Window::Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}
     {
         raylib::InitWindow(width, height, this->title.c_str());
@@ -38,6 +53,7 @@ namespace carrotRide
             throw WindowCreationError{};
         }
         raylib::SetTargetFPS(targetFps);
+        raylib::SetExitKey(raylib::KEY_NULL);
     }
 
     Window::~Window()

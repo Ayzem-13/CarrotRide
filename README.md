@@ -57,7 +57,13 @@ Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse 
 au hasard parmi trois), est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
 résultats de la Satsuma Cup, dessiné en pixel art : « PERDU ! », la distance parcourue, le record
-de la session et un bouton « REJOUER » qui clignote (touche Entrée).
+de la session, un bouton « REJOUER » qui clignote (touche Entrée) et « ECHAP MENU » pour revenir au
+menu principal.
+Le jeu s'ouvre sur ce **menu principal** en pixel art, devant l'hippodrome qui défile doucement : le
+logo, deux cartes de niveau et le record. Les flèches ← et → choisissent une carte, Entrée lance la
+course et Échap quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est un
+**autre monde**, avec une nouvelle héroïne, encore verrouillé : battre le boss de l'hippodrome le
+débloquera.
 Le but est d'aller **le plus loin possible**.
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -106,6 +112,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Obstacles par héritage : classe abstraite `Obstacle`, barre électrique `Zapper`, barre tournante `RotatingZapper`, missile `Missile`, obstacle du décor `Prop`
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
+- [x] Menu principal en pixel art : logo, cartes de niveau (l'hippodrome, un autre monde « ??? » verrouillé), record ; flèches pour choisir, Entrée pour jouer, Échap pour revenir au menu ou quitter
 - [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
@@ -186,14 +193,14 @@ CarrotRide/
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER » ; chiffres dorés des « +5 m »
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live)
 │   │   ├── game.cpp
@@ -202,6 +209,8 @@ CarrotRide/
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
+│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), les niveaux débloqués, et `Choose` qui ne lance qu'un niveau débloqué (sinon `std::nullopt`)
+│   │   ├── menu.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`)
 │   │   ├── level.cpp
 │   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
@@ -225,7 +234,7 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
 │       │   ├── renderer.cpp
 │       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
@@ -233,15 +242,17 @@ CarrotRide/
 │       │   ├── sprite_sheets.cpp
 │       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
 │       │   ├── missile_effects.cpp
-│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record et le bouton « REJOUER »
+│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU »
 │       │   ├── result_board.cpp
+│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance), aide des touches et record
+│       │   ├── menu_screen.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace et Entrée), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap et flèches ; Échap ne ferme plus la fenêtre tout seul), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
@@ -259,7 +270,8 @@ fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichi
   `Player::floorY`, `Missile::speed`, `Generator::barPause` ou `Game::timeStep` ;
 - un réglage lu par un seul fichier est dans le namespace anonyme de ce `.cpp` : la gravité et le choc dans
   `player.cpp`, le placement des barres dans `generator.cpp`, le décor et les messages dans
-  `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`, les cris dans `sound.cpp`.
+  `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`, celui du menu dans
+  `menu_screen.cpp`, les cris dans `sound.cpp`.
   Le modifier ne recompile que ce fichier ;
 - les dimensions du monde (taille de l'écran, murs, pixels par mètre), partagées par tout le jeu et presque
   jamais modifiées, sont dans `world`, dans `geometry.ixx`.

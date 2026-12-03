@@ -19,13 +19,18 @@ export namespace raylib
     using ::IsWindowReady;
     using ::WindowShouldClose;
     using ::SetTargetFPS;
+    using ::SetExitKey;
     using ::GetScreenWidth;
     using ::GetTime;
     using ::GetApplicationDirectory;
     using ::IsKeyDown;
     using ::IsKeyPressed;
+    using ::KEY_NULL;
     using ::KEY_SPACE;
     using ::KEY_ENTER;
+    using ::KEY_ESCAPE;
+    using ::KEY_LEFT;
+    using ::KEY_RIGHT;
 
     using ::BeginDrawing;
     using ::EndDrawing;

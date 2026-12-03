@@ -18,6 +18,7 @@ namespace carrotRide
             const std::string recordLabel{"ui/label_record.png"};
             const std::string digits{"ui/digits.png"};
             const std::string retryButton{"ui/button_retry.png"};
+            const std::string menuLabel{"ui/label_menu.png"};
         }
 
         namespace layout
@@ -33,6 +34,7 @@ namespace carrotRide
             constexpr int unitGlyph{10};
             constexpr Point retryButton{.x = 46.0f, .y = 101.0f};
             constexpr Point buttonCell{.x = 128.0f, .y = 28.0f};
+            constexpr float menuLabelY{132.0f};
         }
 
         constexpr float buttonBlink{0.5f};
@@ -65,7 +67,8 @@ namespace carrotRide
 
     ResultBoard::ResultBoard()
         : panel{files::panel}, title{files::title}, distanceLabel{files::distanceLabel},
-          recordLabel{files::recordLabel}, digits{files::digits}, retryButton{files::retryButton}
+          recordLabel{files::recordLabel}, digits{files::digits}, retryButton{files::retryButton},
+          menuLabel{files::menuLabel}
     {
     }
 
@@ -83,5 +86,7 @@ namespace carrotRide
         const auto buttonFrame = Box{.y = static_cast<float>(highlighted) * layout::buttonCell.y,
                                      .width = layout::buttonCell.x, .height = layout::buttonCell.y};
         DrawOnBoard(retryButton, buttonFrame, origin, layout::retryButton);
+        const auto menuLabelX = layout::retryButton.x + (layout::buttonCell.x - menuLabel.GetWidth()) / 2.0f;
+        DrawOnBoard(menuLabel, menuLabel.GetBounds(), origin, Point{.x = menuLabelX, .y = layout::menuLabelY});
     }
 }

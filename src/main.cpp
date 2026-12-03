@@ -1,6 +1,7 @@
 import std;
 import carrotRide.game;
 import carrotRide.geometry;
+import carrotRide.menu;
 import carrotRide.player;
 import carrotRide.renderer;
 import carrotRide.sound;
@@ -11,6 +12,30 @@ namespace
 {
     constexpr int targetFps{60};
     const std::string title{"CarrotRide"};
+
+    enum class MenuChoice
+    {
+        STAY,
+        PLAY,
+        QUIT
+    };
+
+    MenuChoice ReadMenu(const carrotRide::Window& window, carrotRide::Menu& menu)
+    {
+        if (window.IsEscapePressed())
+        {
+            return MenuChoice::QUIT;
+        }
+        if (window.IsLeftPressed())
+        {
+            menu.SelectPrevious();
+        }
+        if (window.IsRightPressed())
+        {
+            menu.SelectNext();
+        }
+        return window.IsEnterPressed() && menu.Choose() ? MenuChoice::PLAY : MenuChoice::STAY;
+    }
 
     void RunGame()
     {
@@ -25,33 +50,57 @@ namespace
         const auto masks = LoadMasks();
 
         auto randomDevice = std::random_device{};
-        auto game = Game{randomDevice(), masks};
+        auto menu = Menu{};
+        auto game = std::optional<Game>{};
         auto previousTime = std::chrono::steady_clock::now();
         auto record = 0;
 
         while (window.IsOpen())
         {
-            if (game.GetState() == GameState::LOST && window.IsEnterPressed())
+            const auto currentTime = std::chrono::steady_clock::now();
+            const auto elapsed = std::min<std::chrono::nanoseconds>(currentTime - previousTime, Game::maxFrameTime);
+            previousTime = currentTime;
+
+            if (!game)
             {
-                game = Game{randomDevice(), masks};
+                const auto choice = ReadMenu(window, menu);
+                if (choice == MenuChoice::QUIT)
+                {
+                    return;
+                }
+                if (choice == MenuChoice::PLAY)
+                {
+                    game.emplace(randomDevice(), masks);
+                }
+            }
+            else if (game->GetState() == GameState::LOST && window.IsEnterPressed())
+            {
+                game.emplace(randomDevice(), masks);
+            }
+            else if (game->GetState() == GameState::LOST && window.IsEscapePressed())
+            {
+                game.reset();
             }
 
-            const auto currentTime = std::chrono::steady_clock::now();
+            if (!game)
+            {
+                renderer.DrawMenu(menu, record);
+                continue;
+            }
+
             const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
-            const auto wasPlaying = game.GetState() == GameState::PLAYING;
-            game.Update(std::min<std::chrono::nanoseconds>(currentTime - previousTime, Game::maxFrameTime),
-                        jetpack);
-            previousTime = currentTime;
-            if (wasPlaying && game.GetState() == GameState::CRASHING)
+            const auto wasPlaying = game->GetState() == GameState::PLAYING;
+            game->Update(elapsed, jetpack);
+            if (wasPlaying && game->GetState() == GameState::CRASHING)
             {
                 soundEffects.PlayScream();
             }
 
-            if (game.GetState() == GameState::LOST)
+            if (game->GetState() == GameState::LOST)
             {
-                record = std::max(record, game.GetDistance());
+                record = std::max(record, game->GetDistance());
             }
-            renderer.Draw(game, record);
+            renderer.Draw(*game, record);
         }
     }
 }

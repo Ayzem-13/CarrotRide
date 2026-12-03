@@ -5,6 +5,7 @@ import raylib;
 import carrotRide.backdrop;
 import carrotRide.game;
 import carrotRide.geometry;
+import carrotRide.menu;
 import carrotRide.missile;
 import carrotRide.player;
 import carrotRide.window;
@@ -43,6 +44,8 @@ namespace carrotRide
         }
 
         constexpr float ceilingShade{0.5f};
+        constexpr float menuScrollSpeed{120.0f};
+        constexpr float menuShade{0.25f};
 
         namespace message
         {
@@ -90,5 +93,13 @@ namespace carrotRide
             frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));
             resultBoard.Draw(game.GetDistance(), record);
         }
+    }
+
+    void Renderer::DrawMenu(const Menu& menu, const int record) const
+    {
+        const auto frame = Frame{raylib::rayWhite};
+        daytime.Draw(static_cast<float>(raylib::GetTime()) * menuScrollSpeed);
+        frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, menuShade));
+        menuScreen.Draw(menu, record);
     }
 }

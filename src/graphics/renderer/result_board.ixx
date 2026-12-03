@@ -18,5 +18,6 @@ export namespace carrotRide
         Texture recordLabel;
         Texture digits;
         Texture retryButton;
+        Texture menuLabel;
     };
 }

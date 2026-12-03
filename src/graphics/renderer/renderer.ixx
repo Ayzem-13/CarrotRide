@@ -2,6 +2,8 @@ export module carrotRide.renderer;
 
 import carrotRide.backdrop;
 import carrotRide.game;
+import carrotRide.menu;
+import carrotRide.menuScreen;
 import carrotRide.missileEffects;
 import carrotRide.popups;
 import carrotRide.resultBoard;
@@ -13,6 +15,7 @@ export namespace carrotRide
     {
     public:
         void Draw(const Game& game, int record) const;
+        void DrawMenu(const Menu& menu, int record) const;
 
         Renderer();
 
@@ -24,5 +27,6 @@ export namespace carrotRide
         MissileEffects missileEffects;
         Popups popups;
         ResultBoard resultBoard;
+        MenuScreen menuScreen;
     };
 }
