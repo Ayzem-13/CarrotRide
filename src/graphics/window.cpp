@@ -39,6 +39,16 @@ namespace carrotRide
         return raylib::IsKeyPressed(raylib::KEY_ESCAPE);
     }
 
+    bool Window::IsF11Pressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_F11);
+    }
+
+    void Window::ToggleFullscreen()
+    {
+        raylib::ToggleBorderlessWindowed();
+    }
+
     bool Window::IsLeftPressed() const
     {
         return raylib::IsKeyPressed(raylib::KEY_LEFT);
@@ -86,12 +96,19 @@ namespace carrotRide
         {
             throw WindowCreationError{};
         }
+        canvas = raylib::LoadRenderTexture(width, height);
+        if (!raylib::IsRenderTextureValid(canvas))
+        {
+            raylib::CloseWindow();
+            throw WindowCreationError{};
+        }
         raylib::SetTargetFPS(targetFps);
         raylib::SetExitKey(raylib::KEY_NULL);
     }
 
     Window::~Window()
     {
+        raylib::UnloadRenderTexture(canvas);
         raylib::CloseWindow();
     }
 
@@ -104,18 +121,32 @@ namespace carrotRide
     void Frame::DrawCenteredText(const std::string& text, const int y, const int fontSize,
                                  const raylib::Color color) const
     {
-        const auto x = (raylib::GetScreenWidth() - raylib::MeasureText(text.c_str(), fontSize)) / 2;
+        const auto x = (canvas.get().texture.width - raylib::MeasureText(text.c_str(), fontSize)) / 2;
         raylib::DrawText(text.c_str(), x, y, fontSize, color);
     }
 
-    Frame::Frame(const raylib::Color background)
+    Frame::Frame(const Window& window, const raylib::Color background) : canvas{window.GetCanvas()}
     {
-        raylib::BeginDrawing();
+        raylib::BeginTextureMode(canvas.get());
         raylib::ClearBackground(background);
     }
 
     Frame::~Frame()
     {
+        raylib::EndTextureMode();
+        const auto& image = canvas.get().texture;
+        const auto width = static_cast<float>(image.width);
+        const auto height = static_cast<float>(image.height);
+        const auto screenWidth = static_cast<float>(raylib::GetScreenWidth());
+        const auto screenHeight = static_cast<float>(raylib::GetScreenHeight());
+        const auto zoom = std::min(screenWidth / width, screenHeight / height);
+        raylib::BeginDrawing();
+        raylib::ClearBackground(raylib::black);
+        raylib::DrawTexturePro(image, raylib::Rectangle{.x = 0.0f, .y = 0.0f, .width = width, .height = -height},
+                               raylib::Rectangle{.x = (screenWidth - width * zoom) / 2.0f,
+                                                 .y = (screenHeight - height * zoom) / 2.0f,
+                                                 .width = width * zoom, .height = height * zoom},
+                               raylib::Vector2{}, 0.0f, raylib::white);
         raylib::EndDrawing();
     }
 

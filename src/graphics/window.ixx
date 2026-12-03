@@ -26,6 +26,10 @@ export namespace carrotRide
         bool IsQPressed() const;
         bool IsSPressed() const;
         bool IsDPressed() const;
+        bool IsF11Pressed() const;
+        void ToggleFullscreen();
+
+        inline const raylib::RenderTexture2D& GetCanvas() const { return canvas; }
 
         Window(int width, int height, const std::string& title, int targetFps);
         ~Window();
@@ -37,6 +41,7 @@ export namespace carrotRide
 
     private:
         std::string title;
+        raylib::RenderTexture2D canvas{};
     };
 
     class Frame
@@ -45,13 +50,16 @@ export namespace carrotRide
         void DrawRectangle(float x, float y, float width, float height, raylib::Color color) const;
         void DrawCenteredText(const std::string& text, int y, int fontSize, raylib::Color color) const;
 
-        explicit Frame(raylib::Color background);
+        Frame(const Window& window, raylib::Color background);
         ~Frame();
 
         Frame(const Frame&) = delete;
         Frame& operator=(const Frame&) = delete;
         Frame(Frame&&) = delete;
         Frame& operator=(Frame&&) = delete;
+
+    private:
+        std::reference_wrapper<const raylib::RenderTexture2D> canvas;
     };
 
     class Camera

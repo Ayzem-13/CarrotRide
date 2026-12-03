@@ -1,5 +1,6 @@
 export module carrotRide.renderer;
 
+import std;
 import carrotRide.backdrop;
 import carrotRide.bossHud;
 import carrotRide.game;
@@ -10,6 +11,7 @@ import carrotRide.pauseScreen;
 import carrotRide.popups;
 import carrotRide.resultBoard;
 import carrotRide.spriteSheets;
+import carrotRide.window;
 
 export namespace carrotRide
 {
@@ -19,9 +21,10 @@ export namespace carrotRide
         void Draw(const Game& game, int record, bool paused) const;
         void DrawMenu(const Menu& menu, int record) const;
 
-        Renderer();
+        explicit Renderer(const Window& window);
 
     private:
+        std::reference_wrapper<const Window> window;
         Backdrop daytime;
         Backdrop night;
         Backdrop liveStage;

@@ -59,8 +59,8 @@ namespace carrotRide
         }
     }
 
-    Renderer::Renderer()
-        : daytime{RacecourseIn("background/day")}, night{RacecourseIn("background/night")},
+    Renderer::Renderer(const Window& window)
+        : window{window}, daytime{RacecourseIn("background/day")}, night{RacecourseIn("background/night")},
           liveStage{ConcertIn("background/live")}
     {
     }
@@ -69,7 +69,7 @@ namespace carrotRide
     {
         const auto& player = game.GetPlayer();
         const auto time = game.GetTime();
-        const auto frame = Frame{raylib::rayWhite};
+        const auto frame = Frame{window, raylib::rayWhite};
         daytime.Draw(player.GetX());
         night.Draw(player.GetX(), game.GetNightfall());
         liveStage.Draw(player.GetX(), game.GetLiveFade(), game.GetLiveBeat());
@@ -123,7 +123,7 @@ namespace carrotRide
 
     void Renderer::DrawMenu(const Menu& menu, const int record) const
     {
-        const auto frame = Frame{raylib::rayWhite};
+        const auto frame = Frame{window, raylib::rayWhite};
         daytime.Draw(static_cast<float>(raylib::GetTime()) * menuScrollSpeed);
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, menuShade));
         menuScreen.Draw(menu, record);

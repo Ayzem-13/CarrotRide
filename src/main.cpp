@@ -64,11 +64,11 @@ namespace
     {
         using namespace carrotRide;
 
-        const auto window = Window{
+        auto window = Window{
             static_cast<int>(world::width), static_cast<int>(world::height),
             title, targetFps
         };
-        const auto renderer = Renderer{};
+        const auto renderer = Renderer{window};
         auto soundEffects = SoundEffects{};
         const auto masks = LoadMasks();
 
@@ -85,6 +85,10 @@ namespace
             const auto elapsed = std::min<std::chrono::nanoseconds>(currentTime - previousTime, Game::maxFrameTime);
             previousTime = currentTime;
 
+            if (window.IsF11Pressed())
+            {
+                window.ToggleFullscreen();
+            }
             if (!game)
             {
                 const auto choice = ReadMenu(window, menu);

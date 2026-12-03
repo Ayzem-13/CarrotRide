@@ -10,6 +10,7 @@ export namespace raylib
     using ::Vector2;
     using ::Rectangle;
     using ::Texture2D;
+    using ::RenderTexture2D;
     using ::Image;
     using ::Sound;
     using ::Camera2D;
@@ -20,7 +21,9 @@ export namespace raylib
     using ::WindowShouldClose;
     using ::SetTargetFPS;
     using ::SetExitKey;
+    using ::ToggleBorderlessWindowed;
     using ::GetScreenWidth;
+    using ::GetScreenHeight;
     using ::GetTime;
     using ::GetApplicationDirectory;
     using ::IsKeyDown;
@@ -37,7 +40,13 @@ export namespace raylib
     using ::KEY_A;
     using ::KEY_S;
     using ::KEY_D;
+    using ::KEY_F11;
 
+    using ::LoadRenderTexture;
+    using ::IsRenderTextureValid;
+    using ::UnloadRenderTexture;
+    using ::BeginTextureMode;
+    using ::EndTextureMode;
     using ::BeginDrawing;
     using ::EndDrawing;
     using ::ClearBackground;

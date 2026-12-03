@@ -81,7 +81,8 @@ course et Échap quitte le jeu. La première carte est l'hippodrome ; la seconde
 **autre monde**, avec une nouvelle héroïne, encore verrouillé : battre le boss de l'hippodrome le
 débloquera.
 Pendant la course, Échap met le jeu en **pause** sous un voile sombre : Entrée reprend la course et
-Échap revient au menu.
+Échap revient au menu. **F11** passe en plein écran et revient en fenêtre ; l'image
+garde ses proportions, avec des bandes noires si l'écran est plus large ou plus haut.
 Le but est d'aller **le plus loin possible**.
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -154,6 +155,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Vie du boss en pourcentage : barre « RIVALE » en haut à droite avec une traînée des derniers dégâts, flash blanc à chaque coup, chute KO à 0 %
 - [x] Combat au QTE : quatre flèches au-dessus de l'héroïne à taper dans l'ordre avant la fin d'une barre de 3 s, une suite réussie lance une carotte qui retire 15 à 25 % selon la vitesse, une erreur passe au rouge et relance une suite, touches Z Q S D (ou flèches), combat de 20 s puis retour 500 m plus loin avec la vie restante si elle n'est pas battue, annoncé par « RIVALE DANS … m »
 - [x] Attaques de la rivale : un fer à cheval toutes les 3 s et après une suite ratée, à esquiver ; touchée, l'héroïne recule et reste sonnée 1 s, et la rivale regagne 10 % ; au 3e fer d'un combat, la partie est perdue (trois cœurs à côté du QTE)
+- [x] Plein écran avec F11 : l'image du jeu est agrandie au centre de l'écran sans être déformée
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -223,7 +225,7 @@ CarrotRide/
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
 │   │   ├── game.cpp
@@ -285,7 +287,7 @@ CarrotRide/
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches et Z Q S D, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches et Z Q S D, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
