@@ -52,6 +52,7 @@ namespace
         auto randomDevice = std::random_device{};
         auto menu = Menu{};
         auto game = std::optional<Game>{};
+        auto paused = false;
         auto previousTime = std::chrono::steady_clock::now();
         auto record = 0;
 
@@ -73,6 +74,19 @@ namespace
                     game.emplace(randomDevice(), masks);
                 }
             }
+            else if (paused && window.IsEnterPressed())
+            {
+                paused = false;
+            }
+            else if (paused && window.IsEscapePressed())
+            {
+                paused = false;
+                game.reset();
+            }
+            else if (!paused && game->GetState() == GameState::PLAYING && window.IsEscapePressed())
+            {
+                paused = true;
+            }
             else if (game->GetState() == GameState::LOST && window.IsEnterPressed())
             {
                 game.emplace(randomDevice(), masks);
@@ -88,19 +102,22 @@ namespace
                 continue;
             }
 
-            const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
-            const auto wasPlaying = game->GetState() == GameState::PLAYING;
-            game->Update(elapsed, jetpack);
-            if (wasPlaying && game->GetState() == GameState::CRASHING)
+            if (!paused)
             {
-                soundEffects.PlayScream();
+                const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
+                const auto wasPlaying = game->GetState() == GameState::PLAYING;
+                game->Update(elapsed, jetpack);
+                if (wasPlaying && game->GetState() == GameState::CRASHING)
+                {
+                    soundEffects.PlayScream();
+                }
             }
 
             if (game->GetState() == GameState::LOST)
             {
                 record = std::max(record, game->GetDistance());
             }
-            renderer.Draw(*game, record);
+            renderer.Draw(*game, record, paused);
         }
     }
 }

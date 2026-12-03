@@ -5,6 +5,7 @@ import carrotRide.game;
 import carrotRide.menu;
 import carrotRide.menuScreen;
 import carrotRide.missileEffects;
+import carrotRide.pauseScreen;
 import carrotRide.popups;
 import carrotRide.resultBoard;
 import carrotRide.spriteSheets;
@@ -14,7 +15,7 @@ export namespace carrotRide
     class Renderer
     {
     public:
-        void Draw(const Game& game, int record) const;
+        void Draw(const Game& game, int record, bool paused) const;
         void DrawMenu(const Menu& menu, int record) const;
 
         Renderer();
@@ -28,5 +29,6 @@ export namespace carrotRide
         Popups popups;
         ResultBoard resultBoard;
         MenuScreen menuScreen;
+        PauseScreen pauseScreen;
     };
 }

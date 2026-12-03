@@ -64,6 +64,8 @@ logo, deux cartes de niveau et le record. Les flèches ← et → choisissent un
 course et Échap quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est un
 **autre monde**, avec une nouvelle héroïne, encore verrouillé : battre le boss de l'hippodrome le
 débloquera.
+Pendant la course, Échap met le jeu en **pause** sous un voile sombre : Entrée reprend la course et
+Échap revient au menu.
 Le but est d'aller **le plus loin possible**.
 
 Le jeu a d'abord été réalisé avec des **formes simples** (rectangles, lignes, cercles) pour se
@@ -113,6 +115,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Caméra qui suit le personnage (défilement horizontal)
 - [x] Recommencer après une défaite
 - [x] Menu principal en pixel art : logo, cartes de niveau (l'hippodrome, un autre monde « ??? » verrouillé), record ; flèches pour choisir, Entrée pour jouer, Échap pour revenir au menu ou quitter
+- [x] Pause en jeu : Échap met en pause, Entrée reprend, Échap revient au menu
 - [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
@@ -193,14 +196,14 @@ CarrotRide/
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live)
 │   │   ├── game.cpp
@@ -234,7 +237,7 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
 │       │   ├── renderer.cpp
 │       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
@@ -246,6 +249,8 @@ CarrotRide/
 │       │   ├── result_board.cpp
 │       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance), aide des touches et record
 │       │   ├── menu_screen.cpp
+│       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
+│       │   ├── pause_screen.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard

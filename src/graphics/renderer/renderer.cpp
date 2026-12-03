@@ -52,6 +52,7 @@ namespace carrotRide
             constexpr int distanceY{5};
             constexpr int distanceFontSize{30};
             constexpr float lostShade{0.4f};
+            constexpr float pauseShade{0.5f};
         }
     }
 
@@ -61,7 +62,7 @@ namespace carrotRide
     {
     }
 
-    void Renderer::Draw(const Game& game, const int record) const
+    void Renderer::Draw(const Game& game, const int record, const bool paused) const
     {
         const auto& player = game.GetPlayer();
         const auto time = game.GetTime();
@@ -92,6 +93,12 @@ namespace carrotRide
         {
             frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));
             resultBoard.Draw(game.GetDistance(), record);
+        }
+        if (paused)
+        {
+            frame.DrawRectangle(0.0f, 0.0f, world::width, world::height,
+                                raylib::Fade(raylib::black, message::pauseShade));
+            pauseScreen.Draw();
         }
     }
 
