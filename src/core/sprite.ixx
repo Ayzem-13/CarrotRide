@@ -20,7 +20,8 @@ export namespace carrotRide
         NOTE,
         CAMERA_DRONE,
         LIGHT_RIG,
-        GLOWSTICK
+        GLOWSTICK,
+        RIVAL
     };
 
     struct Animation
@@ -29,6 +30,7 @@ export namespace carrotRide
         int firstFrame{};
         int frameCount{};
         float frameTime{};
+        bool loops{true};
 
         Box CellAt(Point cellSize, float time) const;
     };
@@ -75,6 +77,7 @@ export namespace carrotRide
         Mask cameraDrone;
         Mask lightRig;
         Mask glowstick;
+        Mask rival;
 
         const Mask& Of(Sheet sheet) const;
     };

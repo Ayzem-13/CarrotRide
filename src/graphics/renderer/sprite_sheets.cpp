@@ -13,7 +13,7 @@ namespace carrotRide
           banner{SheetFile(Sheet::BANNER)}, lanterns{SheetFile(Sheet::LANTERNS)},
           goldenCarrot{SheetFile(Sheet::GOLDEN_CARROT)}, note{SheetFile(Sheet::NOTE)},
           cameraDrone{SheetFile(Sheet::CAMERA_DRONE)}, lightRig{SheetFile(Sheet::LIGHT_RIG)},
-          glowstick{SheetFile(Sheet::GLOWSTICK)}
+          glowstick{SheetFile(Sheet::GLOWSTICK)}, rival{SheetFile(Sheet::RIVAL)}
     {
     }
 
@@ -54,6 +54,8 @@ namespace carrotRide
             return lightRig;
         case Sheet::GLOWSTICK:
             return glowstick;
+        case Sheet::RIVAL:
+            return rival;
         }
         std::unreachable();
     }

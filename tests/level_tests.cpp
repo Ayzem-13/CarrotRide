@@ -568,6 +568,36 @@ TEST_CASE("Pas de carotte doree juste apres un live, qu'il soit fini ou interrom
     REQUIRE(carrotsBack >= 30);
 }
 
+TEST_CASE("La piste s'arrete pour le boss puis repart par un calme", "[Level]")
+{
+    constexpr auto stopX = 20000.0f;
+    auto level = Level{42};
+    level.StopAt(stopX);
+    auto x = Player::startX;
+    while (!level.IsCleared(x))
+    {
+        level.Update(timeStep, RunnerAt(x));
+        x += 50.0f;
+        REQUIRE(x < stopX + 3000.0f);
+    }
+    REQUIRE(x >= stopX);
+    for (const auto end = x + 5000.0f; x < end; x += 50.0f)
+    {
+        level.Update(timeStep, RunnerAt(x));
+        for (const auto* zapper : GetAll<Zapper>(level))
+        {
+            REQUIRE(zapper->GetBounds().x + zapper->GetBounds().width <= x);
+        }
+    }
+    level.Restart(x);
+    REQUIRE_FALSE(level.IsCleared(x));
+    REQUIRE_FALSE(GetAll<Zapper>(level).empty());
+    for (const auto* zapper : GetAll<Zapper>(level))
+    {
+        REQUIRE(zapper->GetBounds().x > x + RunSpeedAt(x));
+    }
+}
+
 TEST_CASE("Le generateur s'arrete au bord de la derniere barre", "[Level]")
 {
     for (auto seed = 1u; seed <= 20u; ++seed)

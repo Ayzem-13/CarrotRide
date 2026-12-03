@@ -14,6 +14,9 @@ export namespace carrotRide
         void Remove(const Obstacle& obstacle);
         void StartLive(float playerX);
         void EndLive(float playerX);
+        void StopAt(float x);
+        bool IsCleared(float playerX) const;
+        void Restart(float playerX);
 
         inline const std::vector<std::unique_ptr<Obstacle>>& GetObstacles() const { return obstacles; }
 
@@ -25,5 +28,6 @@ export namespace carrotRide
 
         Generator generator;
         std::vector<std::unique_ptr<Obstacle>> obstacles{};
+        std::optional<float> stopX{};
     };
 }

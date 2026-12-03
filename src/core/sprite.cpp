@@ -53,7 +53,7 @@ namespace carrotRide
     Box Animation::CellAt(const Point cellSize, const float time) const
     {
         const auto step = static_cast<int>(time / frameTime);
-        const auto column = firstFrame + step % frameCount;
+        const auto column = firstFrame + (loops ? step % frameCount : std::min(step, frameCount - 1));
         return Box{.x = static_cast<float>(column) * cellSize.x, .y = static_cast<float>(row) * cellSize.y,
                    .width = cellSize.x, .height = cellSize.y};
     }
@@ -108,6 +108,8 @@ namespace carrotRide
             return lightRig;
         case Sheet::GLOWSTICK:
             return glowstick;
+        case Sheet::RIVAL:
+            return rival;
         }
         std::unreachable();
     }

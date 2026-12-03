@@ -84,11 +84,16 @@ namespace carrotRide
                     sheets.Draw(sprite);
                 }
             }
+            if (const auto rival = game.GetBoss().GetSprite(player.GetX()))
+            {
+                sheets.Draw(*rival);
+            }
             sheets.Draw(player.GetSprite(time));
             popups.Draw(game.GetRewards());
         }
         frame.DrawCenteredText(std::format("{} m", game.GetDistance()), message::distanceY,
                                message::distanceFontSize, raylib::rayWhite);
+        bossHud.Draw(game.GetBoss());
         if (game.GetState() == GameState::LOST)
         {
             frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));

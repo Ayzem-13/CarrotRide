@@ -41,6 +41,16 @@ TEST_CASE("Image d'une animation selon le temps", "[Sprite]")
     REQUIRE(animation.CellAt(cell, 0.35f).x == 64.0f);
 }
 
+TEST_CASE("Une animation jouee une seule fois reste sur sa derniere image", "[Sprite]")
+{
+    constexpr auto animation = Animation{.row = 1, .frameCount = 4, .frameTime = 0.1f, .loops = false};
+    constexpr auto cell = Point{.x = 64.0f, .y = 64.0f};
+    REQUIRE(animation.CellAt(cell, 0.0f).x == 0.0f);
+    REQUIRE(animation.CellAt(cell, 0.25f).x == 128.0f);
+    REQUIRE(animation.CellAt(cell, 0.35f).x == 192.0f);
+    REQUIRE(animation.CellAt(cell, 5.0f).x == 192.0f);
+}
+
 TEST_CASE("Animation de la joueuse selon son etat", "[Sprite]")
 {
     auto player = Player{};

@@ -1,6 +1,7 @@
 module carrotRide.game;
 
 import std;
+import carrotRide.boss;
 import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.level;
@@ -58,6 +59,7 @@ namespace carrotRide
         player.Update(stepSeconds, jetpack);
         level.Update(stepSeconds, player.GetBox());
         live.Update(stepSeconds);
+        StepBoss();
 
         auto contacts = std::vector<std::pair<const Obstacle*, Effect>>{};
         for (const auto& obstacle : level.GetObstacles())
@@ -120,9 +122,33 @@ namespace carrotRide
         player.Tumble(stepSeconds);
         level.Update(stepSeconds, player.GetBox());
         live.Update(stepSeconds);
+        boss.Update(stepSeconds);
         if (player.IsStopped())
         {
             state = GameState::LOST;
+        }
+    }
+
+    void Game::StepBoss()
+    {
+        if (boss.GetState() == BossState::WAITING)
+        {
+            const auto arrivalX = Boss::ArrivalX(live.GetBonusMetres());
+            level.StopAt(arrivalX);
+            if (live.IsOn() && player.GetX() >= arrivalX)
+            {
+                live.Stop();
+                level.EndLive(player.GetX());
+            }
+            if (!live.IsOn() && level.IsCleared(player.GetX()))
+            {
+                boss.Start();
+            }
+        }
+        boss.Update(stepSeconds);
+        if (boss.GetState() == BossState::GONE && level.IsCleared(player.GetX()))
+        {
+            level.Restart(player.GetX());
         }
     }
 }

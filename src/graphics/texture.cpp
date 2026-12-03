@@ -106,6 +106,8 @@ namespace carrotRide
             return "sprites/light_rig.png";
         case Sheet::GLOWSTICK:
             return "sprites/glowstick.png";
+        case Sheet::RIVAL:
+            return "sprites/rival.png";
         }
         std::unreachable();
     }
@@ -126,7 +128,8 @@ namespace carrotRide
             .note = Image{SheetFile(Sheet::NOTE)}.ToMask(),
             .cameraDrone = Image{SheetFile(Sheet::CAMERA_DRONE)}.ToMask(),
             .lightRig = Image{SheetFile(Sheet::LIGHT_RIG)}.ToMask(),
-            .glowstick = Image{SheetFile(Sheet::GLOWSTICK)}.ToMask()
+            .glowstick = Image{SheetFile(Sheet::GLOWSTICK)}.ToMask(),
+            .rival = Image{SheetFile(Sheet::RIVAL)}.ToMask()
         };
     }
 }

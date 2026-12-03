@@ -29,5 +29,6 @@ export namespace carrotRide
         Texture cameraDrone;
         Texture lightRig;
         Texture glowstick;
+        Texture rival;
     };
 }

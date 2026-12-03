@@ -53,6 +53,11 @@ fait toucher. Toucher un obstacle arrête le live, sans faire perdre : on revien
 reprend par un calme. À la fin des 16 mesures, la course reprend aussi.
 Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 1500 m. La course
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
+À 800 m au compteur (mètres bonus du live compris), en pleine nuit, arrive le **boss** : la piste
+se vide, « BOSS ! » clignote et une jockey rivale en jetpack entre par la droite de l'écran. Si un
+live est en cours, elle l'interrompt. Elle plane face à la joueuse en ondulant, puis se retourne et
+repart en haut à droite. Pour l'instant elle ne fait que passer (le combat viendra ensuite), et la
+course reprend par un calme.
 Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse crie (un cri tiré
 au hasard parmi trois), est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
@@ -134,6 +139,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
 - [x] Steeple de nuit : haies, rivières et bottes de foin sur la piste, banderoles et lanternes au plafond
 - [x] Niveau bonus en rythme : carotte dorée fréquente, live avec danseuses, mélodie tirée au hasard, notes dorées sur les temps (« +5 m » affiché), rampes de projecteurs, drones caméra et volées de bâtons lumineux en arc, au hasard mais jamais sur la ligne des notes, qui ramènent à la course
+- [x] Boss à 800 m au compteur, son apparition : la piste se vide (le live en cours s'arrête), « BOSS ! » clignote, la rivale arrive en jetpack, plane face à la joueuse puis se retourne et repart
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -194,9 +200,9 @@ CarrotRide/
 │   │   ├── day/          # L'hippodrome de jour
 │   │   ├── night/        # Le même hippodrome de nuit, sous les projecteurs
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
-│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live
+│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss)
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! »
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
@@ -205,19 +211,21 @@ CarrotRide/
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live)
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il coupe le live en cours, arrive quand la piste est vide, puis la course reprend après son départ
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, mais pas dans les 200 m après un live (`goldenCarrotAfterLive`), le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
 │   │   ├── generator.cpp
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
-│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
+│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
 │   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), les niveaux débloqués, et `Choose` qui ne lance qu'un niveau débloqué (sinon `std::nullopt`)
 │   │   ├── menu.cpp
-│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`)
+│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
 │   │   ├── level.cpp
 │   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
 │   │   ├── live.cpp
+│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, départ, parti) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur, mètres bonus compris (`ArrivalX`) ; la rivale entre par la droite, ondule, se retourne une seule fois et repart en haut à droite (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`)
+│   │   ├── boss.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
 │   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures ; `GetEffect` (ce qui arrive quand on le touche, un choc par défaut)
 │   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
@@ -237,11 +245,11 @@ CarrotRide/
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles et joueuse vus par la caméra, distance, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale et joueuse vus par la caméra, distance, annonce du boss, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
 │       │   ├── renderer.cpp
 │       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
-│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse et des obstacles, dessine un `Sprite` donné par le cœur
+│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse, de la rivale et des obstacles, dessine un `Sprite` donné par le cœur
 │       │   ├── sprite_sheets.cpp
 │       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
 │       │   ├── missile_effects.cpp
@@ -251,6 +259,8 @@ CarrotRide/
 │       │   ├── menu_screen.cpp
 │       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
 │       │   ├── pause_screen.cpp
+│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale
+│       │   ├── boss_hud.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp
 │       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard
@@ -272,11 +282,11 @@ Chaque réglage du jeu est une constante rangée là où elle sert, pour qu'en c
 fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichiers qui l'importent) :
 
 - un réglage lu par d'autres modules ou par les tests est une constante publique de sa classe, comme
-  `Player::floorY`, `Missile::speed`, `Generator::barPause` ou `Game::timeStep` ;
+  `Player::floorY`, `Missile::speed`, `Generator::barPause`, `Boss::fromX` ou `Game::timeStep` ;
 - un réglage lu par un seul fichier est dans le namespace anonyme de ce `.cpp` : la gravité et le choc dans
-  `player.cpp`, le placement des barres dans `generator.cpp`, le décor et les messages dans
-  `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`, celui du menu dans
-  `menu_screen.cpp`, les cris dans `sound.cpp`.
+  `player.cpp`, le placement des barres dans `generator.cpp`, le vol de la rivale dans `boss.cpp`, le
+  décor et les messages dans `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`,
+  celui du menu dans `menu_screen.cpp`, les cris dans `sound.cpp`.
   Le modifier ne recompile que ce fichier ;
 - les dimensions du monde (taille de l'écran, murs, pixels par mètre), partagées par tout le jeu et presque
   jamais modifiées, sont dans `world`, dans `geometry.ixx`.

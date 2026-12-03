@@ -39,12 +39,30 @@ namespace carrotRide
     {
         ClearAhead(playerX);
         generator.StartLive(playerX);
+        std::ranges::move(generator.Next(), std::back_inserter(obstacles));
         FillUntil(playerX + lookAhead);
     }
 
     void Level::EndLive(const float playerX)
     {
         ClearAhead(playerX);
+        generator.Resume(playerX);
+        FillUntil(playerX + lookAhead);
+    }
+
+    void Level::StopAt(const float x)
+    {
+        stopX = x;
+    }
+
+    bool Level::IsCleared(const float playerX) const
+    {
+        return stopX && generator.GetEndX() >= *stopX && playerX >= generator.GetEndX();
+    }
+
+    void Level::Restart(const float playerX)
+    {
+        stopX.reset();
         generator.Resume(playerX);
         FillUntil(playerX + lookAhead);
     }
@@ -56,7 +74,8 @@ namespace carrotRide
 
     void Level::FillUntil(const float x)
     {
-        while (generator.GetEndX() < x)
+        const auto until = stopX ? std::min(x, *stopX) : x;
+        while (generator.GetEndX() < until)
         {
             std::ranges::move(generator.Next(), std::back_inserter(obstacles));
         }
