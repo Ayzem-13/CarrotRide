@@ -240,7 +240,7 @@ TEST_CASE("Chaque fer qui touche l'heroine lui coute une de ses trois vies du co
     REQUIRE(boss.GetHeroineLives() == 0);
 }
 
-TEST_CASE("Quand la rivale revient, l'heroine repart avec trois vies", "[Boss]")
+TEST_CASE("Quand la rivale revient, l'heroine n'a pas recupere les vies perdues", "[Boss]")
 {
     auto boss = Boss{seed};
     boss.Start();
@@ -250,7 +250,7 @@ TEST_CASE("Quand la rivale revient, l'heroine repart avec trois vies", "[Boss]")
     WaitFor(boss, BossState::GONE);
     boss.ComeBack(1234);
     boss.Start();
-    REQUIRE(boss.GetHeroineLives() == Boss::heroineLives);
+    REQUIRE(boss.GetHeroineLives() == Boss::heroineLives - 2);
 }
 
 TEST_CASE("Au troisieme fer, la rivale s'en va et ne prend plus de coups", "[Boss]")

@@ -69,7 +69,6 @@ namespace carrotRide
         trail = static_cast<float>(health);
         throwTime.reset();
         sinceThrow = 0.0f;
-        heroineLivesLeft = heroineLives;
         qte.Deal();
     }
 
