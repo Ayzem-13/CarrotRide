@@ -8,6 +8,8 @@ import carrotRide.level;
 import carrotRide.live;
 import carrotRide.obstacle;
 import carrotRide.player;
+import carrotRide.qte;
+import carrotRide.shot;
 import carrotRide.sprite;
 
 namespace carrotRide
@@ -35,6 +37,20 @@ namespace carrotRide
         }
     }
 
+    void Game::Type(const Arrow arrow)
+    {
+        if (state != GameState::PLAYING || player.IsStunned())
+        {
+            return;
+        }
+        if (const auto damage = boss.Type(arrow))
+        {
+            player.Attack();
+            carrotDamage = *damage;
+            carrotDelay = Player::throwRelease;
+        }
+    }
+
     int Game::GetDistance() const
     {
         return static_cast<int>((player.GetX() - Player::startX) / world::pixelsPerMeter) + live.GetBonusMetres();
@@ -50,7 +66,7 @@ namespace carrotRide
         return NightfallAt(player.GetX());
     }
 
-    Game::Game(const unsigned int seed, const Masks& masks) : masks{masks}, level{seed}
+    Game::Game(const unsigned int seed, const Masks& masks) : masks{masks}, level{seed}, boss{seed}
     {
     }
 
@@ -60,6 +76,10 @@ namespace carrotRide
         level.Update(stepSeconds, player.GetBox());
         live.Update(stepSeconds);
         StepBoss();
+        if (state != GameState::PLAYING)
+        {
+            return;
+        }
 
         auto contacts = std::vector<std::pair<const Obstacle*, Effect>>{};
         for (const auto& obstacle : level.GetObstacles())
@@ -78,9 +98,7 @@ namespace carrotRide
         };
         if (touched(Effect::CRASH))
         {
-            player.Crash();
-            live.Stop();
-            state = GameState::CRASHING;
+            Crash();
             return;
         }
         for (const auto& [obstacle, effect] : contacts)
@@ -106,15 +124,20 @@ namespace carrotRide
 
     bool Game::TouchesPlayer(const Obstacle& obstacle) const
     {
-        const auto sprite = player.GetSprite(GetTime());
-        const auto cameraX = player.GetX() - Player::startX;
-        const auto screenPixels = Point{.x = cameraX - std::floor(cameraX)};
-        const auto& playerMask = masks.get().Of(sprite.sheet);
         return obstacle.Touches(player.GetBox())
                && std::ranges::any_of(obstacle.GetSprites(GetTime()), [&](const Sprite& part)
                {
-                   return FindContact(sprite, playerMask, part, masks.get().Of(part.sheet), screenPixels).has_value();
+                   return Hits(part);
                });
+    }
+
+    bool Game::Hits(const Sprite& part) const
+    {
+        const auto sprite = player.GetSprite(GetTime());
+        const auto cameraX = player.GetX() - Player::startX;
+        const auto screenPixels = Point{.x = cameraX - std::floor(cameraX)};
+        return FindContact(sprite, masks.get().Of(sprite.sheet), part, masks.get().Of(part.sheet), screenPixels)
+            .has_value();
     }
 
     void Game::StepCrashing()
@@ -123,6 +146,7 @@ namespace carrotRide
         level.Update(stepSeconds, player.GetBox());
         live.Update(stepSeconds);
         boss.Update(stepSeconds);
+        StepShots();
         if (player.IsStopped())
         {
             state = GameState::LOST;
@@ -133,22 +157,70 @@ namespace carrotRide
     {
         if (boss.GetState() == BossState::WAITING)
         {
-            const auto arrivalX = Boss::ArrivalX(live.GetBonusMetres());
-            level.StopAt(arrivalX);
-            if (live.IsOn() && player.GetX() >= arrivalX)
-            {
-                live.Stop();
-                level.EndLive(player.GetX());
-            }
+            level.StopAt(boss.ArrivalX(live.GetBonusMetres()));
             if (!live.IsOn() && level.IsCleared(player.GetX()))
             {
                 boss.Start();
             }
         }
-        boss.Update(stepSeconds);
+        if (const auto hand = boss.Update(stepSeconds))
+        {
+            const auto aim = player.GetSprite(GetTime()).center;
+            shots.emplace_back(ShotKind::HORSESHOE, *hand, Point{.x = aim.x - player.GetX(), .y = aim.y});
+        }
+        StepShots();
         if (boss.GetState() == BossState::GONE && level.IsCleared(player.GetX()))
         {
             level.Restart(player.GetX());
+            boss.ComeBack(GetDistance());
         }
+    }
+
+    void Game::Crash()
+    {
+        player.Crash();
+        live.Stop();
+        carrotDamage.reset();
+        state = GameState::CRASHING;
+    }
+
+    void Game::StepShots()
+    {
+        if (carrotDamage && (carrotDelay -= stepSeconds) <= 0.0f)
+        {
+            const auto hand = player.GetHand();
+            shots.emplace_back(ShotKind::CARROT, Point{.x = hand.x - player.GetX(), .y = hand.y}, boss.GetTarget(),
+                               *carrotDamage);
+            carrotDamage.reset();
+        }
+        for (auto& shot : shots)
+        {
+            shot.Update(stepSeconds, boss.GetTarget());
+            if (!shot.IsFlying())
+            {
+                continue;
+            }
+            if (shot.GetKind() == ShotKind::CARROT && shot.HasArrived())
+            {
+                boss.Hit(shot.GetDamage());
+                shot.Burst();
+            }
+            else if (shot.GetKind() == ShotKind::HORSESHOE && boss.IsFighting() && !player.IsStunned()
+                     && Hits(shot.GetSprite(player.GetX())))
+            {
+                boss.LandHorseshoe();
+                shot.Burst();
+                if (boss.GetHeroineLives() == 0)
+                {
+                    Crash();
+                }
+                else
+                {
+                    player.Recoil();
+                    carrotDamage.reset();
+                }
+            }
+        }
+        std::erase_if(shots, [](const Shot& shot) { return shot.IsOver(); });
     }
 }

@@ -31,6 +31,12 @@ export namespace raylib
     using ::KEY_ESCAPE;
     using ::KEY_LEFT;
     using ::KEY_RIGHT;
+    using ::KEY_UP;
+    using ::KEY_DOWN;
+    using ::KEY_W;
+    using ::KEY_A;
+    using ::KEY_S;
+    using ::KEY_D;
 
     using ::BeginDrawing;
     using ::EndDrawing;

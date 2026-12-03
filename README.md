@@ -55,9 +55,20 @@ Plus on avance, plus les barres sont longues et fréquentes, jusqu'à environ 15
 **accélère** elle aussi, jusqu'à sa vitesse maximale vers 800 m.
 À 800 m au compteur (mètres bonus du live compris), en pleine nuit, arrive le **boss** : la piste
 se vide, « BOSS ! » clignote et une jockey rivale en jetpack entre par la droite de l'écran. Si un
-live est en cours, elle l'interrompt. Elle plane face à la joueuse en ondulant, puis se retourne et
-repart en haut à droite. Pour l'instant elle ne fait que passer (le combat viendra ensuite), et la
-course reprend par un calme.
+live est en cours, elle attend qu'il se termine. Elle plane face à la joueuse en ondulant. Sa
+**barre de vie** en pourcentage est à côté de son nom « RIVALE » en haut à droite, avec une traînée
+claire qui montre les derniers dégâts. Le combat se joue au **QTE** : quatre flèches s'affichent
+juste au-dessus de la tête de l'héroïne (sous ses pieds quand elle touche le plafond), et les taper
+dans l'ordre avec **Z Q S D** (ou les flèches du clavier) avant que la barre de temps se vide (3 s)
+lui fait lancer une carotte : la rivale clignote en blanc et perd 15 à 25 %, d'autant plus que la
+suite a été tapée vite. Une mauvaise touche passe au rouge, puis une nouvelle suite arrive. La
+rivale lance un **fer à cheval** toutes les 3 s, et aussitôt après une suite ratée : on l'esquive
+avec Espace. Touchée, l'héroïne recule et reste sonnée 1 s (la suite en cours est perdue), et la
+rivale regagne 10 %. Trois cœurs à côté des flèches comptent les fers qu'elle peut encore prendre
+pendant ce combat : au **troisième**, elle chute, la rivale s'en va et la partie est perdue. À 0 %, la rivale tombe
+**KO** sous l'écran et ne revient plus ; pas battue au bout de 20 s, elle s'enfuit en haut à droite et **revient 500 m plus
+loin** avec la vie qui lui reste, et « RIVALE DANS … m » compte les mètres jusqu'à son retour. La
+course reprend entre-temps par un calme.
 Toucher une barre, un missile ou un obstacle du décor fait perdre : la joueuse crie (un cri tiré
 au hasard parmi trois), est projetée, rebondit de moins en moins haut
 sur la piste, puis glisse sur le dos jusqu'à s'arrêter. Seulement alors s'affiche le tableau de
@@ -139,7 +150,10 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Tombée de la nuit à 500 m : fondu progressif du décor de jour vers le décor de nuit
 - [x] Steeple de nuit : haies, rivières et bottes de foin sur la piste, banderoles et lanternes au plafond
 - [x] Niveau bonus en rythme : carotte dorée fréquente, live avec danseuses, mélodie tirée au hasard, notes dorées sur les temps (« +5 m » affiché), rampes de projecteurs, drones caméra et volées de bâtons lumineux en arc, au hasard mais jamais sur la ligne des notes, qui ramènent à la course
-- [x] Boss à 800 m au compteur, son apparition : la piste se vide (le live en cours s'arrête), « BOSS ! » clignote, la rivale arrive en jetpack, plane face à la joueuse puis se retourne et repart
+- [x] Boss à 800 m au compteur, son apparition : la piste se vide (après la fin du live en cours), « BOSS ! » clignote, la rivale arrive en jetpack, plane face à la joueuse puis se retourne et repart
+- [x] Vie du boss en pourcentage : barre « RIVALE » en haut à droite avec une traînée des derniers dégâts, flash blanc à chaque coup, chute KO à 0 %
+- [x] Combat au QTE : quatre flèches au-dessus de l'héroïne à taper dans l'ordre avant la fin d'une barre de 3 s, une suite réussie lance une carotte qui retire 15 à 25 % selon la vitesse, une erreur passe au rouge et relance une suite, touches Z Q S D (ou flèches), combat de 20 s puis retour 500 m plus loin avec la vie restante si elle n'est pas battue, annoncé par « RIVALE DANS … m »
+- [x] Attaques de la rivale : un fer à cheval toutes les 3 s et après une suite ratée, à esquiver ; touchée, l'héroïne recule et reste sonnée 1 s, et la rivale regagne 10 % ; au 3e fer d'un combat, la partie est perdue (trois cœurs à côté du QTE)
 - [x] Joueuse animée : course au sol, vol jetpack allumé, chute, choc à la défaite
 - [x] Barres et missiles en sprites : bornes et arc électrique animé, fer à cheval, panneau d'alerte qui clignote
 - [x] Chute après un choc : la joueuse rebondit puis glisse jusqu'à s'arrêter avant le message de défaite
@@ -200,18 +214,18 @@ CarrotRide/
 │   │   ├── day/          # L'hippodrome de jour
 │   │   ├── night/        # Le même hippodrome de nuit, sous les projecteurs
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
-│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss)
+│   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss) et sa chute KO, carotte lancée par la joueuse et éclat d'un tir
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! »
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il coupe le live en cours, arrive quand la piste est vide, puis la course reprend après son départ
+│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
 │   │   ├── game.cpp
 │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, mais pas dans les 200 m après un live (`goldenCarrotAfterLive`), le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
 │   │   ├── generator.cpp
@@ -224,7 +238,11 @@ CarrotRide/
 │   │   ├── level.cpp
 │   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
 │   │   ├── live.cpp
-│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, départ, parti) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur, mètres bonus compris (`ArrivalX`) ; la rivale entre par la droite, ondule, se retourne une seule fois et repart en haut à droite (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`)
+│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, fuite, chute KO, partie) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur (`firstMetres`), mètres bonus compris (`ArrivalX`), puis, pas battue, 500 m après sa fuite avec la vie qui lui reste (`ComeBack`, `returnMetres`) et combien de mètres avant ce retour (`MetresBeforeReturn`) ; la rivale entre par la droite, ondule, lance ses fers, se retourne une seule fois et s'enfuit en haut à droite, ou tombe KO sous l'écran (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`) ; elle est là tant qu'elle est à l'écran (`IsPresent`), se bat 20 s (`IsFighting`) avec 100 % de vie (`maxHealth`, `GetHealth`) et une traînée des derniers dégâts (`GetTrail`) ; un coup la fait clignoter en blanc (`Hit`, visé à son corps : `GetTarget`), son fer qui touche l'héroïne (`LandHorseshoe`) lui rend 10 % et coûte à l'héroïne une de ses trois vies du combat (`heroineLives`, `GetHeroineLives`), elle est battue à 0 % (`IsBeaten`), et lance un fer toutes les 3 s et après une suite ratée (`Update` rend le point de lancer, `throwEvery`) ; elle possède le QTE du combat (`GetQte`), et chaque suite de flèches réussie (`Type`) vaut 15 à 25 % selon la vitesse (`minDamage`, `maxDamage`)
+│   │   ├── qte.ixx       # Le QTE du boss : `Qte` tire au hasard une suite de quatre flèches (`Arrow`) à taper dans l'ordre (`Press`) avant la fin de sa barre de temps (`GetTimeShare`), dit où en est chaque flèche (`MarkOf` : à taper, tapée, fausse), donne le résultat (`QteResult` : réussi ou raté) puis tire une nouvelle suite après une courte pause
+│   │   ├── qte.cpp
+│   │   ├── shot.ixx      # Les tirs du combat : `Shot` (`ShotKind` : carotte de l'héroïne ou fer à cheval de la rivale) ; la carotte file sur la rivale même quand elle bouge, le fer file tout droit vers la place de l'héroïne au lancer (`Update`), puis le tir éclate (`Burst`) et disparaît (`IsOver`)
+│   │   ├── shot.cpp
 │   │   ├── boss.cpp
 │   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
 │   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures ; `GetEffect` (ce qui arrive quand on le touche, un choc par défaut)
@@ -240,16 +258,16 @@ CarrotRide/
 │   │   │   ├── glowstick.cpp
 │   │   │   ├── prop.ixx      # `Prop` : un obstacle du décor (`PropKind` : son image, sa taille, posé sur la piste ou accroché au plafond), toutes les sortes dans `Prop::kinds`
 │   │   │   └── prop.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur
+│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur ; lancer de carotte (`Attack`, depuis sa main : `GetHand`), recul et 1 s sonnée quand un fer la touche (`Recoil`, `IsStunned`)
 │   │   └── player.cpp
 │   └── graphics/         # Tout ce qui touche à Raylib
 │       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
 │       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale et joueuse vus par la caméra, distance, annonce du boss, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
+│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale, joueuse et tirs vus par la caméra, distance, compteur avant le retour de la rivale, annonce, vie du boss et QTE, tableau de résultats, voile et écran de pause ; ou le menu principal (`DrawMenu`) devant le décor de jour qui défile
 │       │   ├── renderer.cpp
 │       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
 │       │   ├── backdrop.cpp
-│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse, de la rivale et des obstacles, dessine un `Sprite` donné par le cœur
+│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse, de la rivale, des tirs et des obstacles, dessine un `Sprite` donné par le cœur
 │       │   ├── sprite_sheets.cpp
 │       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
 │       │   ├── missile_effects.cpp
@@ -259,7 +277,7 @@ CarrotRide/
 │       │   ├── menu_screen.cpp
 │       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
 │       │   ├── pause_screen.cpp
-│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale
+│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les flèches du QTE et leur barre de temps au-dessus de l'héroïne, ou sous ses pieds quand elle touche le plafond (`QteArea`), avec ses trois cœurs à côté
 │       │   ├── boss_hud.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp
@@ -267,7 +285,7 @@ CarrotRide/
 │       ├── sound.cpp
 │       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
 │       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap et flèches ; Échap ne ferme plus la fenêtre tout seul), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
+│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches et Z Q S D, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul), image dessinée et caméra (RAII), chemin des fichiers de `assets/` (`AssetPath`)
 │       └── window.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
@@ -282,7 +300,7 @@ Chaque réglage du jeu est une constante rangée là où elle sert, pour qu'en c
 fichiers possible (avec les modules, modifier un `.ixx` recompile tous les fichiers qui l'importent) :
 
 - un réglage lu par d'autres modules ou par les tests est une constante publique de sa classe, comme
-  `Player::floorY`, `Missile::speed`, `Generator::barPause`, `Boss::fromX` ou `Game::timeStep` ;
+  `Player::floorY`, `Missile::speed`, `Generator::barPause`, `Boss::firstMetres` ou `Game::timeStep` ;
 - un réglage lu par un seul fichier est dans le namespace anonyme de ce `.cpp` : la gravité et le choc dans
   `player.cpp`, le placement des barres dans `generator.cpp`, le vol de la rivale dans `boss.cpp`, le
   décor et les messages dans `renderer.cpp`, le placement du tableau de fin dans `result_board.cpp`,

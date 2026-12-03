@@ -30,5 +30,7 @@ export namespace carrotRide
         Texture lightRig;
         Texture glowstick;
         Texture rival;
+        Texture carrotShot;
+        Texture impact;
     };
 }

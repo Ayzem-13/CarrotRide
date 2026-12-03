@@ -3,6 +3,7 @@ import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.menu;
 import carrotRide.player;
+import carrotRide.qte;
 import carrotRide.renderer;
 import carrotRide.sound;
 import carrotRide.texture;
@@ -35,6 +36,28 @@ namespace
             menu.SelectNext();
         }
         return window.IsEnterPressed() && menu.Choose() ? MenuChoice::PLAY : MenuChoice::STAY;
+    }
+
+    std::optional<carrotRide::Arrow> ReadArrow(const carrotRide::Window& window)
+    {
+        using enum carrotRide::Arrow;
+        if (window.IsQPressed() || window.IsLeftPressed())
+        {
+            return LEFT;
+        }
+        if (window.IsZPressed() || window.IsUpPressed())
+        {
+            return UP;
+        }
+        if (window.IsDPressed() || window.IsRightPressed())
+        {
+            return RIGHT;
+        }
+        if (window.IsSPressed() || window.IsDownPressed())
+        {
+            return DOWN;
+        }
+        return std::nullopt;
     }
 
     void RunGame()
@@ -104,6 +127,10 @@ namespace
 
             if (!paused)
             {
+                if (const auto arrow = ReadArrow(window))
+                {
+                    game->Type(*arrow);
+                }
                 const auto jetpack = window.IsSpaceDown() ? Jetpack::ON : Jetpack::OFF;
                 const auto wasPlaying = game->GetState() == GameState::PLAYING;
                 game->Update(elapsed, jetpack);

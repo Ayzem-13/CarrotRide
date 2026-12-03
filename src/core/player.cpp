@@ -30,7 +30,14 @@ namespace carrotRide
             constexpr Animation fall{.row = 3, .frameCount = 4, .frameTime = 0.1f};
             constexpr Animation tumble{.row = 6, .frameCount = 3, .frameTime = 0.1f};
             constexpr Animation stunned{.row = 6, .firstFrame = 3, .frameCount = 1, .frameTime = 1.0f};
+            constexpr Animation attack{.row = 7, .frameCount = 5, .frameTime = Player::throwRelease / 3.0f,
+                                       .loops = false};
+            constexpr Animation recoil{.row = 6, .frameCount = 3, .frameTime = 0.08f, .loops = false};
         }
+
+        constexpr float attackSeconds{animation::attack.frameTime * 5.0f};
+        constexpr float recoilSeconds{animation::recoil.frameTime * 3.0f};
+        constexpr Point hand{.x = 59.0f, .y = 36.0f};
     }
 
     void Player::Update(const float deltaTime, const Jetpack jetpack)
@@ -40,6 +47,15 @@ namespace carrotRide
 
         Move(deltaTime, acceleration);
         speed = std::min(speed + runAcceleration * deltaTime, maxRunSpeed);
+        const auto advance = [deltaTime](std::optional<float>& clock, const float duration)
+        {
+            if (clock && (*clock += deltaTime) >= duration)
+            {
+                clock.reset();
+            }
+        };
+        advance(attackTime, attackSeconds);
+        advance(recoilTime, stunSeconds);
 
         if (y <= ceilingY || y >= floorY)
         {
@@ -72,6 +88,28 @@ namespace carrotRide
         }
     }
 
+    void Player::Attack()
+    {
+        attackTime = 0.0f;
+    }
+
+    void Player::Recoil()
+    {
+        recoilTime = 0.0f;
+        attackTime.reset();
+    }
+
+    bool Player::IsStunned() const
+    {
+        return recoilTime.has_value();
+    }
+
+    Point Player::GetHand() const
+    {
+        return Point{.x = x + (hand.x - visibleCorner.x) * Sprite::scale,
+                     .y = y + (hand.y - visibleCorner.y) * Sprite::scale};
+    }
+
     bool Player::IsStopped() const
     {
         return speed == 0.0f && IsOnFloor();
@@ -91,7 +129,7 @@ namespace carrotRide
     {
         return Sprite{
             .sheet = Sheet::PLAYER,
-            .cell = CurrentAnimation().CellAt(cell, time),
+            .cell = CurrentCell(time),
             .center = Point{.x = x + (cell.x / 2.0f - visibleCorner.x) * Sprite::scale,
                             .y = y + (cell.y / 2.0f - visibleCorner.y) * Sprite::scale}
         };
@@ -102,6 +140,19 @@ namespace carrotRide
         x += speed * deltaTime;
         y += velocityY * deltaTime + acceleration * deltaTime * deltaTime / 2.0f;
         velocityY += acceleration * deltaTime;
+    }
+
+    Box Player::CurrentCell(const float time) const
+    {
+        if (!crashed && recoilTime && *recoilTime < recoilSeconds)
+        {
+            return animation::recoil.CellAt(cell, *recoilTime);
+        }
+        if (!crashed && attackTime)
+        {
+            return animation::attack.CellAt(cell, *attackTime);
+        }
+        return CurrentAnimation().CellAt(cell, time);
     }
 
     const Animation& Player::CurrentAnimation() const

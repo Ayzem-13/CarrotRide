@@ -51,6 +51,9 @@ namespace carrotRide
         {
             constexpr int distanceY{5};
             constexpr int distanceFontSize{30};
+            constexpr int returnY{44};
+            constexpr int returnFontSize{20};
+            constexpr raylib::Color rivalColor{.r = 205, .g = 175, .b = 255, .a = 255};
             constexpr float lostShade{0.4f};
             constexpr float pauseShade{0.5f};
         }
@@ -89,11 +92,22 @@ namespace carrotRide
                 sheets.Draw(*rival);
             }
             sheets.Draw(player.GetSprite(time));
+            for (const auto& shot : game.GetShots())
+            {
+                sheets.Draw(shot.GetSprite(player.GetX()));
+            }
             popups.Draw(game.GetRewards());
         }
         frame.DrawCenteredText(std::format("{} m", game.GetDistance()), message::distanceY,
                                message::distanceFontSize, raylib::rayWhite);
-        bossHud.Draw(game.GetBoss());
+        if (const auto metres = game.GetBoss().MetresBeforeReturn(game.GetDistance()))
+        {
+            frame.DrawCenteredText(std::format("RIVALE DANS {} m", *metres), message::returnY,
+                                   message::returnFontSize, message::rivalColor);
+        }
+        const auto heroine = player.GetBox();
+        bossHud.Draw(game.GetBoss(), Box{.x = Player::startX, .y = heroine.y, .width = heroine.width,
+                                         .height = heroine.height});
         if (game.GetState() == GameState::LOST)
         {
             frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));

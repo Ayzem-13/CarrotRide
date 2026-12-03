@@ -21,7 +21,9 @@ export namespace carrotRide
         CAMERA_DRONE,
         LIGHT_RIG,
         GLOWSTICK,
-        RIVAL
+        RIVAL,
+        CARROT_SHOT,
+        IMPACT
     };
 
     struct Animation
@@ -78,6 +80,8 @@ export namespace carrotRide
         Mask lightRig;
         Mask glowstick;
         Mask rival;
+        Mask carrotShot;
+        Mask impact;
 
         const Mask& Of(Sheet sheet) const;
     };

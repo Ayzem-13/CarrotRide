@@ -20,6 +20,12 @@ export namespace carrotRide
         bool IsEscapePressed() const;
         bool IsLeftPressed() const;
         bool IsRightPressed() const;
+        bool IsUpPressed() const;
+        bool IsDownPressed() const;
+        bool IsZPressed() const;
+        bool IsQPressed() const;
+        bool IsSPressed() const;
+        bool IsDPressed() const;
 
         Window(int width, int height, const std::string& title, int targetFps);
         ~Window();

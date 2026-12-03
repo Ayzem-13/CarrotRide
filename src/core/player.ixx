@@ -1,5 +1,6 @@
 export module carrotRide.player;
 
+import std;
 import carrotRide.geometry;
 import carrotRide.sprite;
 
@@ -21,10 +22,16 @@ export namespace carrotRide
         static constexpr float floorY{world::height - world::wallThickness - height};
         static constexpr float runSpeed{400.0f};
         static constexpr float maxRunSpeed{800.0f};
+        static constexpr float throwRelease{0.26f};
+        static constexpr float stunSeconds{1.0f};
 
         void Update(float deltaTime, Jetpack jetpack);
         void Crash();
         void Tumble(float deltaTime);
+        void Attack();
+        void Recoil();
+        bool IsStunned() const;
+        Point GetHand() const;
         bool IsStopped() const;
         bool IsOnFloor() const;
         Box GetBox() const;
@@ -39,6 +46,7 @@ export namespace carrotRide
     private:
         void Move(float deltaTime, float acceleration);
         const Animation& CurrentAnimation() const;
+        Box CurrentCell(float time) const;
 
         float x{startX};
         float y{floorY};
@@ -46,6 +54,8 @@ export namespace carrotRide
         float velocityY{0.0f};
         Jetpack jetpack{Jetpack::OFF};
         bool crashed{false};
+        std::optional<float> attackTime{};
+        std::optional<float> recoilTime{};
     };
 
     float TimeToShift(float height);

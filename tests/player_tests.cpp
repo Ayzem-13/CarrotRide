@@ -175,3 +175,53 @@ TEST_CASE("Contact", "[Player]")
     REQUIRE_FALSE(Zapper{Point{.x = x + 50.0f, .y = y + height + 45.0f},
                          Point{.x = x + 50.0f, .y = y + height + 145.0f}, 60.0f}.Touches(box));
 }
+
+TEST_CASE("En attaquant, la joueuse joue une fois sa ligne de lancer puis reprend son vol", "[Player]")
+{
+    auto player = Player{};
+    player.Update(timeStep, Jetpack::ON);
+    player.Attack();
+    constexpr auto attackRow = 7.0f * 64.0f;
+    REQUIRE(player.GetSprite(0.0f).cell.y == attackRow);
+    auto columns = std::vector<float>{};
+    while (player.GetSprite(0.0f).cell.y == attackRow)
+    {
+        columns.push_back(player.GetSprite(0.0f).cell.x);
+        player.Update(timeStep, Jetpack::ON);
+    }
+    REQUIRE(std::ranges::is_sorted(columns));
+    REQUIRE(columns.back() == 4.0f * 64.0f);
+    REQUIRE(static_cast<float>(columns.size()) * timeStep > Player::throwRelease);
+    REQUIRE(player.GetSprite(0.0f).cell.y == 2.0f * 64.0f);
+}
+
+TEST_CASE("La main qui lance est devant la joueuse", "[Player]")
+{
+    const auto player = Player{};
+    const auto hand = player.GetHand();
+    const auto center = player.GetSprite(0.0f).center;
+    REQUIRE(hand.x > center.x);
+    REQUIRE(std::abs(hand.y - center.y) < Player::height / 2.0f);
+}
+
+TEST_CASE("Touchee par un fer, la joueuse recule puis reste sonnee 1 s sans tomber", "[Player]")
+{
+    auto player = Player{};
+    player.Update(timeStep, Jetpack::ON);
+    player.Recoil();
+    REQUIRE(player.IsStunned());
+    REQUIRE(player.GetSprite(0.0f).cell.y == 6.0f * 64.0f);
+    REQUIRE(player.GetSprite(0.0f).cell.x == 0.0f);
+    for (auto step = 0; step < static_cast<int>(0.4f / timeStep); ++step)
+    {
+        player.Update(timeStep, Jetpack::ON);
+    }
+    REQUIRE(player.GetSprite(0.0f).cell.y == 2.0f * 64.0f);
+    REQUIRE(player.IsStunned());
+    for (auto step = 0; step < static_cast<int>((Player::stunSeconds - 0.4f) / timeStep) + 2; ++step)
+    {
+        player.Update(timeStep, Jetpack::ON);
+    }
+    REQUIRE_FALSE(player.IsStunned());
+    REQUIRE_FALSE(player.IsStopped());
+}

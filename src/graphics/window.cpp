@@ -8,6 +8,10 @@ namespace carrotRide
     namespace
     {
         const std::string assetFolder{"assets"};
+        constexpr auto azertyZ = raylib::KEY_W;
+        constexpr auto azertyQ = raylib::KEY_A;
+        constexpr auto azertyS = raylib::KEY_S;
+        constexpr auto azertyD = raylib::KEY_D;
     }
 
     const char* WindowCreationError::what() const noexcept
@@ -43,6 +47,36 @@ namespace carrotRide
     bool Window::IsRightPressed() const
     {
         return raylib::IsKeyPressed(raylib::KEY_RIGHT);
+    }
+
+    bool Window::IsUpPressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_UP);
+    }
+
+    bool Window::IsDownPressed() const
+    {
+        return raylib::IsKeyPressed(raylib::KEY_DOWN);
+    }
+
+    bool Window::IsZPressed() const
+    {
+        return raylib::IsKeyPressed(azertyZ);
+    }
+
+    bool Window::IsQPressed() const
+    {
+        return raylib::IsKeyPressed(azertyQ);
+    }
+
+    bool Window::IsSPressed() const
+    {
+        return raylib::IsKeyPressed(azertyS);
+    }
+
+    bool Window::IsDPressed() const
+    {
+        return raylib::IsKeyPressed(azertyD);
     }
 
     Window::Window(const int width, const int height, const std::string& title, const int targetFps) : title{title}

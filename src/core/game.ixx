@@ -6,6 +6,8 @@ import carrotRide.level;
 import carrotRide.live;
 import carrotRide.obstacle;
 import carrotRide.player;
+import carrotRide.qte;
+import carrotRide.shot;
 import carrotRide.sprite;
 
 export namespace carrotRide
@@ -24,6 +26,7 @@ export namespace carrotRide
         static constexpr std::chrono::milliseconds maxFrameTime{100};
 
         void Update(std::chrono::nanoseconds elapsed, Jetpack jetpack);
+        void Type(Arrow arrow);
         int GetDistance() const;
         float GetTime() const;
         float GetNightfall() const;
@@ -36,6 +39,7 @@ export namespace carrotRide
         inline const Player& GetPlayer() const { return player; }
         inline const Level& GetLevel() const { return level; }
         inline const Boss& GetBoss() const { return boss; }
+        inline const std::vector<Shot>& GetShots() const { return shots; }
         inline GameState GetState() const { return state; }
 
         Game(unsigned int seed, const Masks& masks);
@@ -44,13 +48,19 @@ export namespace carrotRide
         void StepPlaying(Jetpack jetpack);
         void StepCrashing();
         void StepBoss();
+        void StepShots();
+        void Crash();
         bool TouchesPlayer(const Obstacle& obstacle) const;
+        bool Hits(const Sprite& part) const;
 
         std::reference_wrapper<const Masks> masks;
         Player player{};
         Level level;
         Live live{};
-        Boss boss{};
+        Boss boss;
+        std::vector<Shot> shots{};
+        std::optional<int> carrotDamage{};
+        float carrotDelay{0.0f};
         GameState state{GameState::PLAYING};
         std::chrono::nanoseconds pendingTime{0};
         int steps{0};

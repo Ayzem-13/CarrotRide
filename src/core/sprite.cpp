@@ -110,6 +110,10 @@ namespace carrotRide
             return glowstick;
         case Sheet::RIVAL:
             return rival;
+        case Sheet::CARROT_SHOT:
+            return carrotShot;
+        case Sheet::IMPACT:
+            return impact;
         }
         std::unreachable();
     }
