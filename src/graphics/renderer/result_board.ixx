@@ -7,7 +7,7 @@ export namespace carrotRide
     class ResultBoard
     {
     public:
-        void Draw(int distance, int record) const;
+        void Draw(int distance, int record, bool unlocked) const;
 
         ResultBoard();
 
@@ -19,5 +19,6 @@ export namespace carrotRide
         Texture digits;
         Texture retryButton;
         Texture menuLabel;
+        Texture unlockedBanner;
     };
 }

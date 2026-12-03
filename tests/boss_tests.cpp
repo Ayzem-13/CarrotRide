@@ -428,6 +428,30 @@ TEST_CASE("La rivale n'est battue qu'a 0 %", "[Boss]")
     REQUIRE(boss.IsBeaten());
 }
 
+TEST_CASE("Battue, la rivale annonce sa defaite pendant 3 s, meme une fois tombee sous l'ecran", "[Boss]")
+{
+    auto boss = Boss{seed};
+    boss.Start();
+    WaitFor(boss, BossState::HOVERING);
+    REQUIRE_FALSE(boss.IsAnnouncingDefeat());
+    boss.Hit(Boss::maxHealth);
+    REQUIRE(boss.IsAnnouncingDefeat());
+    WaitFor(boss, BossState::GONE);
+    REQUIRE(boss.IsAnnouncingDefeat());
+    Wait(boss, Boss::defeatSeconds);
+    REQUIRE_FALSE(boss.IsAnnouncingDefeat());
+}
+
+TEST_CASE("Enfuie sans etre battue, la rivale n'annonce aucune defaite", "[Boss]")
+{
+    auto boss = Boss{seed};
+    boss.Start();
+    WaitFor(boss, BossState::LEAVING);
+    REQUIRE_FALSE(boss.IsAnnouncingDefeat());
+    WaitFor(boss, BossState::GONE);
+    REQUIRE_FALSE(boss.IsAnnouncingDefeat());
+}
+
 TEST_CASE("Battue, la rivale n'annonce aucun retour", "[Boss]")
 {
     auto boss = Boss{seed};

@@ -87,6 +87,12 @@ namespace
         auto randomDevice = std::random_device{};
         auto menu = Menu{};
         auto game = std::optional<Game>{};
+        auto canUnlock = false;
+        const auto startRun = [&]
+        {
+            game.emplace(randomDevice(), masks);
+            canUnlock = !menu.IsUnlocked(Course::MYSTERY);
+        };
         auto paused = false;
         auto previousTime = std::chrono::steady_clock::now();
         auto record = 0;
@@ -110,7 +116,7 @@ namespace
                 }
                 if (choice == MenuChoice::PLAY)
                 {
-                    game.emplace(randomDevice(), masks);
+                    startRun();
                 }
             }
             else if (paused && window.IsEnterPressed())
@@ -128,7 +134,7 @@ namespace
             }
             else if (game->GetState() == GameState::LOST && window.IsEnterPressed())
             {
-                game.emplace(randomDevice(), masks);
+                startRun();
             }
             else if (game->GetState() == GameState::LOST && window.IsEscapePressed())
             {
@@ -159,8 +165,12 @@ namespace
             if (game->GetState() == GameState::LOST)
             {
                 record = std::max(record, game->GetDistance());
+                if (game->GetBoss().IsBeaten())
+                {
+                    menu.Unlock(Course::MYSTERY);
+                }
             }
-            renderer.Draw(*game, record, paused);
+            renderer.Draw(*game, record, paused, canUnlock);
         }
     }
 }

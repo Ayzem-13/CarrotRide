@@ -19,6 +19,7 @@ namespace carrotRide
             const std::string digits{"ui/digits.png"};
             const std::string retryButton{"ui/button_retry.png"};
             const std::string menuLabel{"ui/label_menu.png"};
+            const std::string unlockedBanner{"ui/banner_unlocked.png"};
         }
 
         namespace layout
@@ -35,6 +36,7 @@ namespace carrotRide
             constexpr Point retryButton{.x = 46.0f, .y = 101.0f};
             constexpr Point buttonCell{.x = 128.0f, .y = 28.0f};
             constexpr float menuLabelY{132.0f};
+            constexpr float unlockedBannerY{74.0f};
         }
 
         constexpr float buttonBlink{0.5f};
@@ -68,11 +70,11 @@ namespace carrotRide
     ResultBoard::ResultBoard()
         : panel{files::panel}, title{files::title}, distanceLabel{files::distanceLabel},
           recordLabel{files::recordLabel}, digits{files::digits}, retryButton{files::retryButton},
-          menuLabel{files::menuLabel}
+          menuLabel{files::menuLabel}, unlockedBanner{files::unlockedBanner}
     {
     }
 
-    void ResultBoard::Draw(const int distance, const int record) const
+    void ResultBoard::Draw(const int distance, const int record, const bool unlocked) const
     {
         const auto origin = Point{.x = (world::width - panel.GetWidth() * Sprite::scale) / 2.0f,
                                   .y = (world::height - panel.GetHeight() * Sprite::scale) / 2.0f};
@@ -88,5 +90,11 @@ namespace carrotRide
         DrawOnBoard(retryButton, buttonFrame, origin, layout::retryButton);
         const auto menuLabelX = layout::retryButton.x + (layout::buttonCell.x - menuLabel.GetWidth()) / 2.0f;
         DrawOnBoard(menuLabel, menuLabel.GetBounds(), origin, Point{.x = menuLabelX, .y = layout::menuLabelY});
+        if (unlocked)
+        {
+            const auto bannerX = (world::width / Sprite::scale - unlockedBanner.GetWidth()) / 2.0f;
+            DrawOnBoard(unlockedBanner, unlockedBanner.GetBounds(), Point{},
+                        Point{.x = bannerX, .y = layout::unlockedBannerY});
+        }
     }
 }

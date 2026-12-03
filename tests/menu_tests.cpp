@@ -54,3 +54,14 @@ TEST_CASE("Sur l'ecran des touches, les fleches et Entree ne font rien", "[Menu]
     menu.CloseControls();
     REQUIRE(menu.Choose() == Course::HIPPODROME);
 }
+
+TEST_CASE("Debloque, l'autre monde n'est pas encore jouable", "[Menu]")
+{
+    auto menu = Menu{};
+    menu.Unlock(Course::MYSTERY);
+    REQUIRE(menu.IsUnlocked(Course::MYSTERY));
+    REQUIRE_FALSE(Menu::IsReady(Course::MYSTERY));
+    REQUIRE(Menu::IsReady(Course::HIPPODROME));
+    menu.SelectNext();
+    REQUIRE_FALSE(menu.Choose().has_value());
+}

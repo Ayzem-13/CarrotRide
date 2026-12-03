@@ -79,8 +79,12 @@ Le jeu s'ouvre sur ce **menu principal** en pixel art, devant l'hippodrome qui d
 logo, deux cartes de niveau et le record. Les flèches ← et → choisissent une carte, Entrée lance la
 course, T ouvre l'écran des **touches** qui les rappelle toutes (Échap y ramène au menu) et Échap
 quitte le jeu. La première carte est l'hippodrome ; la seconde, « ??? », est un
-**autre monde**, avec une nouvelle héroïne, encore verrouillé : battre le boss de l'hippodrome le
-débloquera.
+**autre monde**, avec une nouvelle héroïne, encore verrouillé. Battre la rivale le **débloque** :
+« NIVEAU DEBLOQUE ! » clignote dès qu'elle tombe KO, revient au-dessus du tableau de résultats à la
+fin de la partie (seulement la première fois : une fois le niveau débloqué, les parties suivantes ne
+l'affichent plus), et la carte montre un portail avec « BIENTÔT », car ce niveau n'est pas encore
+jouable (Entrée n'y fait rien). Le déblocage dure le temps de la session ; quitter la partie par la
+pause ne débloque rien.
 Pendant la course, Échap met le jeu en **pause** sous un voile sombre : Entrée reprend la course et
 Échap revient au menu. **F11** passe en plein écran et revient en fenêtre ; l'image
 garde ses proportions, avec des bandes noires si l'écran est plus large ou plus haut.
@@ -136,6 +140,7 @@ reste séparée de l'affichage et des entrées clavier.
 - [x] Pause en jeu : Échap met en pause, Entrée reprend, Échap revient au menu
 - [x] Écran des touches : T dans le menu affiche toutes les touches du jeu dans le style du menu, Échap revient au menu
 - [x] Tableau de résultats en pixel art : « PERDU ! », distance, record de la session, bouton « REJOUER »
+- [x] Niveau débloqué : battre la rivale débloque l'autre monde pour la session ; « NIVEAU DEBLOQUE ! » clignote dès qu'elle tombe KO et revient au-dessus du tableau de résultats (la première fois seulement), puis carte « BIENTÔT » dans le menu (pas encore jouable)
 - [x] Distance parcourue (compteur en mètres)
 - [x] Accélération : la vitesse augmente avec le temps puis reste au maximum
 - [x] Barres au hasard (longueur, hauteur, espacement), de plus en plus longues et rapprochées
@@ -220,14 +225,14 @@ CarrotRide/
 │   │   └── live/         # La scène du live : la couche du stade a huit images, une par pas de danse
 │   ├── sprites/          # Joueuse, bornes et arc des barres, fer à cheval, traits de vitesse, panneau d'alerte, obstacles du décor de nuit, carotte dorée, notes, rampe de projecteurs, drone caméra et bâtons lumineux du live, rivale (boss) et sa chute KO, carotte lancée par la joueuse et éclat d'un tir
 │   ├── sounds/           # Cris au moment du choc
-│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau, aide des touches ; écran des touches : titre « TOUCHES », tableau des touches et « ECHAP RETOUR » ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
+│   └── ui/               # Tableau de résultats : panneau, « PERDU ! », bandeau « NIVEAU DEBLOQUE ! », libellés, chiffres, bouton « REJOUER », « ECHAP MENU » ; chiffres dorés des « +5 m » ; menu principal : logo, cartes de niveau (dont la carte « BIENTÔT » de l'autre monde débloqué), aide des touches ; écran des touches : titre « TOUCHES », tableau des touches et « ECHAP RETOUR » ; écran de pause : « PAUSE » et aide des touches ; bannière « BOSS ! », nom « RIVALE » et sa barre de vie, flèches du QTE (à taper, tapées, fausses) et sa barre de temps
 ├── cmake/
 │   ├── std.cmake         # Compilation du module `std`
 │   ├── compile_options.cmake
 │   ├── catch2.cmake      # Récupération de Catch2
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
-│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
+│   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, record de la session, déblocage de l'autre monde si la rivale a été battue (`canUnlock` : seule la partie qui le débloque l'annonce), recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
 │   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
 │   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
 │   │   ├── game.cpp
@@ -236,13 +241,13 @@ CarrotRide/
 │   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
 │   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
-│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux débloqués, et `Choose` qui ne lance qu'un niveau débloqué (sinon `std::nullopt`)
+│   │   ├── menu.ixx      # Menu principal : les niveaux (`Course` : l'hippodrome, puis un autre monde encore verrouillé), la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux débloqués (`Unlock`), ceux qui sont prêts à jouer (`IsReady` : pour l'instant l'hippodrome seulement), et `Choose` qui ne lance qu'un niveau débloqué et prêt (sinon `std::nullopt`)
 │   │   ├── menu.cpp
 │   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
 │   │   ├── level.cpp
 │   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
 │   │   ├── live.cpp
-│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, fuite, chute KO, partie) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur (`firstMetres`), mètres bonus compris (`ArrivalX`), puis, pas battue, 500 m après sa fuite avec la vie qui lui reste (`ComeBack`, `returnMetres`) et combien de mètres avant ce retour (`MetresBeforeReturn`) ; la rivale entre par la droite, ondule, lance ses fers, se retourne une seule fois et s'enfuit en haut à droite, ou tombe KO sous l'écran (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`) ; elle est là tant qu'elle est à l'écran (`IsPresent`), se bat 20 s (`IsFighting`) avec 100 % de vie (`maxHealth`, `GetHealth`) et une traînée des derniers dégâts (`GetTrail`) ; un coup la fait clignoter en blanc (`Hit`, visé à son corps : `GetTarget`), son fer qui touche l'héroïne (`LandHorseshoe`) lui rend 10 % et coûte à l'héroïne une de ses trois vies du combat (`heroineLives`, `GetHeroineLives`), elle est battue à 0 % (`IsBeaten`), et lance un fer toutes les 3 s et après une suite ratée (`Update` rend le point de lancer, `throwEvery`) ; elle possède le QTE du combat (`GetQte`), et chaque suite de flèches réussie (`Type`) vaut 15 à 25 % selon la vitesse (`minDamage`, `maxDamage`)
+│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, fuite, chute KO, partie) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur (`firstMetres`), mètres bonus compris (`ArrivalX`), puis, pas battue, 500 m après sa fuite avec la vie qui lui reste (`ComeBack`, `returnMetres`) et combien de mètres avant ce retour (`MetresBeforeReturn`) ; la rivale entre par la droite, ondule, lance ses fers, se retourne une seule fois et s'enfuit en haut à droite, ou tombe KO sous l'écran (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`) ; elle est là tant qu'elle est à l'écran (`IsPresent`), se bat 20 s (`IsFighting`) avec 100 % de vie (`maxHealth`, `GetHealth`) et une traînée des derniers dégâts (`GetTrail`) ; un coup la fait clignoter en blanc (`Hit`, visé à son corps : `GetTarget`), son fer qui touche l'héroïne (`LandHorseshoe`) lui rend 10 % et coûte à l'héroïne une de ses trois vies du combat (`heroineLives`, `GetHeroineLives`), elle est battue à 0 % (`IsBeaten`) et annonce alors sa défaite pendant 3 s, même une fois tombée (`IsAnnouncingDefeat`, `defeatSeconds`), et lance un fer toutes les 3 s et après une suite ratée (`Update` rend le point de lancer, `throwEvery`) ; elle possède le QTE du combat (`GetQte`), et chaque suite de flèches réussie (`Type`) vaut 15 à 25 % selon la vitesse (`minDamage`, `maxDamage`)
 │   │   ├── qte.ixx       # Le QTE du boss : `Qte` tire au hasard une suite de quatre flèches (`Arrow`) à taper dans l'ordre (`Press`) avant la fin de sa barre de temps (`GetTimeShare`), dit où en est chaque flèche (`MarkOf` : à taper, tapée, fausse), donne le résultat (`QteResult` : réussi ou raté) puis tire une nouvelle suite après une courte pause
 │   │   ├── qte.cpp
 │   │   ├── shot.ixx      # Les tirs du combat : `Shot` (`ShotKind` : carotte de l'héroïne ou fer à cheval de la rivale) ; la carotte file sur la rivale même quand elle bouge, le fer file tout droit vers la place de l'héroïne au lancer (`Update`), puis le tir éclate (`Burst`) et disparaît (`IsOver`)
@@ -275,15 +280,15 @@ CarrotRide/
 │       │   ├── sprite_sheets.cpp
 │       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
 │       │   ├── missile_effects.cpp
-│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU »
+│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU », et au-dessus « NIVEAU DEBLOQUE ! » quand la partie a débloqué le niveau
 │       │   ├── result_board.cpp
-│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance), aide des touches et record
+│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance, « BIENTÔT » sur un niveau débloqué pas encore prêt), aide des touches et record
 │       │   ├── menu_screen.cpp
 │       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
 │       │   ├── pause_screen.cpp
 │       │   ├── controls_screen.ixx  # `ControlsScreen` : l'écran des touches, titre « TOUCHES », tableau de toutes les touches du jeu et « ECHAP RETOUR »
 │       │   ├── controls_screen.cpp
-│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les flèches du QTE et leur barre de temps au-dessus de l'héroïne, ou sous ses pieds quand elle touche le plafond (`QteArea`), avec ses trois cœurs à côté
+│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, « NIVEAU DEBLOQUE ! » qui clignote quand elle est battue si la partie débloque le niveau, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les flèches du QTE et leur barre de temps au-dessus de l'héroïne, ou sous ses pieds quand elle touche le plafond (`QteArea`), avec ses trois cœurs à côté
 │       │   ├── boss_hud.cpp
 │       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
 │       │   └── popups.cpp

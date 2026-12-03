@@ -14,6 +14,7 @@ namespace carrotRide
         {
             const std::string logo{"ui/title_logo.png"};
             const std::string cards{"ui/level_cards.png"};
+            const std::string soonCard{"ui/level_card_soon.png"};
             const std::string hint{"ui/menu_hint.png"};
             const std::string recordLabel{"ui/label_record.png"};
             const std::string digits{"ui/digits.png"};
@@ -55,7 +56,7 @@ namespace carrotRide
     }
 
     MenuScreen::MenuScreen()
-        : logo{files::logo}, cards{files::cards}, hint{files::hint}, recordLabel{files::recordLabel},
+        : logo{files::logo}, cards{files::cards}, soonCard{files::soonCard}, hint{files::hint}, recordLabel{files::recordLabel},
           digits{files::digits}
     {
     }
@@ -74,10 +75,13 @@ namespace carrotRide
         auto x = CenteredX(count * layout::card.x + (count - 1.0f) * layout::cardGap);
         for (auto row = std::size_t{0}; row < Menu::courses.size(); ++row)
         {
-            const auto column = Menu::courses[row] == menu.GetSelected() ? 1.0f : 0.0f;
-            const auto cell = Box{.x = column * layout::card.x, .y = static_cast<float>(row) * layout::card.y,
+            const auto course = Menu::courses[row];
+            const auto soon = menu.IsUnlocked(course) && !Menu::IsReady(course);
+            const auto column = course == menu.GetSelected() ? 1.0f : 0.0f;
+            const auto cell = Box{.x = column * layout::card.x,
+                                  .y = soon ? 0.0f : static_cast<float>(row) * layout::card.y,
                                   .width = layout::card.x, .height = layout::card.y};
-            DrawOnScreen(cards, cell, Point{.x = x, .y = layout::cardsY});
+            DrawOnScreen(soon ? soonCard : cards, cell, Point{.x = x, .y = layout::cardsY});
             x += layout::card.x + layout::cardGap;
         }
     }

@@ -19,7 +19,7 @@ export namespace carrotRide
     class Renderer
     {
     public:
-        void Draw(const Game& game, int record, bool paused) const;
+        void Draw(const Game& game, int record, bool paused, bool canUnlock) const;
         void DrawMenu(const Menu& menu, int record) const;
 
         explicit Renderer(const Window& window);

@@ -4,6 +4,11 @@ import std;
 
 namespace carrotRide
 {
+    bool Menu::IsReady(const Course course)
+    {
+        return course == Course::HIPPODROME;
+    }
+
     void Menu::SelectPrevious()
     {
         if (!showingControls && selected > 0)
@@ -20,6 +25,11 @@ namespace carrotRide
         }
     }
 
+    void Menu::Unlock(const Course course)
+    {
+        unlocked.insert(course);
+    }
+
     bool Menu::IsUnlocked(const Course course) const
     {
         return unlocked.contains(course);
@@ -27,7 +37,7 @@ namespace carrotRide
 
     std::optional<Course> Menu::Choose() const
     {
-        if (showingControls || !IsUnlocked(GetSelected()))
+        if (showingControls || !IsUnlocked(GetSelected()) || !IsReady(GetSelected()))
         {
             return std::nullopt;
         }

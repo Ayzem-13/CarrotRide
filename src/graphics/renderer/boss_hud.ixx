@@ -12,7 +12,7 @@ export namespace carrotRide
     class BossHud
     {
     public:
-        void Draw(const Boss& boss, const Box& heroine) const;
+        void Draw(const Boss& boss, const Box& heroine, bool canUnlock) const;
 
         BossHud();
 
@@ -26,5 +26,6 @@ export namespace carrotRide
         Texture arrows;
         Texture timer;
         Texture hearts;
+        Texture unlockedBanner;
     };
 }

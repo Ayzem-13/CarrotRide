@@ -18,6 +18,7 @@ export namespace carrotRide
 
         Texture logo;
         Texture cards;
+        Texture soonCard;
         Texture hint;
         Texture recordLabel;
         Texture digits;

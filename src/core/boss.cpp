@@ -94,6 +94,10 @@ namespace carrotRide
 
     std::optional<Point> Boss::Update(const float deltaTime)
     {
+        if (IsBeaten())
+        {
+            sinceDefeat += deltaTime;
+        }
         if (!IsPresent())
         {
             return std::nullopt;
@@ -236,6 +240,11 @@ namespace carrotRide
     bool Boss::IsAnnouncing() const
     {
         return IsPresent() && time < announceSeconds;
+    }
+
+    bool Boss::IsAnnouncingDefeat() const
+    {
+        return IsBeaten() && sinceDefeat < defeatSeconds;
     }
 
     bool Boss::IsFighting() const

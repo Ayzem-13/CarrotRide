@@ -15,8 +15,11 @@ export namespace carrotRide
     public:
         static constexpr std::array courses{Course::HIPPODROME, Course::MYSTERY};
 
+        static bool IsReady(Course course);
+
         void SelectPrevious();
         void SelectNext();
+        void Unlock(Course course);
         bool IsUnlocked(Course course) const;
         std::optional<Course> Choose() const;
         void OpenControls();

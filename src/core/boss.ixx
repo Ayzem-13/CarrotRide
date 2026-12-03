@@ -28,6 +28,7 @@ export namespace carrotRide
         static constexpr float hoverSeconds{20.0f};
         static constexpr float leaveSeconds{1.5f};
         static constexpr float announceSeconds{2.5f};
+        static constexpr float defeatSeconds{3.0f};
         static constexpr float hoverAhead{860.0f};
         static constexpr int maxHealth{100};
         static constexpr int minDamage{15};
@@ -49,6 +50,7 @@ export namespace carrotRide
         std::optional<Sprite> GetSprite(float playerX) const;
         bool IsPresent() const;
         bool IsAnnouncing() const;
+        bool IsAnnouncingDefeat() const;
         bool IsFighting() const;
         Point GetTarget() const;
 
@@ -70,6 +72,7 @@ export namespace carrotRide
         BossState state{BossState::WAITING};
         float stateTime{0.0f};
         float time{0.0f};
+        float sinceDefeat{0.0f};
         int health{maxHealth};
         int heroineLivesLeft{heroineLives};
         float sinceHit{hurtSeconds};

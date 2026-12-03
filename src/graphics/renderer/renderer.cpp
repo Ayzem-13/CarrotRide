@@ -65,7 +65,7 @@ namespace carrotRide
     {
     }
 
-    void Renderer::Draw(const Game& game, const int record, const bool paused) const
+    void Renderer::Draw(const Game& game, const int record, const bool paused, const bool canUnlock) const
     {
         const auto& player = game.GetPlayer();
         const auto time = game.GetTime();
@@ -106,12 +106,13 @@ namespace carrotRide
                                    message::returnFontSize, message::rivalColor);
         }
         const auto heroine = player.GetBox();
+        const auto lost = game.GetState() == GameState::LOST;
         bossHud.Draw(game.GetBoss(), Box{.x = Player::startX, .y = heroine.y, .width = heroine.width,
-                                         .height = heroine.height});
-        if (game.GetState() == GameState::LOST)
+                                         .height = heroine.height}, canUnlock && !lost);
+        if (lost)
         {
             frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));
-            resultBoard.Draw(game.GetDistance(), record);
+            resultBoard.Draw(game.GetDistance(), record, canUnlock && game.GetBoss().IsBeaten());
         }
         if (paused)
         {

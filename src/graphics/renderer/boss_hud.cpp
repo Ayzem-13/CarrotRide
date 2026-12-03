@@ -13,6 +13,7 @@ namespace carrotRide
     namespace
     {
         const std::string bannerFile{"ui/banner_boss.png"};
+        const std::string unlockedBannerFile{"ui/banner_unlocked.png"};
         const std::string labelFile{"ui/label_rival.png"};
         const std::string healthFile{"ui/boss_health.png"};
         const std::string arrowsFile{"ui/qte_arrows.png"};
@@ -59,12 +60,18 @@ namespace carrotRide
     }
 
     BossHud::BossHud() : banner{bannerFile}, label{labelFile}, health{healthFile}, arrows{arrowsFile},
-                         timer{timerFile}, hearts{heartsFile}
+                         timer{timerFile}, hearts{heartsFile}, unlockedBanner{unlockedBannerFile}
     {
     }
 
-    void BossHud::Draw(const Boss& boss, const Box& heroine) const
+    void BossHud::Draw(const Boss& boss, const Box& heroine, const bool canUnlock) const
     {
+        const auto shown = static_cast<int>(raylib::GetTime() / bannerBlink) % 2 == 0;
+        if (canUnlock && boss.IsAnnouncingDefeat() && shown)
+        {
+            const auto unlockedX = (screenWidth - unlockedBanner.GetWidth()) / 2.0f;
+            DrawAt(unlockedBanner, unlockedBanner.GetBounds(), Point{.x = unlockedX, .y = bannerY});
+        }
         if (!boss.IsPresent())
         {
             return;
@@ -88,7 +95,6 @@ namespace carrotRide
             DrawQte(boss.GetQte(), area);
             DrawHearts(boss.GetHeroineLives(), area);
         }
-        const auto shown = static_cast<int>(raylib::GetTime() / bannerBlink) % 2 == 0;
         if (boss.IsAnnouncing() && shown)
         {
             const auto bannerX = (screenWidth - banner.GetWidth()) / 2.0f;
