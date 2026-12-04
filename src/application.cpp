@@ -127,7 +127,7 @@ namespace carrotRide
                 UpdateGame(elapsed);
             }
             SaveProgress();
-            renderer.Draw(*game, progress.GetRecord(), paused, canUnlock);
+            renderer.Draw(*game, progress.GetRecord(game->GetCourse()), paused, canUnlock);
         }
     }
 
@@ -185,7 +185,7 @@ namespace carrotRide
         }
         if (game->GetState() == GameState::LOST)
         {
-            progress.SubmitDistance(game->GetDistance());
+            progress.SubmitDistance(game->GetCourse(), game->GetDistance());
         }
     }
 }

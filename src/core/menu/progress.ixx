@@ -10,17 +10,16 @@ export namespace carrotRide
     public:
         explicit PlayerProgress(std::filesystem::path file);
 
-        void SubmitDistance(int distance);
+        void SubmitDistance(Course course, int distance);
         void Unlock(Course course);
         bool IsUnlocked(Course course) const;
-
-        inline int GetRecord() const { return record; }
+        int GetRecord(Course course) const;
 
     private:
         void Save() const;
 
         std::filesystem::path file;
-        int record{0};
+        std::map<Course, int> records{{Course::HIPPODROME, 0}, {Course::ORBIT, 0}};
         std::set<Course> unlocked{Course::HIPPODROME};
     };
 }

@@ -27,8 +27,8 @@ namespace carrotRide
             constexpr float cardsY{84.0f};
             constexpr Point card{.x = 144.0f, .y = 168.0f};
             constexpr float cardGap{32.0f};
-            constexpr float hintY{262.0f};
-            constexpr float recordY{280.0f};
+            constexpr float recordY{260.0f};
+            constexpr float hintY{284.0f};
             constexpr float labelDrop{4.0f};
             constexpr float labelGap{6.0f};
             constexpr Point digitCell{.x = 10.0f, .y = 14.0f};
@@ -72,7 +72,10 @@ namespace carrotRide
         DrawOnScreen(logo, logo.GetBounds(), Point{.x = CenteredX(logo.GetWidth()), .y = layout::logoY});
         DrawCards(menu, progress);
         DrawOnScreen(hint, hint.GetBounds(), Point{.x = CenteredX(hint.GetWidth()), .y = layout::hintY});
-        DrawRecord(progress.GetRecord());
+        if (const auto course = menu.GetSelected(); progress.IsUnlocked(course))
+        {
+            DrawRecord(progress.GetRecord(course));
+        }
     }
 
     void MenuScreen::DrawCards(const Menu& menu, const PlayerProgress& progress) const

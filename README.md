@@ -11,7 +11,7 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
 
 <p>
   <img src="docs/orbit.png" alt="Le monde Orbite : lasers devant une station spatiale" width="32%">
-  <img src="docs/menu.png" alt="Menu principal" width="32%">
+  <img src="docs/menu.png" alt="Menu principal, avec le record du monde choisi" width="32%">
   <img src="docs/game-over.png" alt="Tableau de fin de partie" width="32%">
 </p>
 
@@ -28,7 +28,7 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
 - **Le monde Orbite** : la joueuse court en combinaison sur une station spatiale. Les barres deviennent
   des lasers, les fers des météorites, et le décor des caisses, réservoirs et bras robotisés. Le soleil
   se couche sur la Terre à 300 m, puis les aurores boréales arrivent à 650 m.
-- **Menus** : menu principal, pause, écran des touches, tableau de fin avec le record.
+- **Menus** : menu principal avec le record du monde choisi, pause, écran des touches, tableau de fin.
 - **Tests unitaires** Catch2 sur toutes les règles du jeu.
 
 ## Commandes
@@ -43,7 +43,8 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
 | T | Écran des touches, depuis le menu |
 | F11 | Plein écran |
 
-Le record et le déblocage de l'orbite sont enregistrés dans `save.txt`, à côté de l'exécutable.
+Le record de chaque monde et le déblocage de l'orbite sont enregistrés dans `save.txt`, à côté de
+l'exécutable.
 
 ## Prérequis
 
@@ -81,7 +82,7 @@ ctest --test-dir build --output-on-failure
 
 Ou directement : `build\tests.exe`, ou la configuration `tests` sous CLion.
 
-177 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
+178 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
 « La rivale revient 500 m plus loin avec la vie qui lui reste ». Les plus longs jouent des parties
 entières sur de nombreux tirages pour vérifier que la piste reste toujours franchissable.
 
@@ -105,7 +106,7 @@ src/
 ├── main.cpp          crée l'Application et la lance
 ├── application.*     boucle principale : clavier, partie en cours, sauvegarde
 ├── core/             règles du jeu, sans Raylib : partie, joueuse, géométrie, sprites, thèmes
-│   ├── menu/         menu, mondes, progression sauvegardée
+│   ├── menu/         menu, mondes, records et déblocage sauvegardés
 │   ├── level/        piste sans fin, générateur, live
 │   ├── obstacles/    classe abstraite Obstacle et ses dérivées
 │   └── boss/         rivale, QTE, tirs
@@ -148,9 +149,9 @@ dans les deux `file(GLOB …)` du `CMakeLists.txt`.
   barres, missiles, décors posés, changements de ciel). Le générateur et la partie lisent le thème du
   monde choisi : la joueuse, la rivale et les obstacles ne testent jamais dans quel monde ils sont.
   Côté dessin, un `WorldLook` regroupe les images d'un monde (décors, concert, alertes).
-- **Sauvegarde en texte** : deux valeurs nommées (`record 90`, `orbitUnlocked false`) lues et
-  écrites avec les flux standard, sans dépendance. L'écriture passe par un fichier temporaire renommé
-  ensuite, pour ne jamais laisser une sauvegarde à moitié écrite.
+- **Sauvegarde en texte** : trois valeurs nommées (`hippodromeRecord 4092`, `orbitRecord 1200`,
+  `orbitUnlocked true`) lues et écrites avec les flux standard, sans dépendance. L'écriture passe par
+  un fichier temporaire renommé ensuite, pour ne jamais laisser une sauvegarde à moitié écrite.
 - **Réglages près de leur usage** : une constante lue par d'autres modules est `public static constexpr`
   dans sa classe (`Boss::firstMetres`), les autres restent dans le `.cpp` qui s'en sert. En changer une
   recompile le moins de fichiers possible. Ce qui évolue avec la distance est une rampe
