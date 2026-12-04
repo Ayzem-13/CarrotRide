@@ -108,7 +108,7 @@ namespace
     {
         constexpr auto stepsPerChoice = 20;
         auto level = Level{seed, course};
-        auto players = std::vector<Player>{Player{}};
+        auto players = std::vector<Player>{Player{ThemeOf(course).heroine, ThemeOf(course).gravity}};
         while (!players.empty() && players.front().GetX() < untilX)
         {
             auto flights = std::vector<std::pair<Player, Jetpack>>{};

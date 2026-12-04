@@ -25,9 +25,10 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
   Chaque monde a son concert.
 - **La rivale** arrive à 800 m : taper les flèches du QTE lui lance des carottes, ses fers coûtent
   un des trois cœurs. La battre sur l'hippodrome débloque le monde Orbite.
-- **Le monde Orbite** : la joueuse court en combinaison sur une station spatiale. Les barres deviennent
-  des lasers, les fers des météorites, et le décor des caisses, réservoirs et bras robotisés. Le soleil
-  se couche sur la Terre à 300 m, puis les aurores boréales arrivent à 650 m.
+- **Le monde Orbite** : la joueuse court en combinaison sur une station spatiale. La gravité y est plus
+  faible : on monte plus vite et on retombe moins vite. Les barres deviennent des lasers, les fers des
+  météorites, et le décor des caisses, réservoirs et bras robotisés. Le soleil se couche sur la Terre à
+  300 m, puis les aurores boréales arrivent à 650 m.
 - **Menus** : menu principal avec le record du monde choisi, pause, écran des touches, tableau de fin.
 - **Tests unitaires** Catch2 sur toutes les règles du jeu.
 
@@ -82,7 +83,7 @@ ctest --test-dir build --output-on-failure
 
 Ou directement : `build\tests.exe`, ou la configuration `tests` sous CLion.
 
-178 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
+179 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
 « La rivale revient 500 m plus loin avec la vie qui lui reste ». Les plus longs jouent des parties
 entières sur de nombreux tirages pour vérifier que la piste reste toujours franchissable.
 
@@ -146,8 +147,10 @@ dans les deux `file(GLOB …)` du `CMakeLists.txt`.
 - **Un seul `#include`** : `src/platform/raylib.ixx` inclut l'en-tête C de Raylib et le réexporte en
   module ; le reste du projet fait `import raylib;`.
 - **Un monde est une donnée** : un `Theme` décrit un monde (planches de la joueuse et de la rivale,
-  barres, missiles, décors posés, changements de ciel). Le générateur et la partie lisent le thème du
-  monde choisi : la joueuse, la rivale et les obstacles ne testent jamais dans quel monde ils sont.
+  barres, missiles, gravité, décors posés, changements de ciel). Le générateur et la partie lisent le
+  thème du monde choisi : la joueuse, la rivale et les obstacles ne testent jamais dans quel monde ils
+  sont. Le passage toujours libre est calculé avec la gravité du monde, donc en orbite le générateur
+  écarte tout seul les obstacles.
   Côté dessin, un `WorldLook` regroupe les images d'un monde (décors, concert, alertes).
 - **Sauvegarde en texte** : trois valeurs nommées (`hippodromeRecord 4092`, `orbitRecord 1200`,
   `orbitUnlocked true`) lues et écrites avec les flux standard, sans dépendance. L'écriture passe par

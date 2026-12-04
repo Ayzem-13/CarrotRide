@@ -69,7 +69,7 @@ namespace carrotRide
     }
 
     Game::Game(const unsigned int seed, const Masks& masks, const Course course)
-        : masks{masks}, course{course}, player{ThemeOf(course).heroine}, level{seed, course},
+        : masks{masks}, course{course}, player{ThemeOf(course).heroine, ThemeOf(course).gravity}, level{seed, course},
           boss{seed, ThemeOf(course).rival}
     {
     }

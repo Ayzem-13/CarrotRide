@@ -49,11 +49,11 @@ namespace carrotRide
                        : Zapper{start, half, barThickness}.GetBounds();
         }
 
-        float MissileSeconds()
+        float MissileSeconds(const float gravity)
         {
             const auto flightSeconds = (Missile::warningAhead + Missile::width / 2.0f)
                                        / (Missile::speed + Player::runSpeed);
-            const auto returnSeconds = TimeToShift(Missile::height + Player::height) * shiftSafetyFactor;
+            const auto returnSeconds = TimeToShift(Missile::height + Player::height, gravity) * shiftSafetyFactor;
             return Missile::warningTime + Missile::lockTime + flightSeconds + returnSeconds;
         }
     }
@@ -81,7 +81,9 @@ namespace carrotRide
                 obstacles.push_back(std::make_unique<Missile>(endX + static_cast<float>(index) * spacing,
                                                              ThemeOf(course).missile));
             }
-            pause.seconds = std::max(pause.seconds, MissileSeconds() + static_cast<float>(count - 1) * missileInterval);
+            const auto salvoSeconds = MissileSeconds(ThemeOf(course).gravity)
+                                      + static_cast<float>(count - 1) * missileInterval;
+            pause.seconds = std::max(pause.seconds, salvoSeconds);
         }
         if (pause.calm && ChooseGoldenCarrot())
         {
@@ -219,7 +221,8 @@ namespace carrotRide
                 routeY = std::bernoulli_distribution{routeAboveChance}(random) ? above : below;
             }
         }
-        const auto freeTime = TimeToShift(std::abs(routeY - fromY)) * shiftSafetyFactor + pauseSeconds;
+        const auto freeTime = TimeToShift(std::abs(routeY - fromY), ThemeOf(course).gravity) * shiftSafetyFactor
+                              + pauseSeconds;
         const auto farthestX = endX + freeTime * Player::maxRunSpeed;
         return Box{.x = endX + Player::width + freeTime * RunSpeedAt(farthestX), .y = top,
                    .width = shape.width, .height = shape.height};

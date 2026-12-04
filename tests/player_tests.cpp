@@ -1,10 +1,13 @@
 #include <catch2/catch_all.hpp>
 
 import std;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.zapper;
 import carrotRide.player;
+import carrotRide.sprite;
+import carrotRide.theme;
 
 using namespace carrotRide;
 
@@ -142,9 +145,32 @@ TEST_CASE("Temps pour changer de hauteur", "[Player]")
     {
         const auto risingTime = static_cast<float>(StepsToShift(Player{}, Jetpack::ON, height)) * timeStep;
         const auto fallingTime = static_cast<float>(StepsToShift(atCeiling, Jetpack::OFF, height)) * timeStep;
-        REQUIRE(risingTime == Catch::Approx(TimeToShift(height)).margin(2.0f * timeStep));
-        REQUIRE(fallingTime == Catch::Approx(TimeToShift(height)).margin(2.0f * timeStep));
+        REQUIRE(risingTime == Catch::Approx(TimeToShift(height, Player::earthGravity)).margin(2.0f * timeStep));
+        REQUIRE(fallingTime == Catch::Approx(TimeToShift(height, Player::earthGravity)).margin(2.0f * timeStep));
     }
+}
+
+TEST_CASE("En orbite, la gravite plus faible fait monter plus vite et retomber moins vite", "[Player]")
+{
+    const auto orbitGravity = ThemeOf(Course::ORBIT).gravity;
+    REQUIRE(orbitGravity < ThemeOf(Course::HIPPODROME).gravity);
+    auto earth = Player{};
+    auto orbit = Player{Sheet::PLAYER_SPACESUIT, orbitGravity};
+    for (auto step = 0; step < 40; ++step)
+    {
+        earth.Update(timeStep, Jetpack::ON);
+        orbit.Update(timeStep, Jetpack::ON);
+    }
+    REQUIRE(orbit.GetY() < earth.GetY());
+    earth.Update(10.0f, Jetpack::ON);
+    orbit.Update(10.0f, Jetpack::ON);
+    for (auto step = 0; step < 40; ++step)
+    {
+        earth.Update(timeStep, Jetpack::OFF);
+        orbit.Update(timeStep, Jetpack::OFF);
+    }
+    REQUIRE(orbit.GetY() < earth.GetY());
+    REQUIRE(TimeToShift(200.0f, orbitGravity) > TimeToShift(200.0f, Player::earthGravity));
 }
 
 TEST_CASE("Vitesse selon la distance", "[Player]")

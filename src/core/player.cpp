@@ -8,7 +8,6 @@ namespace carrotRide
 {
     namespace
     {
-        constexpr float gravity{1800.0f};
         constexpr float jetpackThrust{3600.0f};
         constexpr float runAcceleration{6.0f};
 
@@ -40,7 +39,7 @@ namespace carrotRide
         constexpr Point hand{.x = 59.0f, .y = 36.0f};
     }
 
-    Player::Player(const Sheet sheet) : sheet{sheet}
+    Player::Player(const Sheet sheet, const float gravity) : sheet{sheet}, gravity{gravity}
     {
     }
 
@@ -176,9 +175,9 @@ namespace carrotRide
         return animation::fall;
     }
 
-    float TimeToShift(const float height)
+    float TimeToShift(const float height, const float gravity)
     {
-        constexpr auto acceleration = std::min(gravity, jetpackThrust - gravity);
+        const auto acceleration = std::min(gravity, jetpackThrust - gravity);
         return 2.0f * std::sqrt(height / acceleration);
     }
 

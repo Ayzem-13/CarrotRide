@@ -24,6 +24,7 @@ export namespace carrotRide
         static constexpr float maxRunSpeed{800.0f};
         static constexpr float throwRelease{0.26f};
         static constexpr float stunSeconds{1.0f};
+        static constexpr float earthGravity{1800.0f};
 
         void Update(float deltaTime, Jetpack jetpack);
         void Crash();
@@ -43,7 +44,7 @@ export namespace carrotRide
         inline float GetVelocityY() const { return velocityY; }
         inline Jetpack GetJetpack() const { return jetpack; }
 
-        explicit Player(Sheet sheet = Sheet::PLAYER);
+        explicit Player(Sheet sheet = Sheet::PLAYER, float gravity = earthGravity);
 
     private:
         void Move(float deltaTime, float acceleration);
@@ -51,6 +52,7 @@ export namespace carrotRide
         Box CurrentCell(float time) const;
 
         Sheet sheet;
+        float gravity;
         float x{startX};
         float y{floorY};
         float speed{runSpeed};
@@ -61,6 +63,6 @@ export namespace carrotRide
         std::optional<float> recoilTime{};
     };
 
-    float TimeToShift(float height);
+    float TimeToShift(float height, float gravity);
     float RunSpeedAt(float x);
 }

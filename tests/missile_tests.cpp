@@ -1,10 +1,12 @@
 #include <catch2/catch_all.hpp>
 
 import std;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.missile;
 import carrotRide.player;
+import carrotRide.theme;
 
 using namespace carrotRide;
 
@@ -186,7 +188,10 @@ TEST_CASE("Assez de temps pour esquiver", "[Missile]")
         secondsBeforeHit += timeStep;
     }
     REQUIRE(missile.Touches(player));
-    REQUIRE(secondsBeforeHit > TimeToShift((Missile::height + Player::height) / 2.0f));
+    for (const auto course : {Course::HIPPODROME, Course::ORBIT})
+    {
+        REQUIRE(secondsBeforeHit > TimeToShift((Missile::height + Player::height) / 2.0f, ThemeOf(course).gravity));
+    }
 }
 
 TEST_CASE("Esquivable a toute hauteur a vitesse max", "[Missile]")

@@ -12,6 +12,7 @@ namespace carrotRide
     namespace
     {
         constexpr float sceneryChangeLength{world::MetresToPixels(100.0f)};
+        constexpr float orbitGravity{1300.0f};
 
         constexpr float AtMetres(const float metres)
         {
@@ -24,6 +25,7 @@ namespace carrotRide
             .barrierPost = Sheet::POST,
             .barrierBeam = Sheet::BEAM,
             .missile = Sheet::HORSESHOE,
+            .gravity = Player::earthGravity,
             .props = {
                 PropKind{.sheet = Sheet::HURDLE, .size = {.x = 76.0f, .y = 51.0f}, .anchor = Anchor::TRACK},
                 PropKind{.sheet = Sheet::WATER_JUMP, .size = {.x = 96.0f, .y = 22.0f}, .anchor = Anchor::TRACK},
@@ -40,6 +42,7 @@ namespace carrotRide
             .barrierPost = Sheet::LASER_POST,
             .barrierBeam = Sheet::LASER_BEAM,
             .missile = Sheet::METEOR,
+            .gravity = orbitGravity,
             .props = {
                 PropKind{.sheet = Sheet::CARGO_CRATES, .size = {.x = 76.0f, .y = 51.0f}, .anchor = Anchor::TRACK},
                 PropKind{.sheet = Sheet::SOLAR_COLLECTOR, .size = {.x = 96.0f, .y = 22.0f}, .anchor = Anchor::TRACK},

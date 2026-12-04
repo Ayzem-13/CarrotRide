@@ -14,6 +14,7 @@ export namespace carrotRide
         Sheet barrierPost{};
         Sheet barrierBeam{};
         Sheet missile{};
+        float gravity{};
         std::array<PropKind, 5> props{};
         std::vector<float> sceneryChanges{};
 

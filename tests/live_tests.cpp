@@ -2,6 +2,7 @@
 
 import std;
 import carrotRide.column;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.item;
@@ -10,6 +11,7 @@ import carrotRide.glowstick;
 import carrotRide.obstacle;
 import carrotRide.player;
 import carrotRide.sprite;
+import carrotRide.theme;
 
 using namespace carrotRide;
 
@@ -329,7 +331,7 @@ TEST_CASE("Plus de silences dans les lives lointains", "[Live]")
     REQUIRE(rests(1.0f) > rests(0.0f));
 }
 
-TEST_CASE("Les notes dorees suivent la melodie et restent attrapables", "[Live]")
+TEST_CASE("Les notes dorees suivent la melodie et restent attrapables dans chaque monde", "[Live]")
 {
     for (auto seed = 1u; seed <= 10u; ++seed)
     {
@@ -345,7 +347,10 @@ TEST_CASE("Les notes dorees suivent la melodie et restent attrapables", "[Live]"
                 const auto current = CenterOf(*notes[index]);
                 const auto runnerSpeed = RunSpeedAt(current.x);
                 const auto seconds = (current.x - previous.x) / runnerSpeed;
-                REQUIRE(TimeToShift(std::abs(current.y - previous.y)) <= seconds);
+                for (const auto course : {Course::HIPPODROME, Course::ORBIT})
+                {
+                    REQUIRE(TimeToShift(std::abs(current.y - previous.y), ThemeOf(course).gravity) <= seconds);
+                }
             }
             for (const auto* note : notes)
             {
