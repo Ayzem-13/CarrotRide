@@ -137,7 +137,8 @@ TEST_CASE("Ce qui est dessine ne chevauche jamais un obstacle en jeu", "[Game]")
             {
                 return std::ranges::any_of(obstacle->GetSprites(time), [&](const Sprite& part)
                 {
-                    return FindContact(player, masks.player, part, masks.Of(part.sheet), screenPixels).has_value();
+                    return FindContact(player, masks.Of(player.sheet), part, masks.Of(part.sheet), screenPixels)
+                        .has_value();
                 });
             });
             REQUIRE_FALSE((game.GetState() == GameState::PLAYING && drawnOverlap));

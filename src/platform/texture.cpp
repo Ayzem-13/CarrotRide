@@ -79,63 +79,50 @@ namespace carrotRide
         switch (sheet)
         {
         case Sheet::PLAYER:
-            return "sprites/player.png";
+            return "sprites/hippodrome/player.png";
         case Sheet::POST:
-            return "sprites/barrier_post.png";
+            return "sprites/hippodrome/barrier_post.png";
         case Sheet::BEAM:
-            return "sprites/barrier_beam.png";
+            return "sprites/hippodrome/barrier_beam.png";
         case Sheet::HORSESHOE:
-            return "sprites/horseshoe.png";
+            return "sprites/common/horseshoe.png";
         case Sheet::HURDLE:
-            return "sprites/hurdle.png";
+            return "sprites/hippodrome/hurdle.png";
         case Sheet::WATER_JUMP:
-            return "sprites/water_jump.png";
+            return "sprites/hippodrome/water_jump.png";
         case Sheet::HAY_BALES:
-            return "sprites/hay_bales.png";
+            return "sprites/hippodrome/hay_bales.png";
         case Sheet::BANNER:
-            return "sprites/banner.png";
+            return "sprites/hippodrome/banner.png";
         case Sheet::LANTERNS:
-            return "sprites/lanterns.png";
+            return "sprites/hippodrome/lanterns.png";
         case Sheet::GOLDEN_CARROT:
-            return "sprites/golden_carrot.png";
+            return "sprites/live/golden_carrot.png";
         case Sheet::NOTE:
-            return "sprites/note.png";
+            return "sprites/live/note.png";
         case Sheet::CAMERA_DRONE:
-            return "sprites/camera_drone.png";
+            return "sprites/live/camera_drone.png";
         case Sheet::LIGHT_RIG:
-            return "sprites/light_rig.png";
+            return "sprites/live/light_rig.png";
         case Sheet::GLOWSTICK:
-            return "sprites/glowstick.png";
+            return "sprites/live/glowstick.png";
         case Sheet::RIVAL:
-            return "sprites/rival.png";
+            return "sprites/hippodrome/rival.png";
         case Sheet::CARROT_SHOT:
-            return "sprites/carrot_shot.png";
+            return "sprites/common/carrot_shot.png";
         case Sheet::IMPACT:
-            return "sprites/impact.png";
+            return "sprites/common/impact.png";
         }
         std::unreachable();
     }
 
     Masks LoadMasks()
     {
-        return Masks{
-            .player = Image{SheetFile(Sheet::PLAYER)}.ToMask(),
-            .post = Image{SheetFile(Sheet::POST)}.ToMask(),
-            .beam = Image{SheetFile(Sheet::BEAM)}.ToMask(),
-            .horseshoe = Image{SheetFile(Sheet::HORSESHOE)}.ToMask(),
-            .hurdle = Image{SheetFile(Sheet::HURDLE)}.ToMask(),
-            .waterJump = Image{SheetFile(Sheet::WATER_JUMP)}.ToMask(),
-            .hayBales = Image{SheetFile(Sheet::HAY_BALES)}.ToMask(),
-            .banner = Image{SheetFile(Sheet::BANNER)}.ToMask(),
-            .lanterns = Image{SheetFile(Sheet::LANTERNS)}.ToMask(),
-            .goldenCarrot = Image{SheetFile(Sheet::GOLDEN_CARROT)}.ToMask(),
-            .note = Image{SheetFile(Sheet::NOTE)}.ToMask(),
-            .cameraDrone = Image{SheetFile(Sheet::CAMERA_DRONE)}.ToMask(),
-            .lightRig = Image{SheetFile(Sheet::LIGHT_RIG)}.ToMask(),
-            .glowstick = Image{SheetFile(Sheet::GLOWSTICK)}.ToMask(),
-            .rival = Image{SheetFile(Sheet::RIVAL)}.ToMask(),
-            .carrotShot = Image{SheetFile(Sheet::CARROT_SHOT)}.ToMask(),
-            .impact = Image{SheetFile(Sheet::IMPACT)}.ToMask()
-        };
+        auto masks = std::map<Sheet, Mask>{};
+        for (const auto sheet : allSheets)
+        {
+            masks.emplace(sheet, Image{SheetFile(sheet)}.ToMask());
+        }
+        return Masks{std::move(masks)};
     }
 }

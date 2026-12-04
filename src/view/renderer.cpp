@@ -61,8 +61,8 @@ namespace carrotRide
     }
 
     Renderer::Renderer(const Window& window)
-        : window{window}, daytime{RacecourseIn("background/day")}, night{RacecourseIn("background/night")},
-          liveStage{ConcertIn("background/live")}
+        : window{window}, daytime{RacecourseIn("background/hippodrome/day")},
+          night{RacecourseIn("background/hippodrome/night")}, liveStage{ConcertIn("background/hippodrome/live")}
     {
     }
 

@@ -78,44 +78,11 @@ namespace carrotRide
 
     const Mask& Masks::Of(const Sheet sheet) const
     {
-        switch (sheet)
-        {
-        case Sheet::PLAYER:
-            return player;
-        case Sheet::POST:
-            return post;
-        case Sheet::BEAM:
-            return beam;
-        case Sheet::HORSESHOE:
-            return horseshoe;
-        case Sheet::HURDLE:
-            return hurdle;
-        case Sheet::WATER_JUMP:
-            return waterJump;
-        case Sheet::HAY_BALES:
-            return hayBales;
-        case Sheet::BANNER:
-            return banner;
-        case Sheet::LANTERNS:
-            return lanterns;
-        case Sheet::GOLDEN_CARROT:
-            return goldenCarrot;
-        case Sheet::NOTE:
-            return note;
-        case Sheet::CAMERA_DRONE:
-            return cameraDrone;
-        case Sheet::LIGHT_RIG:
-            return lightRig;
-        case Sheet::GLOWSTICK:
-            return glowstick;
-        case Sheet::RIVAL:
-            return rival;
-        case Sheet::CARROT_SHOT:
-            return carrotShot;
-        case Sheet::IMPACT:
-            return impact;
-        }
-        std::unreachable();
+        return masks.at(sheet);
+    }
+
+    Masks::Masks(std::map<Sheet, Mask> masks) : masks{std::move(masks)}
+    {
     }
 
     std::optional<Point> FindContact(const Sprite& first, const Mask& firstMask,

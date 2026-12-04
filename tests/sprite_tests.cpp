@@ -188,14 +188,14 @@ TEST_CASE("L'image de la rampe de projecteurs empile ses trois morceaux et touch
 
 TEST_CASE("L'image du baton lumineux a deux images par couleur", "[Sprite]")
 {
-    const auto& mask = TestMasks().glowstick;
+    const auto& mask = TestMasks().Of(Sheet::GLOWSTICK);
     REQUIRE(static_cast<float>(mask.GetWidth()) == 2.0f * Glowstick::size.x);
     REQUIRE(static_cast<float>(mask.GetHeight()) == static_cast<float>(Glowstick::colours) * Glowstick::size.y);
 }
 
 TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")
 {
-    const auto& mask = TestMasks().player;
+    const auto& mask = TestMasks().Of(Sheet::PLAYER);
     auto running = Player{};
     running.Update(timeStep, Jetpack::OFF);
     auto flying = Player{};
@@ -231,7 +231,7 @@ TEST_CASE("Les pixels de la joueuse restent dans sa boite", "[Sprite]")
 
 TEST_CASE("La collision suit l'image de l'animation", "[Sprite]")
 {
-    const auto& mask = TestMasks().player;
+    const auto& mask = TestMasks().Of(Sheet::PLAYER);
     const auto dot = Mask{1, 1, {255}};
     auto player = Player{};
     player.Update(timeStep, Jetpack::OFF);

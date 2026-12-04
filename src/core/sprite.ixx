@@ -26,6 +26,12 @@ export namespace carrotRide
         IMPACT
     };
 
+    constexpr std::array allSheets{
+        Sheet::PLAYER, Sheet::POST, Sheet::BEAM, Sheet::HORSESHOE, Sheet::HURDLE, Sheet::WATER_JUMP, Sheet::HAY_BALES,
+        Sheet::BANNER, Sheet::LANTERNS, Sheet::GOLDEN_CARROT, Sheet::NOTE, Sheet::CAMERA_DRONE, Sheet::LIGHT_RIG,
+        Sheet::GLOWSTICK, Sheet::RIVAL, Sheet::CARROT_SHOT, Sheet::IMPACT
+    };
+
     struct Animation
     {
         int row{};
@@ -63,27 +69,15 @@ export namespace carrotRide
         std::vector<std::uint8_t> alpha;
     };
 
-    struct Masks
+    class Masks
     {
-        Mask player;
-        Mask post;
-        Mask beam;
-        Mask horseshoe;
-        Mask hurdle;
-        Mask waterJump;
-        Mask hayBales;
-        Mask banner;
-        Mask lanterns;
-        Mask goldenCarrot;
-        Mask note;
-        Mask cameraDrone;
-        Mask lightRig;
-        Mask glowstick;
-        Mask rival;
-        Mask carrotShot;
-        Mask impact;
-
+    public:
         const Mask& Of(Sheet sheet) const;
+
+        explicit Masks(std::map<Sheet, Mask> masks);
+
+    private:
+        std::map<Sheet, Mask> masks;
     };
 
     std::optional<Point> FindContact(const Sprite& first, const Mask& firstMask,

@@ -11,8 +11,8 @@ namespace carrotRide
 {
     namespace
     {
-        const std::string warningFile{"sprites/warning.png"};
-        const std::string speedLinesFile{"sprites/speed_lines.png"};
+        const std::string warningFile{"sprites/hippodrome/warning.png"};
+        const std::string speedLinesFile{"sprites/common/speed_lines.png"};
         constexpr Point warningCell{.x = 26.0f, .y = 26.0f};
         constexpr Animation blinking{.frameCount = 2, .frameTime = 0.15f};
         constexpr Animation locked{.frameCount = 1, .frameTime = 1.0f};
