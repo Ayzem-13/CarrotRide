@@ -198,7 +198,7 @@ reste séparée de l'affichage et des entrées clavier.
 Catch2 (v3.7.0) et Raylib (6.2) sont téléchargés automatiquement par CMake (FetchContent).
 
 Raylib est une bibliothèque C, sans module C++ : son en-tête est inclus une seule fois,
-dans `src/graphics/raylib.ixx`, qui l'expose sous forme de module. Le reste du projet fait
+dans `src/platform/raylib.ixx`, qui l'expose sous forme de module. Le reste du projet fait
 uniquement `import raylib;` (même principe que le module `std`).
 
 ## Compilation et exécution
@@ -238,80 +238,84 @@ CarrotRide/
 │   └── raylib.cmake      # Récupération de Raylib
 ├── src/
 │   ├── main.cpp          # Point d'entrée : boucle principale (clavier, flèches tapées pendant le combat, temps écoulé plafonné par image, masques de collision, cri au moment du choc, progression du joueur chargée au lancement (`PlayerProgress`, fichier `save.txt`) : l'autre monde débloqué dès que la rivale est battue, la distance soumise à la fin de la partie (`canUnlock` : seule la partie qui le débloque l'annonce), recommencer, pause, écran des touches, plein écran avec F11, dessin) avec le menu ou la partie en cours (`std::optional<Game>` vide dans le menu), et affichage des erreurs
-│   ├── core/             # Règles du jeu : C++ pur, aucun import de Raylib
-│   │   ├── game.ixx      # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
-│   │   ├── game.cpp
-│   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, mais pas dans les 200 m après un live (`goldenCarrotAfterLive`), le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
-│   │   ├── generator.cpp
-│   │   ├── geometry.ixx  # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
-│   │   ├── sprite.ixx    # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
+│   ├── core/              # Règles du jeu : C++ pur, aucun import de Raylib ; à la racine, le vocabulaire partagé (`geometry`, `sprite`), la partie et la joueuse
+│   │   ├── geometry.ixx   # Types simples `Point`, `Box` (et `Overlaps` : deux boîtes se chevauchent), `Ramp` (réglage qui va de facile à difficile) et dimensions du monde (`world`)
+│   │   ├── sprite.ixx     # `Sprite` (quelle image, quelle case, où, tournée de combien), `Animation` (quelle case selon le temps, en boucle ou jouée une seule fois), `Mask` (pixels pleins ou vides) et `FindContact` (premier pixel commun à deux sprites, ou rien : `std::optional`)
 │   │   ├── sprite.cpp
-│   │   ├── course.ixx    # Les niveaux (`Course` : l'hippodrome, puis un autre monde), partagés par le menu et la progression du joueur
-│   │   ├── menu.ixx      # Menu principal, navigation seulement : la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux prêts à jouer (`IsReady` : pour l'instant l'hippodrome seulement), et `Choose` qui ne lance qu'un niveau prêt (sinon `std::nullopt`)
-│   │   ├── menu.cpp
-│   │   ├── progress.ixx  # `PlayerProgress` : la progression du joueur, seule source de vérité de ce qui est sauvegardé d'une partie à l'autre dans un fichier texte lu et écrit avec les flux de la bibliothèque standard (comme le conseille la consigne : pas de JSON ni de dépendance pour deux valeurs) : le record (`SubmitDistance` ne garde qu'une distance plus longue, `GetRecord`) et les niveaux débloqués (`Unlock`, `IsUnlocked`), chacun écrit dès qu'il change ; un fichier absent ou abîmé (clé inconnue, nombre illisible ou négatif) fait repartir de zéro, et l'écriture passe par un fichier temporaire renommé ensuite pour ne jamais laisser une sauvegarde à moitié écrite
-│   │   ├── progress.cpp
-│   │   ├── level.ixx     # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
-│   │   ├── level.cpp
-│   │   ├── live.ixx      # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
-│   │   ├── live.cpp
-│   │   ├── boss.ixx      # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, fuite, chute KO, partie) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur (`firstMetres`), mètres bonus compris (`ArrivalX`), puis, pas battue, 500 m après sa fuite avec la vie qui lui reste (`ComeBack`, `returnMetres`) et combien de mètres avant ce retour (`MetresBeforeReturn`) ; la rivale entre par la droite, ondule, lance ses fers, se retourne une seule fois et s'enfuit en haut à droite, ou tombe KO sous l'écran (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`) ; elle est là tant qu'elle est à l'écran (`IsPresent`), se bat 20 s (`IsFighting`) avec 100 % de vie (`maxHealth`, `GetHealth`) et une traînée des derniers dégâts (`GetTrail`) ; un coup la fait clignoter en blanc (`Hit`, visé à son corps : `GetTarget`), son fer qui touche l'héroïne (`LandHorseshoe`) lui rend 10 % et coûte à l'héroïne une de ses trois vies, qu'elle ne retrouve pas au retour de la rivale (`heroineLives`, `GetHeroineLives`), elle est battue à 0 % (`IsBeaten`) et annonce alors sa défaite pendant 3 s, même une fois tombée (`IsAnnouncingDefeat`, `defeatSeconds`), et lance un fer toutes les 3 s et après une suite ratée (`Update` rend le point de lancer, `throwEvery`) ; elle possède le QTE du combat (`GetQte`), et chaque suite de flèches réussie (`Type`) vaut 15 à 25 % selon la vitesse (`minDamage`, `maxDamage`)
-│   │   ├── qte.ixx       # Le QTE du boss : `Qte` tire au hasard une suite de quatre flèches (`Arrow`) à taper dans l'ordre (`Press`) avant la fin de sa barre de temps (`GetTimeShare`), dit où en est chaque flèche (`MarkOf` : à taper, tapée, fausse), donne le résultat (`QteResult` : réussi ou raté) puis tire une nouvelle suite après une courte pause
-│   │   ├── qte.cpp
-│   │   ├── shot.ixx      # Les tirs du combat : `Shot` (`ShotKind` : carotte de l'héroïne ou fer à cheval de la rivale) ; la carotte file sur la rivale même quand elle bouge, le fer file tout droit vers la place de l'héroïne au lancer (`Update`), puis le tir éclate (`Burst`) et disparaît (`IsOver`)
-│   │   ├── shot.cpp
-│   │   ├── boss.cpp
-│   │   ├── obstacles/    # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
-│   │   │   ├── obstacle.ixx  # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures ; `GetEffect` (ce qui arrive quand on le touche, un choc par défaut)
-│   │   │   ├── zapper.ixx    # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
+│   │   ├── game.ixx       # Partie en cours : pas de temps fixes, horloge du jeu, collisions, état (`GameState` : en jeu, chute après un choc, perdu), distance (avec les mètres bonus), tombée de la nuit (`GetNightfall`), effet de ce que touche la joueuse (`Effect` : choc, note ramassée, début ou fin du live) ; le boss à 800 m au compteur : il attend la fin du live en cours, arrive quand la piste est vide, reçoit les flèches tapées pendant le combat (`Type` : l'héroïne lance une carotte) et lance ses fers à cheval ; les tirs en vol (`GetShots`) : la carotte touche la rivale, un fer qui touche l'héroïne pendant le combat la sonne et soigne la rivale, et le troisième la fait chuter (les tirs finissent leur vol pendant sa chute) ; puis la course reprend après son départ, et la rivale pas battue revient 500 m plus loin (`ComeBack`)
+│   │   ├── game.cpp
+│   │   ├── player.ixx     # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur ; lancer de carotte (`Attack`, depuis sa main : `GetHand`), recul et 1 s sonnée quand un fer la touche (`Recoil`, `IsStunned`)
+│   │   ├── player.cpp
+│   │   ├── menu/          # Ce qui vit autour d'une partie : le menu, les mondes qu'il propose et la progression qu'il affiche (record, monde débloqué)
+│   │   │   ├── menu.ixx       # Menu principal, navigation seulement : la carte choisie (`SelectPrevious`, `SelectNext`), l'écran des touches (`OpenControls`, `CloseControls`, `IsShowingControls`) pendant lequel les flèches et Entrée ne font rien, les niveaux prêts à jouer (`IsReady` : pour l'instant l'hippodrome seulement), et `Choose` qui ne lance qu'un niveau prêt (sinon `std::nullopt`)
+│   │   │   ├── menu.cpp
+│   │   │   ├── course.ixx     # Les niveaux (`Course` : l'hippodrome, puis un autre monde), partagés par le menu et la progression du joueur
+│   │   │   ├── progress.ixx   # `PlayerProgress` : la progression du joueur, seule source de vérité de ce qui est sauvegardé d'une partie à l'autre dans un fichier texte lu et écrit avec les flux de la bibliothèque standard (comme le conseille la consigne : pas de JSON ni de dépendance pour deux valeurs) : le record (`SubmitDistance` ne garde qu'une distance plus longue, `GetRecord`) et les niveaux débloqués (`Unlock`, `IsUnlocked`), chacun écrit dès qu'il change ; un fichier absent ou abîmé (clé inconnue, nombre illisible ou négatif) fait repartir de zéro, et l'écriture passe par un fichier temporaire renommé ensuite pour ne jamais laisser une sauvegarde à moitié écrite
+│   │   │   └── progress.cpp
+│   │   ├── level/         # La piste : ce qui est posé devant la joueuse et comment c'est généré (course et live)
+│   │   │   ├── level.ixx  # Niveau sans fin : possède les obstacles, les fait générer devant le joueur, les met à jour avec la boîte du joueur, retire ceux dépassés ; retire une note ramassée (`Remove`), passe au live (`StartLive`) et revient à la course (`EndLive`) ; s'arrête avant le boss (`StopAt`), dit quand la piste est vide (`IsCleared`) et repart par un calme (`Restart`)
+│   │   │   ├── level.cpp
+│   │   │   ├── generator.ixx # Générateur `Generator` : quand vient la barre suivante (`NextPause`), une salve de missiles dans un calme (`ChooseMissile`), quelle barre (`ChooseBar`, `PickDirection`), où la poser en décalant le chemin caché toujours franchissable (`PlaceBarAndShiftRoute`), puis l'encadrement et la barre (`MakeFrame`, `MakeBar`) ; où la nuit tombe (`nightfallX`, `NightfallAt` : de 0 le jour à 1 la nuit) et les obstacles du décor de nuit (`MakeProp`) ; la carotte dorée dans un calme, mais pas dans les 200 m après un live (`goldenCarrotAfterLive`), le live à la place de la course avec une mélodie tirée au hasard (`StartLive`) et la reprise après un calme (`Resume`)
+│   │   │   ├── generator.cpp
+│   │   │   ├── live.ixx   # Le live : `Live` (en cours ou non, temps écoulés, fondu du décor, notes ramassées : `Collect` compte les mètres bonus et garde un `Reward` à afficher) ; `MakeMelody` tire une mélodie (`Melody` : un `Beat` par temps, sa hauteur et s'il est chanté) et `MakeLiveStage` en fait la scène : les notes, placées là où sera la joueuse à chaque temps, puis, sur des temps tirés au hasard, les rampes de projecteurs, les drones et les volées de bâtons lumineux, toujours à l'écart de la ligne des notes
+│   │   │   └── live.cpp
+│   │   ├── obstacles/     # Un module par sorte d'obstacle, tous dérivés de `Obstacle`
+│   │   │   ├── obstacle.ixx # Classe abstraite `Obstacle` : `Update` (reçoit la boîte du joueur), `Touches`, `GetBounds`, `GetSprites` virtuelles pures ; `GetEffect` (ce qui arrive quand on le touche, un choc par défaut)
+│   │   │   ├── zapper.ixx # `Zapper` (barre fixe) et `RotatingZapper` (barre qui tourne, dérivée de `Zapper`) ; ses sprites : deux bornes et des morceaux d'éclair
 │   │   │   ├── zapper.cpp
-│   │   │   ├── missile.ixx   # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
+│   │   │   ├── missile.ixx # `Missile` : machine à états (`MissileState` : attente, alerte, cible bloquée, vol) ; son sprite : le fer à cheval en vol
 │   │   │   ├── missile.cpp
-│   │   │   ├── item.ixx      # `Item` : un objet qui flotte (`ItemKind` : image animée, taille, effet) : la carotte dorée, la note dorée et le drone caméra du live
+│   │   │   ├── prop.ixx   # `Prop` : un obstacle du décor (`PropKind` : son image, sa taille, posé sur la piste ou accroché au plafond), toutes les sortes dans `Prop::kinds`
+│   │   │   ├── prop.cpp
+│   │   │   ├── item.ixx   # `Item` : un objet qui flotte (`ItemKind` : image animée, taille, effet) : la carotte dorée, la note dorée et le drone caméra du live
 │   │   │   ├── item.cpp
-│   │   │   ├── column.ixx    # `Column` : une colonne du live qui pend du plafond, de longueur variable : un bout, un morceau répété, un autre bout (`ColumnKind`) ; la rampe de projecteurs (`Column::lightRig`) ; la toucher arrête le live
+│   │   │   ├── column.ixx # `Column` : une colonne du live qui pend du plafond, de longueur variable : un bout, un morceau répété, un autre bout (`ColumnKind`) ; la rampe de projecteurs (`Column::lightRig`) ; la toucher arrête le live
 │   │   │   ├── column.cpp
 │   │   │   ├── glowstick.ixx # `Glowstick` : un bâton lumineux lancé par la foule ; il attend la joueuse, puis vole en tournant le long d'un arc (`Throw` : départ, vitesse, gravité) ; le toucher arrête le live
-│   │   │   ├── glowstick.cpp
-│   │   │   ├── prop.ixx      # `Prop` : un obstacle du décor (`PropKind` : son image, sa taille, posé sur la piste ou accroché au plafond), toutes les sortes dans `Prop::kinds`
-│   │   │   └── prop.cpp
-│   │   ├── player.ixx    # Personnage : position, vitesse, gravité, état du jetpack (allumé ou éteint), rebonds et glissade après un choc, animation affichée (`GetSprite`), boîte de la taille du dessin, temps pour changer de hauteur ; lancer de carotte (`Attack`, depuis sa main : `GetHand`), recul et 1 s sonnée quand un fer la touche (`Recoil`, `IsStunned`)
-│   │   └── player.cpp
-│   └── graphics/         # Tout ce qui touche à Raylib
-│       ├── raylib.ixx    # Module `raylib` : expose Raylib (seul #include du projet)
-│       ├── renderer/     # Ce qu'on dessine : le `Renderer` et les parties qu'il assemble, chacune possède ses images
-│       │   ├── renderer.ixx         # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale, joueuse et tirs vus par la caméra, distance, compteur avant le retour de la rivale, annonce, vie du boss et QTE, tableau de résultats, voile et écran de pause ; ou le menu principal, ou l'écran des touches quand il est ouvert (`DrawMenu`), devant le décor de jour qui défile
-│       │   ├── renderer.cpp
-│       │   ├── backdrop.ixx         # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
-│       │   ├── backdrop.cpp
-│       │   ├── sprite_sheets.ixx    # `SpriteSheets` : les planches de la joueuse, de la rivale, des tirs et des obstacles, dessine un `Sprite` donné par le cœur
-│       │   ├── sprite_sheets.cpp
-│       │   ├── missile_effects.ixx  # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
-│       │   ├── missile_effects.cpp
-│       │   ├── result_board.ixx     # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU », et au-dessus « NIVEAU DEBLOQUE ! » quand la partie a débloqué le niveau
-│       │   ├── result_board.cpp
-│       │   ├── menu_screen.ixx      # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance, « BIENTÔT » sur un niveau débloqué pas encore prêt), aide des touches et record, lus dans la progression du joueur
-│       │   ├── menu_screen.cpp
-│       │   ├── pause_screen.ixx     # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
-│       │   ├── pause_screen.cpp
-│       │   ├── controls_screen.ixx  # `ControlsScreen` : l'écran des touches, titre « TOUCHES », tableau de toutes les touches du jeu et « ECHAP RETOUR »
-│       │   ├── controls_screen.cpp
-│       │   ├── boss_hud.ixx         # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, « NIVEAU DEBLOQUE ! » qui clignote quand elle est battue si la partie débloque le niveau, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les touches du QTE (la prochaine à taper en orange) et leur barre de temps (rouge dans le dernier quart), sans cadre, au-dessus de l'héroïne ou sous ses pieds quand elle touche le plafond (`QteArea`), et ses trois cœurs en haut à gauche
-│       │   ├── boss_hud.cpp
-│       │   ├── popups.ixx           # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
-│       │   └── popups.cpp
-│       ├── sound.ixx     # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard
-│       ├── sound.cpp
-│       ├── texture.ixx   # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
-│       ├── texture.cpp
-│       ├── window.ixx    # Fenêtre (touches Espace, Entrée, Échap, flèches, Z Q S D et T, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), dossier du jeu (`ApplicationFolder`, où vit la sauvegarde) et chemin des fichiers de `assets/` (`AssetPath`)
-│       └── window.cpp
+│   │   │   └── glowstick.cpp
+│   │   └── boss/          # Le combat contre la rivale : le boss, son QTE et les tirs
+│   │       ├── boss.ixx   # Le boss : `Boss`, machine à états (`BossState` : attente, arrivée, vol face à la joueuse, fuite, chute KO, partie) ; où s'arrête la piste pour qu'elle arrive à 800 m au compteur (`firstMetres`), mètres bonus compris (`ArrivalX`), puis, pas battue, 500 m après sa fuite avec la vie qui lui reste (`ComeBack`, `returnMetres`) et combien de mètres avant ce retour (`MetresBeforeReturn`) ; la rivale entre par la droite, ondule, lance ses fers, se retourne une seule fois et s'enfuit en haut à droite, ou tombe KO sous l'écran (`GetSprite`), et « BOSS ! » s'annonce à son arrivée (`IsAnnouncing`) ; elle est là tant qu'elle est à l'écran (`IsPresent`), se bat 20 s (`IsFighting`) avec 100 % de vie (`maxHealth`, `GetHealth`) et une traînée des derniers dégâts (`GetTrail`) ; un coup la fait clignoter en blanc (`Hit`, visé à son corps : `GetTarget`), son fer qui touche l'héroïne (`LandHorseshoe`) lui rend 10 % et coûte à l'héroïne une de ses trois vies, qu'elle ne retrouve pas au retour de la rivale (`heroineLives`, `GetHeroineLives`), elle est battue à 0 % (`IsBeaten`) et annonce alors sa défaite pendant 3 s, même une fois tombée (`IsAnnouncingDefeat`, `defeatSeconds`), et lance un fer toutes les 3 s et après une suite ratée (`Update` rend le point de lancer, `throwEvery`) ; elle possède le QTE du combat (`GetQte`), et chaque suite de flèches réussie (`Type`) vaut 15 à 25 % selon la vitesse (`minDamage`, `maxDamage`)
+│   │       ├── boss.cpp
+│   │       ├── qte.ixx    # Le QTE du boss : `Qte` tire au hasard une suite de quatre flèches (`Arrow`) à taper dans l'ordre (`Press`) avant la fin de sa barre de temps (`GetTimeShare`), dit où en est chaque flèche (`MarkOf` : à taper, tapée, fausse), donne le résultat (`QteResult` : réussi ou raté) puis tire une nouvelle suite après une courte pause
+│   │       ├── qte.cpp
+│   │       ├── shot.ixx   # Les tirs du combat : `Shot` (`ShotKind` : carotte de l'héroïne ou fer à cheval de la rivale) ; la carotte file sur la rivale même quand elle bouge, le fer file tout droit vers la place de l'héroïne au lancer (`Update`), puis le tir éclate (`Burst`) et disparaît (`IsOver`)
+│   │       └── shot.cpp
+│   ├── platform/          # Raylib enveloppé : le module `raylib` et les ressources en RAII (fenêtre et clavier, textures, son) ; aucune règle du jeu
+│   │   ├── raylib.ixx     # Module `raylib` : expose Raylib (seul #include de `src/`)
+│   │   ├── window.ixx     # Fenêtre (touches Espace, Entrée, Échap, flèches, Z Q S D et T, lues à leur place sur un clavier AZERTY ; Échap ne ferme plus la fenêtre tout seul ; F11 passe en plein écran sans bordure : `ToggleFullscreen`), image dessinée (`Frame` : on dessine dans une texture à la taille du jeu, `GetCanvas`, puis elle est agrandie au centre de l'écran avec des bandes noires) et caméra (RAII), dossier du jeu (`ApplicationFolder`, où vit la sauvegarde) et chemin des fichiers de `assets/` (`AssetPath`)
+│   │   ├── window.cpp
+│   │   ├── texture.ixx    # `Texture` : une image chargée dans la carte graphique, qui en dessine une case (`DrawCentered` : centrée sur un point, à l'échelle du jeu), `Image` : une image lue en mémoire pour en tirer un masque (RAII toutes les deux), `LoadMasks`
+│   │   ├── texture.cpp
+│   │   ├── sound.ixx      # Son (RAII) : `AudioDevice` ouvre la carte son, `Sound` charge un son  ; `SoundEffects` possède les trois cris et en joue un au hasard
+│   │   └── sound.cpp
+│   └── view/              # Ce qu'on dessine : le `Renderer` lit le cœur sans le modifier et assemble ses parties, chacune possède ses images ; à la racine, le monde (décors et ce que suit la caméra)
+│       ├── renderer.ixx   # `Renderer` dessine une partie dans l'ordre : décor de jour, puis de nuit selon la tombée de la nuit, puis du live selon son fondu (la danse suit les temps), plafond, obstacles, rivale, joueuse et tirs vus par la caméra, distance, compteur avant le retour de la rivale, annonce, vie du boss et QTE, tableau de résultats, voile et écran de pause ; ou le menu principal, ou l'écran des touches quand il est ouvert (`DrawMenu`), devant le décor de jour qui défile
+│       ├── renderer.cpp
+│       ├── backdrop.ixx   # `Backdrop` : un décor (`Scenery`) de quatre couches qui défilent en parallaxe, chacune une `ParallaxLayer` (image, vitesse, hauteur, nombre d'images d'animation), dessinées plus ou moins opaques
+│       ├── backdrop.cpp
+│       ├── sprite_sheets.ixx # `SpriteSheets` : les planches de la joueuse, de la rivale, des tirs et des obstacles, dessine un `Sprite` donné par le cœur
+│       ├── sprite_sheets.cpp
+│       ├── missile_effects.ixx # `MissileEffects` : panneau d'alerte qui clignote, cible bloquée, traînée de vitesse du missile
+│       ├── missile_effects.cpp
+│       ├── popups.ixx     # `Popups` : les « +5 m » dorés qui s'envolent et s'effacent quand on attrape une note
+│       ├── popups.cpp
+│       └── ui/            # Ce qui se dessine par-dessus le monde, hors caméra : HUD du combat, menu, touches, pause, tableau de fin
+│           ├── boss_hud.ixx   # `BossHud` : la bannière « BOSS ! » qui clignote à l'arrivée de la rivale, « NIVEAU DEBLOQUE ! » qui clignote quand elle est battue si la partie débloque le niveau, sa barre de vie et la traînée des derniers dégâts à côté de son nom en haut à droite, et pendant le combat les touches du QTE (la prochaine à taper en orange) et leur barre de temps (rouge dans le dernier quart), sans cadre, au-dessus de l'héroïne ou sous ses pieds quand elle touche le plafond (`QteArea`), et ses trois cœurs en haut à gauche
+│           ├── boss_hud.cpp
+│           ├── menu_screen.ixx # `MenuScreen` : le menu principal, logo, cartes de niveau (la carte choisie en surbrillance, « BIENTÔT » sur un niveau débloqué pas encore prêt), aide des touches et record, lus dans la progression du joueur
+│           ├── menu_screen.cpp
+│           ├── controls_screen.ixx # `ControlsScreen` : l'écran des touches, titre « TOUCHES », tableau de toutes les touches du jeu et « ECHAP RETOUR »
+│           ├── controls_screen.cpp
+│           ├── pause_screen.ixx # `PauseScreen` : l'écran de pause, « PAUSE » et l'aide des touches
+│           ├── pause_screen.cpp
+│           ├── result_board.ixx # `ResultBoard` : tableau de fin « PERDU ! » avec la distance, le record, le bouton « REJOUER » et « ECHAP MENU », et au-dessus « NIVEAU DEBLOQUE ! » quand la partie a débloqué le niveau
+│           └── result_board.cpp
 └── tests/
     └── *.cpp             # Tests unitaires Catch2
 ```
 
 Chaque module suit la compilation séparée du cours : le `.ixx` déclare, le `.cpp` contient le code.
-`geometry.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de `.cpp` : ils déclarent des types, des constantes
+`geometry.ixx`, `course.ixx`, `obstacle.ixx` et `raylib.ixx` n'ont pas de `.cpp` : ils déclarent des types, des constantes
 ou, pour `raylib.ixx`, les fonctions de Raylib qu'il réexporte. Seuls `Ramp::At` et `world::MetresToPixels` font
 un petit calcul, écrit directement dans `geometry.ixx`.
 
@@ -333,7 +337,7 @@ Les distances annoncées plus haut sont écrites en mètres, comptés depuis le 
 `Player::startX + world::MetresToPixels(200.0f)` pour les barres tournantes, `world::MetresToPixels(1500.0f)`
 pour la difficulté maximale.
 
-Les fichiers de `src/`, `src/core/`, `src/core/obstacles/`, `src/graphics/`, `src/graphics/renderer/` et `tests/`
+Les fichiers de `src/`, `src/core/` (et ses sous-dossiers `menu/`, `level/`, `obstacles/`, `boss/`), `src/platform/`, `src/view/` (et son sous-dossier `ui/`) et `tests/`
 sont détectés automatiquement.
 Pour un nouveau sous-dossier de `src/`, l'ajouter dans les `file(GLOB …)` du `CMakeLists.txt`.
 
