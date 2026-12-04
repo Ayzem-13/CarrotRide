@@ -112,6 +112,26 @@ namespace carrotRide
             return "sprites/common/carrot_shot.png";
         case Sheet::IMPACT:
             return "sprites/common/impact.png";
+        case Sheet::PLAYER_SPACESUIT:
+            return "sprites/orbit/player.png";
+        case Sheet::RIVAL_SPACESUIT:
+            return "sprites/orbit/rival.png";
+        case Sheet::LASER_POST:
+            return "sprites/orbit/laser_post.png";
+        case Sheet::LASER_BEAM:
+            return "sprites/orbit/laser_beam.png";
+        case Sheet::METEOR:
+            return "sprites/orbit/meteor.png";
+        case Sheet::CARGO_CRATES:
+            return "sprites/orbit/cargo_crates.png";
+        case Sheet::SOLAR_COLLECTOR:
+            return "sprites/orbit/solar_collector.png";
+        case Sheet::FUEL_TANK:
+            return "sprites/orbit/fuel_tank.png";
+        case Sheet::ROBOT_ARM:
+            return "sprites/orbit/robot_arm.png";
+        case Sheet::CABLE_LIGHTS:
+            return "sprites/orbit/cable_lights.png";
         }
         std::unreachable();
     }

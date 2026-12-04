@@ -61,7 +61,7 @@ export namespace carrotRide
         inline float GetTrail() const { return trail; }
         inline const Qte& GetQte() const { return qte; }
 
-        explicit Boss(unsigned int seed);
+        explicit Boss(unsigned int seed, Sheet sheet = Sheet::RIVAL);
 
     private:
         std::optional<Point> Fight(float deltaTime);
@@ -69,6 +69,7 @@ export namespace carrotRide
         Point OffsetAt() const;
         Box CurrentCell() const;
 
+        Sheet sheet;
         BossState state{BossState::WAITING};
         float stateTime{0.0f};
         float time{0.0f};

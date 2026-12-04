@@ -1,14 +1,10 @@
 module carrotRide.menu;
 
 import std;
+import carrotRide.progress;
 
 namespace carrotRide
 {
-    bool Menu::IsReady(const Course course)
-    {
-        return course == Course::HIPPODROME;
-    }
-
     void Menu::SelectPrevious()
     {
         if (!showingControls && selected > 0)
@@ -25,9 +21,9 @@ namespace carrotRide
         }
     }
 
-    std::optional<Course> Menu::Choose() const
+    std::optional<Course> Menu::Choose(const PlayerProgress& progress) const
     {
-        if (showingControls || !IsReady(GetSelected()))
+        if (showingControls || !progress.IsUnlocked(GetSelected()))
         {
             return std::nullopt;
         }

@@ -2,6 +2,7 @@
 
 import std;
 import carrotRide.column;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.generator;
 import carrotRide.glowstick;
@@ -13,6 +14,7 @@ import carrotRide.obstacle;
 import carrotRide.missile;
 import carrotRide.prop;
 import carrotRide.sprite;
+import carrotRide.theme;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -102,10 +104,10 @@ namespace
         return beside;
     }
 
-    bool SomeoneGetsThrough(const unsigned int seed, const float untilX)
+    bool SomeoneGetsThrough(const unsigned int seed, const float untilX, const Course course = Course::HIPPODROME)
     {
         constexpr auto stepsPerChoice = 20;
-        auto level = Level{seed};
+        auto level = Level{seed, course};
         auto players = std::vector<Player>{Player{}};
         while (!players.empty() && players.front().GetX() < untilX)
         {
@@ -182,9 +184,10 @@ namespace
         return obstacles;
     }
 
-    std::vector<std::unique_ptr<Obstacle>> GenerateUntil(const unsigned int seed, const float untilX)
+    std::vector<std::unique_ptr<Obstacle>> GenerateUntil(const unsigned int seed, const float untilX,
+                                                         const Course course = Course::HIPPODROME)
     {
-        auto generator = Generator{seed};
+        auto generator = Generator{seed, course};
         auto obstacles = std::vector<std::unique_ptr<Obstacle>>{};
         while (generator.GetEndX() < untilX)
         {
@@ -354,23 +357,34 @@ TEST_CASE("Missiles seulement apres 100 m", "[Level]")
 
 TEST_CASE("La nuit tombe progressivement a partir de 500 m", "[Level]")
 {
+    const auto& hippodrome = ThemeOf(Course::HIPPODROME);
     constexpr auto nightfallX = Player::startX + world::MetresToPixels(500.0f);
-    REQUIRE(Generator::nightfallX == nightfallX);
-    REQUIRE(NightfallAt(Player::startX) == 0.0f);
-    REQUIRE(NightfallAt(nightfallX) == 0.0f);
-    REQUIRE(NightfallAt(hardEndX) == 1.0f);
+    REQUIRE(hippodrome.sceneryChanges == std::vector{nightfallX});
+    REQUIRE(hippodrome.SceneryAt(Player::startX) == 0.0f);
+    REQUIRE(hippodrome.SceneryAt(nightfallX) == 0.0f);
+    REQUIRE(hippodrome.SceneryAt(hardEndX) == 1.0f);
 
     auto previous = 0.0f;
     auto dusk = false;
     for (auto x = nightfallX; x < hardEndX; x += 10.0f)
     {
-        const auto nightfall = NightfallAt(x);
+        const auto nightfall = hippodrome.SceneryAt(x);
         REQUIRE(nightfall >= previous);
         REQUIRE(nightfall - previous < 0.01f);
         dusk = dusk || (nightfall > 0.4f && nightfall < 0.6f);
         previous = nightfall;
     }
     REQUIRE(dusk);
+}
+
+TEST_CASE("En orbite, le decor change deux fois : coucher de soleil puis nuit sur la Terre", "[Level]")
+{
+    const auto& orbit = ThemeOf(Course::ORBIT);
+    REQUIRE(orbit.sceneryChanges.size() == 2);
+    REQUIRE(orbit.sceneryChanges.front() < orbit.sceneryChanges.back());
+    REQUIRE(orbit.SceneryAt(Player::startX) == 0.0f);
+    REQUIRE(orbit.SceneryAt(orbit.sceneryChanges.back()) == 1.0f);
+    REQUIRE(orbit.SceneryAt(hardEndX) == 2.0f);
 }
 
 TEST_CASE("Obstacles du decor seulement la nuit", "[Level]")
@@ -382,7 +396,7 @@ TEST_CASE("Obstacles du decor seulement la nuit", "[Level]")
         REQUIRE_FALSE(props.empty());
         for (const auto* prop : props)
         {
-            REQUIRE(prop->GetBounds().x >= Generator::nightfallX);
+            REQUIRE(prop->GetBounds().x >= ThemeOf(Course::HIPPODROME).sceneryChanges.front());
         }
     }
 }
@@ -420,7 +434,34 @@ TEST_CASE("Toutes les sortes d'obstacles du decor", "[Level]")
             sheets.insert(prop->GetSprites(0.0f).front().sheet);
         }
     }
-    REQUIRE(sheets.size() == Prop::kinds.size());
+    REQUIRE(sheets.size() == ThemeOf(Course::HIPPODROME).props.size());
+}
+
+TEST_CASE("En orbite, des lasers et le materiel de la station remplacent les barres et le decor", "[Level]")
+{
+    const auto& orbit = ThemeOf(Course::ORBIT);
+    auto expected = std::set{orbit.barrierPost, orbit.barrierBeam};
+    for (const auto& kind : orbit.props)
+    {
+        expected.insert(kind.sheet);
+    }
+    auto sheets = std::set<Sheet>{};
+    for (auto seed = 1u; seed <= 20u; ++seed)
+    {
+        const auto obstacles = GenerateUntil(seed, hardEndX, Course::ORBIT);
+        for (const auto& obstacle : obstacles)
+        {
+            const auto isBar = dynamic_cast<const Zapper*>(obstacle.get()) != nullptr;
+            if (isBar || dynamic_cast<const Prop*>(obstacle.get()) != nullptr)
+            {
+                for (const auto& sprite : obstacle->GetSprites(0.0f))
+                {
+                    sheets.insert(sprite.sheet);
+                }
+            }
+        }
+    }
+    REQUIRE(sheets == expected);
 }
 
 TEST_CASE("Obstacles du decor a l'ecart des barres", "[Level]")
@@ -706,6 +747,14 @@ TEST_CASE("Franchissable par un vrai joueur", "[Level]")
     for (const auto seed : {1u, 7u, 42u})
     {
         REQUIRE(SomeoneGetsThrough(seed, hardEndX));
+    }
+}
+
+TEST_CASE("Franchissable en orbite aussi", "[Level]")
+{
+    for (const auto seed : {1u, 42u})
+    {
+        REQUIRE(SomeoneGetsThrough(seed, hardEndX, Course::ORBIT));
     }
 }
 

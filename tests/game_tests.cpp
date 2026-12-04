@@ -1,6 +1,7 @@
 #include <catch2/catch_all.hpp>
 
 import std;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.level;
@@ -47,6 +48,15 @@ TEST_CASE("En jeu", "[Game]")
     auto game = Game{42, TestMasks()};
     game.Update(std::chrono::seconds{1}, Jetpack::OFF);
     REQUIRE(game.GetState() == GameState::PLAYING);
+}
+
+TEST_CASE("En orbite, l'heroine court en combinaison spatiale", "[Game]")
+{
+    const auto hippodrome = Game{42, TestMasks()};
+    const auto orbit = Game{42, TestMasks(), Course::ORBIT};
+    REQUIRE(hippodrome.GetPlayer().GetSprite(0.0f).sheet == Sheet::PLAYER);
+    REQUIRE(orbit.GetPlayer().GetSprite(0.0f).sheet == Sheet::PLAYER_SPACESUIT);
+    REQUIRE(orbit.GetCourse() == Course::ORBIT);
 }
 
 TEST_CASE("Collision", "[Game]")

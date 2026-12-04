@@ -57,7 +57,7 @@ namespace carrotRide
         return Player::startX + world::MetresToPixels(static_cast<float>(arrivalMetres - bonusMetres));
     }
 
-    Boss::Boss(const unsigned int seed) : qte{seed}
+    Boss::Boss(const unsigned int seed, const Sheet sheet) : sheet{sheet}, qte{seed}
     {
     }
 
@@ -227,7 +227,7 @@ namespace carrotRide
             return std::nullopt;
         }
         const auto offset = OffsetAt();
-        return Sprite{.sheet = Sheet::RIVAL, .cell = CurrentCell(),
+        return Sprite{.sheet = sheet, .cell = CurrentCell(),
                       .center = Point{.x = playerX + offset.x, .y = offset.y}};
     }
 

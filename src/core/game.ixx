@@ -2,6 +2,7 @@ export module carrotRide.game;
 
 import std;
 import carrotRide.boss;
+import carrotRide.course;
 import carrotRide.level;
 import carrotRide.live;
 import carrotRide.obstacle;
@@ -29,7 +30,7 @@ export namespace carrotRide
         void Type(Arrow arrow);
         int GetDistance() const;
         float GetTime() const;
-        float GetNightfall() const;
+        float GetScenery() const;
 
         inline bool IsLive() const { return live.IsOn(); }
         inline int GetLiveBeat() const { return live.GetBeat(); }
@@ -41,8 +42,9 @@ export namespace carrotRide
         inline const Boss& GetBoss() const { return boss; }
         inline const std::vector<Shot>& GetShots() const { return shots; }
         inline GameState GetState() const { return state; }
+        inline Course GetCourse() const { return course; }
 
-        Game(unsigned int seed, const Masks& masks);
+        Game(unsigned int seed, const Masks& masks, Course course = Course::HIPPODROME);
 
     private:
         void StepPlaying(Jetpack jetpack);
@@ -54,7 +56,8 @@ export namespace carrotRide
         bool Hits(const Sprite& part) const;
 
         std::reference_wrapper<const Masks> masks;
-        Player player{};
+        Course course;
+        Player player;
         Level level;
         Live live{};
         Boss boss;

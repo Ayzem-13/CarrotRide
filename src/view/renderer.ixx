@@ -1,19 +1,19 @@
 export module carrotRide.renderer;
 
 import std;
-import carrotRide.backdrop;
 import carrotRide.bossHud;
 import carrotRide.controlsScreen;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.menu;
 import carrotRide.menuScreen;
 import carrotRide.progress;
-import carrotRide.missileEffects;
 import carrotRide.pauseScreen;
 import carrotRide.popups;
 import carrotRide.resultBoard;
 import carrotRide.spriteSheets;
 import carrotRide.window;
+import carrotRide.worldLook;
 
 export namespace carrotRide
 {
@@ -26,12 +26,12 @@ export namespace carrotRide
         explicit Renderer(const Window& window);
 
     private:
+        const WorldLook& LookOf(Course course) const;
+
         std::reference_wrapper<const Window> window;
-        Backdrop daytime;
-        Backdrop night;
-        Backdrop liveStage;
+        WorldLook racecourse;
+        WorldLook orbit;
         SpriteSheets sheets;
-        MissileEffects missileEffects;
         Popups popups;
         ResultBoard resultBoard;
         MenuScreen menuScreen;

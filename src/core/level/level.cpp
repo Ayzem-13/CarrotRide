@@ -1,6 +1,7 @@
 module carrotRide.level;
 
 import std;
+import carrotRide.course;
 import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.obstacle;
@@ -67,7 +68,7 @@ namespace carrotRide
         FillUntil(playerX + lookAhead);
     }
 
-    Level::Level(const unsigned int seed) : generator{seed}
+    Level::Level(const unsigned int seed, const Course course) : generator{seed, course}
     {
         FillUntil(Player::startX + lookAhead);
     }

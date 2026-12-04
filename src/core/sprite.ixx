@@ -23,13 +23,25 @@ export namespace carrotRide
         GLOWSTICK,
         RIVAL,
         CARROT_SHOT,
-        IMPACT
+        IMPACT,
+        PLAYER_SPACESUIT,
+        RIVAL_SPACESUIT,
+        LASER_POST,
+        LASER_BEAM,
+        METEOR,
+        CARGO_CRATES,
+        SOLAR_COLLECTOR,
+        FUEL_TANK,
+        ROBOT_ARM,
+        CABLE_LIGHTS
     };
 
     constexpr std::array allSheets{
         Sheet::PLAYER, Sheet::POST, Sheet::BEAM, Sheet::HORSESHOE, Sheet::HURDLE, Sheet::WATER_JUMP, Sheet::HAY_BALES,
         Sheet::BANNER, Sheet::LANTERNS, Sheet::GOLDEN_CARROT, Sheet::NOTE, Sheet::CAMERA_DRONE, Sheet::LIGHT_RIG,
-        Sheet::GLOWSTICK, Sheet::RIVAL, Sheet::CARROT_SHOT, Sheet::IMPACT
+        Sheet::GLOWSTICK, Sheet::RIVAL, Sheet::CARROT_SHOT, Sheet::IMPACT, Sheet::PLAYER_SPACESUIT,
+        Sheet::RIVAL_SPACESUIT, Sheet::LASER_POST, Sheet::LASER_BEAM, Sheet::METEOR, Sheet::CARGO_CRATES,
+        Sheet::SOLAR_COLLECTOR, Sheet::FUEL_TANK, Sheet::ROBOT_ARM, Sheet::CABLE_LIGHTS
     };
 
     struct Animation

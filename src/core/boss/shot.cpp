@@ -86,13 +86,13 @@ namespace carrotRide
         }
         if (kind == ShotKind::CARROT)
         {
-            return Sprite{.sheet = Sheet::CARROT_SHOT, .cell = spin.CellAt(carrotCell, age), .center = center};
+            return Sprite{.sheet = sheet, .cell = spin.CellAt(carrotCell, age), .center = center};
         }
-        return Sprite{.sheet = Sheet::HORSESHOE, .cell = tumble.CellAt(horseshoeCell, age), .center = center};
+        return Sprite{.sheet = sheet, .cell = tumble.CellAt(horseshoeCell, age), .center = center};
     }
 
-    Shot::Shot(const ShotKind kind, const Point from, const Point toward, const int damage)
-        : kind{kind}, offset{from},
+    Shot::Shot(const ShotKind kind, const Sheet sheet, const Point from, const Point toward, const int damage)
+        : kind{kind}, sheet{sheet}, offset{from},
           velocity{Toward(from, toward, kind == ShotKind::CARROT ? carrotSpeed : horseshoeSpeed)}, damage{damage}
     {
     }

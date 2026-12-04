@@ -19,7 +19,7 @@ export namespace carrotRide
         Application();
 
     private:
-        void StartGame();
+        void StartGame(Course course);
         void ReadGameKeys();
         void UpdateGame(std::chrono::nanoseconds elapsed);
         void SaveProgress();

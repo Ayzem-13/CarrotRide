@@ -2,7 +2,7 @@ module carrotRide.renderer;
 
 import std;
 import raylib;
-import carrotRide.backdrop;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.geometry;
 import carrotRide.menu;
@@ -15,35 +15,6 @@ namespace carrotRide
 {
     namespace
     {
-        constexpr float skyScroll{0.12f};
-        constexpr float stadiumScroll{0.38f};
-        constexpr float hillsScroll{0.72f};
-        constexpr float groundScroll{1.0f};
-        constexpr float groundY{588.0f};
-        constexpr float crowdScroll{0.25f};
-        constexpr int danceFrames{8};
-        constexpr int crowdFrames{2};
-
-        Scenery RacecourseIn(const std::string& folder)
-        {
-            return Scenery{
-                .sky = {.file = folder + "/sky.png", .scroll = skyScroll},
-                .stadium = {.file = folder + "/stadium.png", .scroll = stadiumScroll},
-                .hills = {.file = folder + "/hills.png", .scroll = hillsScroll},
-                .ground = {.file = folder + "/ground.png", .scroll = groundScroll, .y = groundY}
-            };
-        }
-
-        Scenery ConcertIn(const std::string& folder)
-        {
-            return Scenery{
-                .sky = {.file = folder + "/sky.png"},
-                .stadium = {.file = folder + "/stadium.png", .frames = danceFrames},
-                .hills = {.file = folder + "/hills.png", .scroll = crowdScroll, .frames = crowdFrames},
-                .ground = {.file = folder + "/ground.png", .scroll = groundScroll, .y = groundY}
-            };
-        }
-
         constexpr float ceilingShade{0.5f};
         constexpr float menuScrollSpeed{120.0f};
         constexpr float menuShade{0.25f};
@@ -61,9 +32,13 @@ namespace carrotRide
     }
 
     Renderer::Renderer(const Window& window)
-        : window{window}, daytime{RacecourseIn("background/hippodrome/day")},
-          night{RacecourseIn("background/hippodrome/night")}, liveStage{ConcertIn("background/hippodrome/live")}
+        : window{window}, racecourse{"hippodrome", {"day", "night"}}, orbit{"orbit", {"day", "dusk", "night"}}
     {
+    }
+
+    const WorldLook& Renderer::LookOf(const Course course) const
+    {
+        return course == Course::ORBIT ? orbit : racecourse;
     }
 
     void Renderer::Draw(const Game& game, const int record, const bool paused, const bool canUnlock) const
@@ -71,9 +46,9 @@ namespace carrotRide
         const auto& player = game.GetPlayer();
         const auto time = game.GetTime();
         const auto frame = Frame{window, raylib::rayWhite};
-        daytime.Draw(player.GetX());
-        night.Draw(player.GetX(), game.GetNightfall());
-        liveStage.Draw(player.GetX(), game.GetLiveFade(), game.GetLiveBeat());
+        const auto& look = LookOf(game.GetCourse());
+        look.DrawScenery(player.GetX(), game.GetScenery());
+        look.DrawLive(player.GetX(), game.GetLiveFade(), game.GetLiveBeat());
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::wallThickness, raylib::Fade(raylib::black, ceilingShade));
         {
             const auto camera = Camera{player.GetX(), Player::startX};
@@ -81,7 +56,7 @@ namespace carrotRide
             {
                 if (const auto* missile = dynamic_cast<const Missile*>(obstacle.get()))
                 {
-                    missileEffects.Draw(*missile);
+                    look.DrawMissileEffects(*missile);
                 }
                 for (const auto& sprite : obstacle->GetSprites(time))
                 {
@@ -108,11 +83,14 @@ namespace carrotRide
         }
         const auto heroine = player.GetBox();
         const auto lost = game.GetState() == GameState::LOST;
-        bossHud.Draw(game.GetBoss(), Box{.x = Player::startX, .y = heroine.y, .width = heroine.width,
-                                         .height = heroine.height}, canUnlock && !lost);
+        bossHud.Draw(game.GetBoss(), Box{
+                         .x = Player::startX, .y = heroine.y, .width = heroine.width,
+                         .height = heroine.height
+                     }, canUnlock && !lost);
         if (lost)
         {
-            frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, message::lostShade));
+            frame.DrawRectangle(0.0f, 0.0f, world::width, world::height,
+                                raylib::Fade(raylib::black, message::lostShade));
             resultBoard.Draw(game.GetDistance(), record, canUnlock && game.GetBoss().IsBeaten());
         }
         if (paused)
@@ -126,7 +104,7 @@ namespace carrotRide
     void Renderer::DrawMenu(const Menu& menu, const PlayerProgress& progress) const
     {
         const auto frame = Frame{window, raylib::rayWhite};
-        daytime.Draw(static_cast<float>(raylib::GetTime()) * menuScrollSpeed);
+        racecourse.DrawScenery(static_cast<float>(raylib::GetTime()) * menuScrollSpeed, 0.0f);
         frame.DrawRectangle(0.0f, 0.0f, world::width, world::height, raylib::Fade(raylib::black, menuShade));
         if (menu.IsShowingControls())
         {

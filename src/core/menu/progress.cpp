@@ -7,7 +7,7 @@ namespace carrotRide
     namespace
     {
         constexpr std::string_view recordKey{"record"};
-        constexpr std::string_view mysteryKey{"mysteryUnlocked"};
+        constexpr std::string_view orbitKey{"orbitUnlocked"};
     }
 
     PlayerProgress::PlayerProgress(std::filesystem::path file) : file{std::move(file)}
@@ -16,14 +16,14 @@ namespace carrotRide
         auto firstKey = std::string{};
         auto secondKey = std::string{};
         auto savedRecord = 0;
-        auto mysteryUnlocked = false;
-        if (input >> firstKey >> savedRecord >> secondKey >> std::boolalpha >> mysteryUnlocked
-            && firstKey == recordKey && secondKey == mysteryKey && savedRecord >= 0)
+        auto orbitUnlocked = false;
+        if (input >> firstKey >> savedRecord >> secondKey >> std::boolalpha >> orbitUnlocked
+            && firstKey == recordKey && secondKey == orbitKey && savedRecord >= 0)
         {
             record = savedRecord;
-            if (mysteryUnlocked)
+            if (orbitUnlocked)
             {
-                unlocked.insert(Course::MYSTERY);
+                unlocked.insert(Course::ORBIT);
             }
         }
     }
@@ -55,7 +55,7 @@ namespace carrotRide
         auto temporary = file;
         temporary += ".tmp";
         auto output = std::ofstream{temporary};
-        output << std::format("{} {}\n{} {}\n", recordKey, record, mysteryKey, IsUnlocked(Course::MYSTERY));
+        output << std::format("{} {}\n{} {}\n", recordKey, record, orbitKey, IsUnlocked(Course::ORBIT));
         output.close();
         if (output)
         {

@@ -2,6 +2,7 @@ module carrotRide.game;
 
 import std;
 import carrotRide.boss;
+import carrotRide.course;
 import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.level;
@@ -11,6 +12,7 @@ import carrotRide.player;
 import carrotRide.qte;
 import carrotRide.shot;
 import carrotRide.sprite;
+import carrotRide.theme;
 
 namespace carrotRide
 {
@@ -61,12 +63,14 @@ namespace carrotRide
         return static_cast<float>(steps) * stepSeconds;
     }
 
-    float Game::GetNightfall() const
+    float Game::GetScenery() const
     {
-        return NightfallAt(player.GetX());
+        return ThemeOf(course).SceneryAt(player.GetX());
     }
 
-    Game::Game(const unsigned int seed, const Masks& masks) : masks{masks}, level{seed}, boss{seed}
+    Game::Game(const unsigned int seed, const Masks& masks, const Course course)
+        : masks{masks}, course{course}, player{ThemeOf(course).heroine}, level{seed, course},
+          boss{seed, ThemeOf(course).rival}
     {
     }
 
@@ -166,7 +170,8 @@ namespace carrotRide
         if (const auto hand = boss.Update(stepSeconds))
         {
             const auto aim = player.GetSprite(GetTime()).center;
-            shots.emplace_back(ShotKind::HORSESHOE, *hand, Point{.x = aim.x - player.GetX(), .y = aim.y});
+            shots.emplace_back(ShotKind::HORSESHOE, ThemeOf(course).missile, *hand,
+                               Point{.x = aim.x - player.GetX(), .y = aim.y});
         }
         StepShots();
         if (boss.GetState() == BossState::GONE && level.IsCleared(player.GetX()))
@@ -189,8 +194,8 @@ namespace carrotRide
         if (carrotDamage && (carrotDelay -= stepSeconds) <= 0.0f)
         {
             const auto hand = player.GetHand();
-            shots.emplace_back(ShotKind::CARROT, Point{.x = hand.x - player.GetX(), .y = hand.y}, boss.GetTarget(),
-                               *carrotDamage);
+            shots.emplace_back(ShotKind::CARROT, Sheet::CARROT_SHOT, Point{.x = hand.x - player.GetX(), .y = hand.y},
+                               boss.GetTarget(), *carrotDamage);
             carrotDamage.reset();
         }
         for (auto& shot : shots)

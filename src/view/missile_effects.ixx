@@ -1,5 +1,6 @@
 export module carrotRide.missileEffects;
 
+import std;
 import carrotRide.missile;
 import carrotRide.texture;
 
@@ -10,7 +11,7 @@ export namespace carrotRide
     public:
         void Draw(const Missile& missile) const;
 
-        MissileEffects();
+        explicit MissileEffects(const std::string& warningFile);
 
     private:
         Texture warning;

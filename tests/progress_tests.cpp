@@ -27,7 +27,7 @@ TEST_CASE("Au premier lancement, aucun record et seul l'hippodrome est debloque"
     const auto progress = PlayerProgress{EmptyFolder() / "save.txt"};
     REQUIRE(progress.GetRecord() == 0);
     REQUIRE(progress.IsUnlocked(Course::HIPPODROME));
-    REQUIRE_FALSE(progress.IsUnlocked(Course::MYSTERY));
+    REQUIRE_FALSE(progress.IsUnlocked(Course::ORBIT));
 }
 
 TEST_CASE("Un nouveau record est sauvegarde et relu au lancement suivant", "[Progress]")
@@ -54,10 +54,10 @@ TEST_CASE("L'autre monde debloque le reste au lancement suivant, avec le record"
     const auto file = EmptyFolder() / "save.txt";
     auto progress = PlayerProgress{file};
     progress.SubmitDistance(800);
-    progress.Unlock(Course::MYSTERY);
-    REQUIRE(progress.IsUnlocked(Course::MYSTERY));
+    progress.Unlock(Course::ORBIT);
+    REQUIRE(progress.IsUnlocked(Course::ORBIT));
     const auto relaunched = PlayerProgress{file};
-    REQUIRE(relaunched.IsUnlocked(Course::MYSTERY));
+    REQUIRE(relaunched.IsUnlocked(Course::ORBIT));
     REQUIRE(relaunched.GetRecord() == 800);
 }
 
@@ -67,8 +67,8 @@ TEST_CASE("La sauvegarde est un petit texte lisible, sans fichier temporaire qui
     const auto file = folder / "save.txt";
     auto progress = PlayerProgress{file};
     progress.SubmitDistance(1234);
-    progress.Unlock(Course::MYSTERY);
-    REQUIRE(ReadAll(file) == "record 1234\nmysteryUnlocked true\n");
+    progress.Unlock(Course::ORBIT);
+    REQUIRE(ReadAll(file) == "record 1234\norbitUnlocked true\n");
     REQUIRE(std::ranges::distance(std::filesystem::directory_iterator{folder}, std::filesystem::directory_iterator{})
             == 1);
 }
@@ -76,13 +76,13 @@ TEST_CASE("La sauvegarde est un petit texte lisible, sans fichier temporaire qui
 TEST_CASE("Un fichier de sauvegarde abime fait repartir de zero", "[Progress]")
 {
     const auto file = EmptyFolder() / "save.txt";
-    for (const auto* const text : {"", "record douze\nmysteryUnlocked true\n", "record 12\n",
-                                   "record -5\nmysteryUnlocked true\n", "record 12\nmysteryUnlocked peut-etre\n",
-                                   "record 99999999999\nmysteryUnlocked true\n", "score 12\nmysteryUnlocked true\n"})
+    for (const auto* const text : {"", "record douze\norbitUnlocked true\n", "record 12\n",
+                                   "record -5\norbitUnlocked true\n", "record 12\norbitUnlocked peut-etre\n",
+                                   "record 99999999999\norbitUnlocked true\n", "score 12\norbitUnlocked true\n"})
     {
         std::ofstream{file} << text;
         const auto progress = PlayerProgress{file};
         REQUIRE(progress.GetRecord() == 0);
-        REQUIRE_FALSE(progress.IsUnlocked(Course::MYSTERY));
+        REQUIRE_FALSE(progress.IsUnlocked(Course::ORBIT));
     }
 }

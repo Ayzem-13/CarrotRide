@@ -1,6 +1,7 @@
 export module carrotRide.level;
 
 import std;
+import carrotRide.course;
 import carrotRide.generator;
 import carrotRide.geometry;
 import carrotRide.obstacle;
@@ -20,7 +21,7 @@ export namespace carrotRide
 
         inline const std::vector<std::unique_ptr<Obstacle>>& GetObstacles() const { return obstacles; }
 
-        explicit Level(unsigned int seed);
+        explicit Level(unsigned int seed, Course course = Course::HIPPODROME);
 
     private:
         void FillUntil(float x);

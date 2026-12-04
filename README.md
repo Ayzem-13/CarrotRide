@@ -2,6 +2,7 @@
 
 Course sans fin en 2D dont le gameplay s'inspire de *Jetpack Joyride* : une jockey en jetpack fonce
 sur un hippodrome, évite des barres électriques et des fers à cheval, puis affronte une rivale au QTE.
+La battre ouvre un second monde, en orbite autour de la Terre.
 Écrit en **C++23** (modules, `import std;`) avec **Raylib**.
 
 TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
@@ -9,8 +10,9 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
 ![Une course de jour : la joueuse passe sous trois barres électriques](docs/gameplay.png)
 
 <p>
-  <img src="docs/menu.png" alt="Menu principal" width="49%">
-  <img src="docs/game-over.png" alt="Tableau de fin de partie" width="49%">
+  <img src="docs/orbit.png" alt="Le monde Orbite : lasers devant une station spatiale" width="32%">
+  <img src="docs/menu.png" alt="Menu principal" width="32%">
+  <img src="docs/game-over.png" alt="Tableau de fin de partie" width="32%">
 </p>
 
 ## Fonctionnalités
@@ -18,14 +20,16 @@ TP noté du module *C++ Moderne* (esimed), sur un sujet choisi librement.
 - **Voler** : Espace allume le jetpack, la gravité fait redescendre. La course accélère avec la distance.
 - **Éviter** : barres électriques fixes, en diagonale ou tournantes, et salves de fers à cheval
   annoncées par un panneau d'alerte. Le niveau est tiré au hasard mais garde toujours un passage.
-- **La nuit** tombe à 500 m et ajoute des haies, des rivières et des banderoles.
+- **La nuit** tombe à 500 m sur l'hippodrome et ajoute des haies, des rivières et des banderoles.
 - **Le live** : une carotte dorée lance un niveau bonus en rythme, où chaque note attrapée vaut 5 m.
+  Chaque monde a son concert.
 - **La rivale** arrive à 800 m : taper les flèches du QTE lui lance des carottes, ses fers coûtent
-  un des trois cœurs. La battre débloque un autre monde.
+  un des trois cœurs. La battre sur l'hippodrome débloque le monde Orbite.
+- **Le monde Orbite** : la joueuse court en combinaison sur une station spatiale. Les barres deviennent
+  des lasers, les fers des météorites, et le décor des caisses, réservoirs et bras robotisés. Le soleil
+  se couche sur la Terre à 300 m, puis les aurores boréales arrivent à 650 m.
 - **Menus** : menu principal, pause, écran des touches, tableau de fin avec le record.
 - **Tests unitaires** Catch2 sur toutes les règles du jeu.
-
-L'autre monde est annoncé dans le menu (« BIENTÔT ») mais n'est pas encore jouable.
 
 ## Commandes
 
@@ -39,7 +43,7 @@ L'autre monde est annoncé dans le menu (« BIENTÔT ») mais n'est pas encore j
 | T | Écran des touches, depuis le menu |
 | F11 | Plein écran |
 
-Le record et le monde débloqué sont enregistrés dans `save.txt`, à côté de l'exécutable.
+Le record et le déblocage de l'orbite sont enregistrés dans `save.txt`, à côté de l'exécutable.
 
 ## Prérequis
 
@@ -77,7 +81,7 @@ ctest --test-dir build --output-on-failure
 
 Ou directement : `build\tests.exe`, ou la configuration `tests` sous CLion.
 
-173 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
+177 tests, un fichier par module des règles. Chaque test porte le nom d'une règle du jeu, comme
 « La rivale revient 500 m plus loin avec la vie qui lui reste ». Les plus longs jouent des parties
 entières sur de nombreux tirages pour vérifier que la piste reste toujours franchissable.
 
@@ -100,16 +104,16 @@ Une flèche de A vers B veut dire que A importe B. Aucune flèche ne part de `co
 src/
 ├── main.cpp          crée l'Application et la lance
 ├── application.*     boucle principale : clavier, partie en cours, sauvegarde
-├── core/             règles du jeu, sans Raylib : partie, joueuse, géométrie, sprites
+├── core/             règles du jeu, sans Raylib : partie, joueuse, géométrie, sprites, thèmes
 │   ├── menu/         menu, mondes, progression sauvegardée
 │   ├── level/        piste sans fin, générateur, live
 │   ├── obstacles/    classe abstraite Obstacle et ses dérivées
 │   └── boss/         rivale, QTE, tirs
 ├── platform/         Raylib en RAII : fenêtre et clavier, textures, sons
-└── view/             dessin : Renderer, décors, planches de sprites, effets
+└── view/             dessin : Renderer, décors de chaque monde, planches de sprites, effets
     └── ui/           par-dessus le monde : HUD du combat, menu, touches, pause, fin
 tests/                tests Catch2 des règles
-assets/               images en pixel art et sons
+assets/               pixel art rangé par monde (hippodrome, orbit, live, common) et sons
 cmake/                module std, options de compilation, Raylib, Catch2
 docs/                 captures d'écran du README
 ```
@@ -140,7 +144,11 @@ dans les deux `file(GLOB …)` du `CMakeLists.txt`.
   libèrent leur ressource une seule fois ; un chargement raté lève une exception.
 - **Un seul `#include`** : `src/platform/raylib.ixx` inclut l'en-tête C de Raylib et le réexporte en
   module ; le reste du projet fait `import raylib;`.
-- **Sauvegarde en texte** : deux valeurs nommées (`record 90`, `mysteryUnlocked false`) lues et
+- **Un monde est une donnée** : un `Theme` décrit un monde (planches de la joueuse et de la rivale,
+  barres, missiles, décors posés, changements de ciel). Le générateur et la partie lisent le thème du
+  monde choisi : la joueuse, la rivale et les obstacles ne testent jamais dans quel monde ils sont.
+  Côté dessin, un `WorldLook` regroupe les images d'un monde (décors, concert, alertes).
+- **Sauvegarde en texte** : deux valeurs nommées (`record 90`, `orbitUnlocked false`) lues et
   écrites avec les flux standard, sans dépendance. L'écriture passe par un fichier temporaire renommé
   ensuite, pour ne jamais laisser une sauvegarde à moitié écrite.
 - **Réglages près de leur usage** : une constante lue par d'autres modules est `public static constexpr`

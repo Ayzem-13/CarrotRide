@@ -5,6 +5,6 @@ export namespace carrotRide
     enum class Course
     {
         HIPPODROME,
-        MYSTERY
+        ORBIT
     };
 }

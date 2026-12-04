@@ -15,7 +15,7 @@ namespace carrotRide
         {
             const std::string logo{"ui/title_logo.png"};
             const std::string cards{"ui/level_cards.png"};
-            const std::string soonCard{"ui/level_card_soon.png"};
+            const std::string orbitCard{"ui/level_card_orbit.png"};
             const std::string hint{"ui/menu_hint.png"};
             const std::string recordLabel{"ui/label_record.png"};
             const std::string digits{"ui/digits.png"};
@@ -39,9 +39,11 @@ namespace carrotRide
 
         void DrawOnScreen(const Texture& texture, const Box& source, const Point position)
         {
-            texture.Draw(source, Box{.x = position.x * Sprite::scale, .y = position.y * Sprite::scale,
-                                     .width = source.width * Sprite::scale,
-                                     .height = source.height * Sprite::scale});
+            texture.Draw(source, Box{
+                             .x = position.x * Sprite::scale, .y = position.y * Sprite::scale,
+                             .width = source.width * Sprite::scale,
+                             .height = source.height * Sprite::scale
+                         });
         }
 
         float CenteredX(const float width)
@@ -51,13 +53,16 @@ namespace carrotRide
 
         Box Glyph(const int index)
         {
-            return Box{.x = static_cast<float>(index) * layout::digitCell.x, .width = layout::digitCell.x,
-                       .height = layout::digitCell.y};
+            return Box{
+                .x = static_cast<float>(index) * layout::digitCell.x, .width = layout::digitCell.x,
+                .height = layout::digitCell.y
+            };
         }
     }
 
     MenuScreen::MenuScreen()
-        : logo{files::logo}, cards{files::cards}, soonCard{files::soonCard}, hint{files::hint}, recordLabel{files::recordLabel},
+        : logo{files::logo}, cards{files::cards}, orbitCard{files::orbitCard}, hint{files::hint},
+          recordLabel{files::recordLabel},
           digits{files::digits}
     {
     }
@@ -77,12 +82,14 @@ namespace carrotRide
         for (auto row = std::size_t{0}; row < Menu::courses.size(); ++row)
         {
             const auto course = Menu::courses[row];
-            const auto soon = progress.IsUnlocked(course) && !Menu::IsReady(course);
+            const auto orbitOpen = course == Course::ORBIT && progress.IsUnlocked(course);
             const auto column = course == menu.GetSelected() ? 1.0f : 0.0f;
-            const auto cell = Box{.x = column * layout::card.x,
-                                  .y = soon ? 0.0f : static_cast<float>(row) * layout::card.y,
-                                  .width = layout::card.x, .height = layout::card.y};
-            DrawOnScreen(soon ? soonCard : cards, cell, Point{.x = x, .y = layout::cardsY});
+            const auto cell = Box{
+                .x = column * layout::card.x,
+                .y = orbitOpen ? 0.0f : static_cast<float>(row) * layout::card.y,
+                .width = layout::card.x, .height = layout::card.y
+            };
+            DrawOnScreen(orbitOpen ? orbitCard : cards, cell, Point{.x = x, .y = layout::cardsY});
             x += layout::card.x + layout::cardGap;
         }
     }

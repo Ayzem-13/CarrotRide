@@ -40,6 +40,10 @@ namespace carrotRide
         constexpr Point hand{.x = 59.0f, .y = 36.0f};
     }
 
+    Player::Player(const Sheet sheet) : sheet{sheet}
+    {
+    }
+
     void Player::Update(const float deltaTime, const Jetpack jetpack)
     {
         this->jetpack = jetpack;
@@ -128,7 +132,7 @@ namespace carrotRide
     Sprite Player::GetSprite(const float time) const
     {
         return Sprite{
-            .sheet = Sheet::PLAYER,
+            .sheet = sheet,
             .cell = CurrentCell(time),
             .center = Point{.x = x + (cell.x / 2.0f - visibleCorner.x) * Sprite::scale,
                             .y = y + (cell.y / 2.0f - visibleCorner.y) * Sprite::scale}

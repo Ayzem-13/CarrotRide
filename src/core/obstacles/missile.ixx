@@ -33,12 +33,13 @@ export namespace carrotRide
         inline MissileState GetState() const { return state; }
         inline Point GetPosition() const { return position; }
 
-        explicit Missile(float triggerX);
+        explicit Missile(float triggerX, Sheet sheet = Sheet::HORSESHOE);
 
     private:
         void ChangeState(MissileState next);
 
         float triggerX;
+        Sheet sheet;
         MissileState state{MissileState::WAITING};
         float timeInState{0.0f};
         Point position;

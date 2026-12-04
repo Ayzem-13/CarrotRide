@@ -19,12 +19,14 @@ export namespace carrotRide
         inline Point GetEnd() const { return end; }
         inline float GetThickness() const { return thickness; }
 
-        Zapper(Point start, Point end, float thickness);
+        Zapper(Point start, Point end, float thickness, Sheet postSheet = Sheet::POST, Sheet beamSheet = Sheet::BEAM);
 
     protected:
         Point start;
         Point end;
         float thickness;
+        Sheet postSheet;
+        Sheet beamSheet;
     };
 
     class RotatingZapper : public Zapper
@@ -33,7 +35,8 @@ export namespace carrotRide
         void Update(float deltaTime, const Box& player) override;
         Box GetBounds() const override;
 
-        RotatingZapper(Point start, Point end, float thickness, float angularSpeed);
+        RotatingZapper(Point start, Point end, float thickness, float angularSpeed, Sheet postSheet = Sheet::POST,
+                       Sheet beamSheet = Sheet::BEAM);
 
     private:
         Point center;

@@ -66,11 +66,11 @@ namespace carrotRide
         {
             return {};
         }
-        return {Sprite{.sheet = Sheet::HORSESHOE, .cell = horseshoe.CellAt(horseshoeCell, time), .center = position}};
+        return {Sprite{.sheet = sheet, .cell = horseshoe.CellAt(horseshoeCell, time), .center = position}};
     }
 
-    Missile::Missile(const float triggerX)
-        : triggerX{triggerX},
+    Missile::Missile(const float triggerX, const Sheet sheet)
+        : triggerX{triggerX}, sheet{sheet},
           position{.x = triggerX + warningAhead, .y = world::height / 2.0f}
     {
     }

@@ -2,6 +2,7 @@
 
 import std;
 import carrotRide.column;
+import carrotRide.course;
 import carrotRide.game;
 import carrotRide.glowstick;
 import carrotRide.geometry;
@@ -11,6 +12,7 @@ import carrotRide.player;
 import carrotRide.prop;
 import carrotRide.sprite;
 import carrotRide.texture;
+import carrotRide.theme;
 import carrotRide.zapper;
 
 using namespace carrotRide;
@@ -21,6 +23,16 @@ namespace
     {
         static const auto masks = LoadMasks();
         return masks;
+    }
+
+    std::vector<PropKind> AllPropKinds()
+    {
+        auto kinds = std::vector<PropKind>{};
+        for (const auto course : {Course::HIPPODROME, Course::ORBIT})
+        {
+            std::ranges::copy(ThemeOf(course).props, std::back_inserter(kinds));
+        }
+        return kinds;
     }
 
     constexpr auto timeStep = std::chrono::duration<float>{Game::timeStep}.count();
@@ -127,7 +139,7 @@ TEST_CASE("Fer a cheval seulement en vol", "[Sprite]")
 
 TEST_CASE("Sprite d'un obstacle du decor", "[Sprite]")
 {
-    for (const auto& kind : Prop::kinds)
+    for (const auto& kind : AllPropKinds())
     {
         const auto prop = Prop{kind, 1000.0f};
         const auto bounds = prop.GetBounds();
@@ -144,7 +156,7 @@ TEST_CASE("Sprite d'un obstacle du decor", "[Sprite]")
 
 TEST_CASE("L'image d'un obstacle du decor touche la piste ou le plafond", "[Sprite]")
 {
-    for (const auto& kind : Prop::kinds)
+    for (const auto& kind : AllPropKinds())
     {
         const auto& mask = TestMasks().Of(kind.sheet);
         REQUIRE(static_cast<float>(mask.GetWidth()) == kind.size.x);

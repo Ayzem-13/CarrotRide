@@ -1,6 +1,7 @@
 export module carrotRide.generator;
 
 import std;
+import carrotRide.course;
 import carrotRide.geometry;
 import carrotRide.obstacle;
 import carrotRide.player;
@@ -39,7 +40,6 @@ export namespace carrotRide
         static constexpr Ramp missileChance{.easy = 0.3f, .hard = 1.0f};
         static constexpr Ramp missileCount{.easy = 1.0f, .hard = 3.0f};
         static constexpr float missileInterval{0.7f};
-        static constexpr float nightfallX{Player::startX + world::MetresToPixels(500.0f)};
         static constexpr float goldenCarrotFromX{Player::startX + world::MetresToPixels(150.0f)};
         static constexpr float goldenCarrotAfterLive{world::MetresToPixels(200.0f)};
 
@@ -49,7 +49,7 @@ export namespace carrotRide
 
         inline float GetEndX() const { return endX; }
 
-        explicit Generator(unsigned int seed);
+        explicit Generator(unsigned int seed, Course course = Course::HIPPODROME);
 
     private:
         Pause NextPause(float difficulty);
@@ -64,6 +64,7 @@ export namespace carrotRide
                                            float difficulty);
 
         std::mt19937 random;
+        Course course;
         float endX{Player::startX};
         float routeY{Player::floorY};
         std::size_t directionIndex{0};
@@ -72,6 +73,4 @@ export namespace carrotRide
         bool livePending{false};
         float goldenCarrotX{goldenCarrotFromX};
     };
-
-    float NightfallAt(float x);
 }

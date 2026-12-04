@@ -81,16 +81,17 @@ namespace carrotRide
         {
             const auto distance = first + static_cast<float>(i) * tileLength;
             const auto center = Point{.x = start.x + direction.x * distance, .y = start.y + direction.y * distance};
-            sprites.push_back(Sprite{.sheet = Sheet::BEAM, .cell = cell, .center = center, .rotation = rotation});
+            sprites.push_back(Sprite{.sheet = beamSheet, .cell = cell, .center = center, .rotation = rotation});
         }
         const auto post = Box{.width = postCell.x, .height = postCell.y};
-        sprites.push_back(Sprite{.sheet = Sheet::POST, .cell = post, .center = start, .rotation = rotation});
-        sprites.push_back(Sprite{.sheet = Sheet::POST, .cell = post, .center = end, .rotation = rotation + 180.0f});
+        sprites.push_back(Sprite{.sheet = postSheet, .cell = post, .center = start, .rotation = rotation});
+        sprites.push_back(Sprite{.sheet = postSheet, .cell = post, .center = end, .rotation = rotation + 180.0f});
         return sprites;
     }
 
-    Zapper::Zapper(const Point start, const Point end, const float thickness)
-        : start{start}, end{end}, thickness{thickness}
+    Zapper::Zapper(const Point start, const Point end, const float thickness, const Sheet postSheet,
+                   const Sheet beamSheet)
+        : start{start}, end{end}, thickness{thickness}, postSheet{postSheet}, beamSheet{beamSheet}
     {
     }
 
@@ -113,8 +114,9 @@ namespace carrotRide
         };
     }
 
-    RotatingZapper::RotatingZapper(const Point start, const Point end, const float thickness, const float angularSpeed)
-        : Zapper{start, end, thickness},
+    RotatingZapper::RotatingZapper(const Point start, const Point end, const float thickness, const float angularSpeed,
+                                   const Sheet postSheet, const Sheet beamSheet)
+        : Zapper{start, end, thickness, postSheet, beamSheet},
           center{.x = (start.x + end.x) / 2.0f, .y = (start.y + end.y) / 2.0f},
           halfLength{std::hypot(end.x - start.x, end.y - start.y) / 2.0f},
           angle{std::atan2(end.y - start.y, end.x - start.x)},

@@ -30,10 +30,11 @@ export namespace carrotRide
         inline Point GetOffset() const { return offset; }
         inline int GetDamage() const { return damage; }
 
-        Shot(ShotKind kind, Point from, Point toward, int damage = 0);
+        Shot(ShotKind kind, Sheet sheet, Point from, Point toward, int damage = 0);
 
     private:
         ShotKind kind;
+        Sheet sheet;
         Point offset;
         Point velocity;
         int damage;

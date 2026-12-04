@@ -1,6 +1,7 @@
 module carrotRide.generator;
 
 import std;
+import carrotRide.course;
 import carrotRide.geometry;
 import carrotRide.item;
 import carrotRide.live;
@@ -8,6 +9,7 @@ import carrotRide.obstacle;
 import carrotRide.missile;
 import carrotRide.prop;
 import carrotRide.sprite;
+import carrotRide.theme;
 import carrotRide.zapper;
 import carrotRide.player;
 
@@ -30,7 +32,6 @@ namespace carrotRide
         constexpr float maxRotatingLength{200.0f};
         constexpr float rotationSpeed{2.0f};
         constexpr float clockwiseChance{0.5f};
-        constexpr float duskLength{world::MetresToPixels(100.0f)};
         constexpr Ramp propChance{.easy = 0.5f, .hard = 0.9f};
         constexpr float goldenCarrotChance{0.75f};
 
@@ -77,7 +78,8 @@ namespace carrotRide
             const auto spacing = missileInterval * RunSpeedAt(endX);
             for (auto index = 0; index < count; ++index)
             {
-                obstacles.push_back(std::make_unique<Missile>(endX + static_cast<float>(index) * spacing));
+                obstacles.push_back(std::make_unique<Missile>(endX + static_cast<float>(index) * spacing,
+                                                             ThemeOf(course).missile));
             }
             pause.seconds = std::max(pause.seconds, MissileSeconds() + static_cast<float>(count - 1) * missileInterval);
         }
@@ -117,11 +119,6 @@ namespace carrotRide
         return obstacles;
     }
 
-    float NightfallAt(const float x)
-    {
-        return std::clamp((x - Generator::nightfallX) / duskLength, 0.0f, 1.0f);
-    }
-
     void Generator::StartLive(const float x)
     {
         endX = x;
@@ -136,7 +133,7 @@ namespace carrotRide
         goldenCarrotX = x + goldenCarrotAfterLive;
     }
 
-    Generator::Generator(const unsigned int seed) : random{seed}
+    Generator::Generator(const unsigned int seed, const Course course) : random{seed}, course{course}
     {
     }
 
@@ -253,24 +250,27 @@ namespace carrotRide
         const auto middle = Point{.x = area.x + area.width / 2.0f, .y = area.y + area.height / 2.0f};
         const auto start = Point{.x = middle.x - half.x, .y = middle.y - half.y};
         const auto end = Point{.x = middle.x + half.x, .y = middle.y + half.y};
+        const auto& theme = ThemeOf(course);
         if (rotates)
         {
             const auto clockwise = std::bernoulli_distribution{clockwiseChance}(random);
-            return std::make_unique<RotatingZapper>(start, end, barThickness,
-                                                    clockwise ? rotationSpeed : -rotationSpeed);
+            const auto speed = clockwise ? rotationSpeed : -rotationSpeed;
+            return std::make_unique<RotatingZapper>(start, end, barThickness, speed, theme.barrierPost,
+                                                    theme.barrierBeam);
         }
-        return std::make_unique<Zapper>(start, end, barThickness);
+        return std::make_unique<Zapper>(start, end, barThickness, theme.barrierPost, theme.barrierBeam);
     }
 
     std::unique_ptr<Obstacle> Generator::MakeProp(const Box& passage,
                                                   const std::vector<std::unique_ptr<Obstacle>>& placed,
                                                   const float difficulty)
     {
-        if (endX < nightfallX || !std::bernoulli_distribution{propChance.At(difficulty)}(random))
+        const auto& theme = ThemeOf(course);
+        if (endX < theme.sceneryChanges.front() || !std::bernoulli_distribution{propChance.At(difficulty)}(random))
         {
             return nullptr;
         }
-        const auto& kind = Prop::kinds[std::uniform_int_distribution<std::size_t>{0, Prop::kinds.size() - 1}(random)];
+        const auto& kind = theme.props[std::uniform_int_distribution<std::size_t>{0, theme.props.size() - 1}(random)];
         const auto spareWidth = passage.width - kind.size.x * Sprite::scale - 2.0f * Player::width;
         if (spareWidth < 0.0f)
         {

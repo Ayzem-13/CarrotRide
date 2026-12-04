@@ -31,7 +31,7 @@ namespace
 
 TEST_CASE("La carotte file sur la rivale, meme quand elle bouge, et la touche vite", "[Shot]")
 {
-    auto shot = Shot{ShotKind::CARROT, hand, rival, 12};
+    auto shot = Shot{ShotKind::CARROT, Sheet::CARROT_SHOT, hand, rival, 12};
     REQUIRE(shot.IsFlying());
     REQUIRE(shot.GetSprite(1000.0f).sheet == Sheet::CARROT_SHOT);
     auto target = rival;
@@ -50,7 +50,7 @@ TEST_CASE("La carotte file sur la rivale, meme quand elle bouge, et la touche vi
 
 TEST_CASE("Le fer a cheval file tout droit vers la place de la joueuse au lancer", "[Shot]")
 {
-    auto shot = Shot{ShotKind::HORSESHOE, rival, hand};
+    auto shot = Shot{ShotKind::HORSESHOE, Sheet::HORSESHOE, rival, hand};
     REQUIRE(shot.GetSprite(0.0f).sheet == Sheet::HORSESHOE);
     Wait(shot, 0.1f, Point{});
     const auto moved = shot.GetOffset();
@@ -62,6 +62,12 @@ TEST_CASE("Le fer a cheval file tout droit vers la place de la joueuse au lancer
     REQUIRE_FALSE(shot.HasArrived());
 }
 
+TEST_CASE("En orbite, la rivale lance des meteorites a la place des fers", "[Shot]")
+{
+    const auto meteor = Shot{ShotKind::HORSESHOE, Sheet::METEOR, rival, hand};
+    REQUIRE(meteor.GetSprite(0.0f).sheet == Sheet::METEOR);
+}
+
 TEST_CASE("Le fer a cheval laisse le temps de l'esquiver", "[Shot]")
 {
     REQUIRE(Distance(rival, hand) / Shot::horseshoeSpeed > 0.6f);
@@ -69,7 +75,7 @@ TEST_CASE("Le fer a cheval laisse le temps de l'esquiver", "[Shot]")
 
 TEST_CASE("Un tir qui touche eclate sur place puis disparait", "[Shot]")
 {
-    auto shot = Shot{ShotKind::HORSESHOE, rival, hand};
+    auto shot = Shot{ShotKind::HORSESHOE, Sheet::HORSESHOE, rival, hand};
     Wait(shot, 0.1f, Point{});
     shot.Burst();
     const auto where = shot.GetOffset();
@@ -84,7 +90,7 @@ TEST_CASE("Un tir qui touche eclate sur place puis disparait", "[Shot]")
 
 TEST_CASE("Un fer a cheval esquive disparait une fois sorti de l'ecran a gauche", "[Shot]")
 {
-    auto shot = Shot{ShotKind::HORSESHOE, rival, Point{.x = hand.x, .y = rival.y}};
+    auto shot = Shot{ShotKind::HORSESHOE, Sheet::HORSESHOE, rival, Point{.x = hand.x, .y = rival.y}};
     auto steps = 0;
     while (!shot.IsOver() && steps < 2000)
     {

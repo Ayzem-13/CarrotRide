@@ -27,7 +27,7 @@ namespace carrotRide
             QUIT
         };
 
-        MenuChoice ReadMenu(const Window& window, Menu& menu)
+        MenuChoice ReadMenu(const Window& window, Menu& menu, const PlayerProgress& progress)
         {
             if (menu.IsShowingControls())
             {
@@ -53,7 +53,7 @@ namespace carrotRide
             {
                 menu.SelectNext();
             }
-            return window.IsEnterPressed() && menu.Choose() ? MenuChoice::PLAY : MenuChoice::STAY;
+            return window.IsEnterPressed() && menu.Choose(progress) ? MenuChoice::PLAY : MenuChoice::STAY;
         }
 
         std::optional<Arrow> ReadArrow(const Window& window)
@@ -101,14 +101,14 @@ namespace carrotRide
             }
             if (!game)
             {
-                const auto choice = ReadMenu(window, menu);
+                const auto choice = ReadMenu(window, menu, progress);
                 if (choice == MenuChoice::QUIT)
                 {
                     return;
                 }
                 if (choice == MenuChoice::PLAY)
                 {
-                    StartGame();
+                    StartGame(menu.GetSelected());
                 }
             }
             else
@@ -131,10 +131,10 @@ namespace carrotRide
         }
     }
 
-    void Application::StartGame()
+    void Application::StartGame(const Course course)
     {
-        game.emplace(randomDevice(), masks);
-        canUnlock = !progress.IsUnlocked(Course::MYSTERY);
+        game.emplace(randomDevice(), masks, course);
+        canUnlock = !progress.IsUnlocked(Course::ORBIT);
     }
 
     void Application::ReadGameKeys()
@@ -154,7 +154,7 @@ namespace carrotRide
         }
         else if (game->GetState() == GameState::LOST && window.IsEnterPressed())
         {
-            StartGame();
+            StartGame(game->GetCourse());
         }
         else if (game->GetState() == GameState::LOST && window.IsEscapePressed())
         {
@@ -181,7 +181,7 @@ namespace carrotRide
     {
         if (game->GetBoss().IsBeaten())
         {
-            progress.Unlock(Course::MYSTERY);
+            progress.Unlock(Course::ORBIT);
         }
         if (game->GetState() == GameState::LOST)
         {

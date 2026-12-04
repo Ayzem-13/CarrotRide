@@ -43,11 +43,14 @@ export namespace carrotRide
         inline float GetVelocityY() const { return velocityY; }
         inline Jetpack GetJetpack() const { return jetpack; }
 
+        explicit Player(Sheet sheet = Sheet::PLAYER);
+
     private:
         void Move(float deltaTime, float acceleration);
         const Animation& CurrentAnimation() const;
         Box CurrentCell(float time) const;
 
+        Sheet sheet;
         float x{startX};
         float y{floorY};
         float speed{runSpeed};
